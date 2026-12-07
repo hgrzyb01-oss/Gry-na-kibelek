@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#070908" />
+  <title>XANAXAR – ODDZIAŁ OSTATNIEJ IGŁY</title>
+  <style>
+    :root {
+      --bg: #070908;
+      --panel: rgba(10, 15, 13, 0.88);
+      --panel-strong: rgba(7, 11, 9, 0.96);
+      --border: rgba(138, 224, 178, 0.34);
+      --accent: #72f2a8;
+      --danger: #ff3953;
+      --warn: #ffbe3b;
+      --text: #e6f2ec;
+      --muted: #8ea69a;
+      --dpad-size: clamp(54px, 14.5vmin, 68px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Courier New', Courier, monospace;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #030504;
+      touch-action: none;
+    }
+
+    #view-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      touch-action: none;
+      z-index: 1;
+    }
+
+    /* VHS Overlay & Effects */
+    .vhs-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 1px,
+          rgba(0, 0, 0, 0.22) 2px,
+          rgba(0, 0, 0, 0.22) 4px
+        ),
+        radial-gradient(circle at center, transparent 52%, rgba(0, 0, 0, 0.78) 100%);
+    }
+
+    .vhs-rec {
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.78);
+      text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+      animation: blinkRec 1.1s infinite;
+    }
+
+    @keyframes blinkRec {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+
+    #damage-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 35%, rgba(220, 15, 38, 0.75) 100%);
+      transition: opacity 0.18s ease-out;
+    }
+
+    #flash-pulse-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255, 255, 230, 0.85) 0%, rgba(114, 242, 168, 0.25) 65%, transparent 100%);
+      transition: opacity 0.22s ease-out;
+    }
+
+    #jumpscare-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: rgba(14, 0, 3, 0.92);
+      pointer-events: none;
+      animation: shakeHard 0.08s infinite;
+    }
+
+    #jumpscare-layer.active {
+      display: flex;
+    }
+
+    @keyframes shakeHard {
+      0% { transform: translate(-4px, 3px) scale(1.02); }
+      25% { transform: translate(5px, -3px) scale(1.04); }
+      50% { transform: translate(-3px, -4px) scale(1.01); }
+      75% { transform: translate(4px, 4px) scale(1.05); }
+      100% { transform: translate(0, 0) scale(1.02); }
+    }
+
+    /* =======================================================================
+       NEW SURVIVAL TOUCH CONTROLS (CAMERA SWIPE + D-PAD CROSS + ACTION ARC)
+       ======================================================================= */
+    #camera-swipe-area {
+      position: absolute;
+      top: 0;
+      left: 38%;
+      right: 0;
+      bottom: 0;
+      z-index: 8;
+      touch-action: none;
+    }
+
+    /* Left-Bottom Cross D-Pad */
+    #survival-dpad {
+      position: absolute;
+      left: max(16px, env(safe-area-inset-left));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(3, var(--dpad-size));
+      grid-template-rows: repeat(3, var(--dpad-size));
+      gap: 4px;
+      touch-action: none;
+    }
+
+    .dpad-center-cap {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background: rgba(12, 22, 18, 0.28);
+      border: 1px solid rgba(114, 242, 168, 0.16);
+      pointer-events: none;
+    }
+
+    .dir-btn {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      margin: 0;
+      border-radius: 16px;
+      background: rgba(12, 24, 19, 0.56);
+      backdrop-filter: blur(4px);
+      border: 2px solid rgba(114, 242, 168, 0.48);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.07s ease-out, background-color 0.07s ease-out, border-color 0.07s ease-out, box-shadow 0.07s ease-out;
+    }
+
+    .dir-btn svg {
+      width: 52%;
+      height: 52%;
+      fill: currentColor;
+      pointer-events: none;
+    }
+
+    .dir-btn.active {
+      background: rgba(114, 242, 168, 0.36);
+      border-color: #ffffff;
+      color: #ffffff;
+      transform: scale(0.91);
+      box-shadow: 0 0 16px rgba(114, 242, 168, 0.55);
+    }
+
+    /* Right-Bottom Survival Action Arc */
+    #survival-actions {
+      position: absolute;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 25;
+      width: clamp(190px, 44vmin, 232px);
+      height: clamp(190px, 44vmin, 232px);
+      pointer-events: none;
+      touch-action: none;
+    }
+
+    .act-btn {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(12, 22, 18, 0.58);
+      backdrop-filter: blur(4px);
+      border: 2px solid rgba(114, 242, 168, 0.5);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.08s ease-out, background-color 0.08s ease-out, border-color 0.08s ease-out, box-shadow 0.08s ease-out;
+    }
+
+    .act-btn svg {
+      width: 52%;
+      height: 52%;
+      fill: currentColor;
+      pointer-events: none;
+    }
+
+    .act-btn.active {
+      transform: scale(0.9);
+      background: rgba(114, 242, 168, 0.38);
+      border-color: #ffffff;
+      box-shadow: 0 0 18px rgba(114, 242, 168, 0.6);
+    }
+
+    /* Primary Interact Button (Bottom-Right Corner) */
+    #btn-interact {
+      right: 0;
+      bottom: 0;
+      width: clamp(72px, 18vmin, 86px);
+      height: clamp(72px, 18vmin, 86px);
+      border-color: rgba(255, 190, 59, 0.8);
+      color: #ffe299;
+      background: rgba(34, 26, 10, 0.66);
+    }
+
+    #btn-interact.active {
+      background: rgba(255, 190, 59, 0.45);
+      border-color: #ffffff;
+      box-shadow: 0 0 20px rgba(255, 190, 59, 0.65);
+    }
+
+    /* Attack / Stun Pulse Button (Left of Interact) */
+    #btn-attack {
+      right: clamp(84px, 20.5vmin, 100px);
+      bottom: clamp(4px, 1vmin, 8px);
+      width: clamp(58px, 14.5vmin, 68px);
+      height: clamp(58px, 14.5vmin, 68px);
+      border-color: rgba(255, 57, 83, 0.8);
+      color: #ff9aa8;
+      background: rgba(38, 10, 15, 0.66);
+    }
+
+    #btn-attack.active {
+      background: rgba(255, 57, 83, 0.48);
+      border-color: #ffffff;
+      box-shadow: 0 0 18px rgba(255, 57, 83, 0.7);
+    }
+
+    /* Sprint Button (Diagonal Up-Left from Interact) */
+    #btn-sprint {
+      right: clamp(66px, 16vmin, 80px);
+      bottom: clamp(74px, 18vmin, 88px);
+      width: clamp(56px, 14vmin, 66px);
+      height: clamp(56px, 14vmin, 66px);
+      border-color: rgba(114, 242, 168, 0.75);
+      color: var(--accent);
+    }
+
+    /* Hide in Locker Button (Above Interact) */
+    #btn-hide {
+      right: clamp(4px, 1vmin, 8px);
+      bottom: clamp(86px, 21vmin, 102px);
+      width: clamp(56px, 14vmin, 66px);
+      height: clamp(56px, 14vmin, 66px);
+      border-color: rgba(164, 138, 255, 0.78);
+      color: #d4c4ff;
+    }
+
+    #btn-hide.active {
+      background: rgba(164, 138, 255, 0.42);
+      border-color: #ffffff;
+    }
+
+    /* Flashlight Toggle Button (Top-Left of Arc) */
+    #btn-flashlight {
+      right: clamp(128px, 31vmin, 152px);
+      bottom: clamp(62px, 15vmin, 74px);
+      width: clamp(48px, 12vmin, 56px);
+      height: clamp(48px, 12vmin, 56px);
+      border-color: rgba(242, 201, 76, 0.65);
+      color: #f2c94c;
+    }
+
+    /* HUD */
+    #hud-top {
+      position: absolute;
+      top: max(8px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 12;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .hud-stats {
+      margin-top: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-width: 165px;
+      backdrop-filter: blur(4px);
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+
+    .stat-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-label {
+      width: 56px;
+      color: var(--muted);
+      font-weight: bold;
+    }
+
+    .bar-bg {
+      flex: 1;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.15s linear;
+    }
+
+    #hp-bar { background: linear-gradient(90deg, #ff2e4c, #ff6b81); }
+    #fear-bar { background: linear-gradient(90deg, #9b51e0, #ff4fd8); }
+    #bat-bar { background: linear-gradient(90deg, #f2c94c, #6fcf97); }
+
+    .hud-center-info {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .hud-center-info strong {
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    .hud-right-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .sys-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 38px;
+      position: relative;
+      z-index: 28;
+      touch-action: manipulation;
+    }
+
+    .sys-btn:active {
+      transform: scale(0.95);
+      background: rgba(114, 242, 168, 0.25);
+    }
+
+    #minimap-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      pointer-events: none;
+    }
+
+    #minimap {
+      display: block;
+      width: 78px;
+      height: 78px;
+      border-radius: 4px;
+    }
+
+    /* Absurd Comedy Banner */
+    #comedy-toast {
+      position: absolute;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 13;
+      pointer-events: none;
+      background: rgba(14, 6, 10, 0.9);
+      border: 1px solid var(--warn);
+      color: #ffe8a3;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      text-align: center;
+      max-width: 76vw;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #comedy-toast.show {
+      opacity: 1;
+    }
+
+    /* Context Prompt */
+    #context-prompt {
+      position: absolute;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 13;
+      pointer-events: none;
+      background: rgba(8, 22, 15, 0.88);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      display: none;
+      white-space: nowrap;
+    }
+
+    /* Modals & Overlays */
+    .modal-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 8, 7, 0.95);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      overflow-y: auto;
+      touch-action: auto;
+    }
+
+    .modal-screen.visible {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.9);
+      position: relative;
+      z-index: 41;
+    }
+
+    .game-title {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 4.2vw, 30px);
+      color: var(--danger);
+      text-shadow: 0 0 14px rgba(255, 57, 83, 0.55);
+      letter-spacing: 1px;
+    }
+
+    .game-subtitle {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    .story-box {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #c8dcd2;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--danger);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .menu-btn {
+      background: rgba(22, 42, 33, 0.95);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 13px 18px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      min-width: 150px;
+      min-height: 46px;
+      position: relative;
+      z-index: 45;
+      touch-action: manipulation;
+    }
+
+    .menu-btn.primary {
+      background: linear-gradient(180deg, #1f5c3e, #123826);
+      color: #baffd8;
+      box-shadow: 0 0 16px rgba(114, 242, 168, 0.25);
+    }
+
+    .menu-btn.danger {
+      border-color: var(--danger);
+      background: rgba(70, 14, 22, 0.9);
+      color: #ffd6dc;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.97);
+      filter: brightness(1.2);
+    }
+
+    .journal-list {
+      text-align: left;
+      max-height: 48vh;
+      overflow-y: auto;
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .doc-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(114, 242, 168, 0.25);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .doc-item h4 {
+      margin: 0 0 4px;
+      color: var(--warn);
+      font-size: 13px;
+    }
+
+    .doc-item p {
+      margin: 0;
+      color: #d6e6de;
+      line-height: 1.4;
+    }
+
+    /* Portrait Orientation Warning */
+    #portrait-warning {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #050706;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .rotate-icon {
+      font-size: 52px;
+      margin-bottom: 12px;
+      animation: rotatePhone 1.8s ease-in-out infinite;
+    }
+
+    @keyframes rotatePhone {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-90deg); }
+    }
+
+    @media screen and (orientation: portrait) {
+      #portrait-warning.enforce {
+        display: flex;
+      }
+    }
+
+    @media (max-height: 410px) {
+      .hud-stats { padding: 4px 8px; min-width: 140px; }
+      #minimap { width: 64px; height: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="view-canvas"></canvas>
+    <div class="vhs-overlay"></div>
+    <div id="damage-vignette"></div>
+    <div id="flash-pulse-overlay"></div>
+
+    <div class="vhs-rec">
+      <span class="rec-dot"></span>
+      <span id="rec-label">VHS CAM-04 // POZ: 1.5, 1.5</span>
+    </div>
+
+    <!-- Jumpscare Layer -->
+    <div id="jumpscare-layer">
+      <div id="jumpscare-face" style="font-size: 88px;">💉👹</div>
+      <div id="jumpscare-text" style="color: #ff3953; font-size: 20px; font-weight: bold; margin-top: 8px; text-align: center; padding: 0 16px;">
+        PORA NA ZASTRZYK PRZYPOMINAJĄCY!
+      </div>
+    </div>
+
+    <!-- HUD Top -->
+    <div id="hud-top">
+      <div class="hud-stats">
+        <div class="stat-row">
+          <span class="stat-label">ZDROWIE</span>
+          <div class="bar-bg"><div id="hp-bar" class="bar-fill"></div></div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">STRACH</span>
+          <div class="bar-bg"><div id="fear-bar" class="bar-fill" style="width: 10%;"></div></div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">LATARKA</span>
+          <div class="bar-bg"><div id="bat-bar" class="bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-center-info">
+        <div>KODY: <strong id="codes-count">0 / 5</strong></div>
+        <div id="objective-text" style="font-size: 11px; color: #b6ccc0;">Zbierz 5 fragmentów kodu</div>
+      </div>
+
+      <div class="hud-right-top">
+        <button type="button" class="sys-btn" id="btn-journal" onclick="openJournal()">DZIENNIK</button>
+        <button type="button" class="sys-btn" id="btn-pause" onclick="openPause()">PAUZA</button>
+        <div id="minimap-wrap">
+          <canvas id="minimap" width="96" height="96"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comedy Toast -->
+    <div id="comedy-toast">Sanity.exe przestał odpowiadać</div>
+
+    <!-- Context Prompt -->
+    <div id="context-prompt">Naciśnij INTERAKCJĘ</div>
+
+    <!-- Right-Side Camera Swipe Zone -->
+    <div id="camera-swipe-area"></div>
+
+    <!-- Left-Bottom Survival D-Pad Cross -->
+    <div id="survival-dpad" aria-label="Sterowanie ruchem">
+      <div></div>
+      <button type="button" class="dir-btn" id="dir-up" aria-label="Przód">
+        <svg viewBox="0 0 24 24"><path d="M12 4l-8 9h5v7h6v-7h5z"/></svg>
+      </button>
+      <div></div>
+
+      <button type="button" class="dir-btn" id="dir-left" aria-label="Lewo">
+        <svg viewBox="0 0 24 24"><path d="M4 12l9-8v5h7v6h-7v5z"/></svg>
+      </button>
+      <div class="dpad-center-cap"></div>
+      <button type="button" class="dir-btn" id="dir-right" aria-label="Prawo">
+        <svg viewBox="0 0 24 24"><path d="M20 12l-9 8v-5H4v-6h7V4z"/></svg>
+      </button>
+
+      <div></div>
+      <button type="button" class="dir-btn" id="dir-down" aria-label="Tył">
+        <svg viewBox="0 0 24 24"><path d="M12 20l8-9h-5V4H9v7H4z"/></svg>
+      </button>
+      <div></div>
+    </div>
+
+    <!-- Right-Bottom Survival Action Cluster -->
+    <div id="survival-actions" aria-label="Akcje postaci">
+      <!-- Flashlight Toggle -->
+      <button type="button" class="act-btn active" id="btn-flashlight" aria-label="Latarka">
+        <svg viewBox="0 0 24 24"><path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3V2zm3 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+      </button>
+
+      <!-- Sprint Hold -->
+      <button type="button" class="act-btn" id="btn-sprint" aria-label="Sprint">
+        <svg viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>
+      </button>
+
+      <!-- Hide in Locker -->
+      <button type="button" class="act-btn" id="btn-hide" aria-label="Schowaj się w szafce">
+        <svg viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 3v2h8V5H8zm0 4v2h8V9H8zm7 4v3h2v-3h-2z"/></svg>
+      </button>
+
+      <!-- Attack / Stun Pulse -->
+      <button type="button" class="act-btn" id="btn-attack" aria-label="Atak impulsem">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      </button>
+
+      <!-- Primary Interact -->
+      <button type="button" class="act-btn" id="btn-interact" aria-label="Interakcja">
+        <svg viewBox="0 0 24 24"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>
+      </button>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="modal-screen visible">
+      <div class="modal-card">
+        <h1 class="game-title">XANAXAR – ODDZIAŁ OSTATNIEJ IGŁY</h1>
+        <div class="game-subtitle">MOBILE HORROR-COMEDY // WERSJA SURVIVAL</div>
+        <div class="story-box">
+          Mag <strong>Xanaxar</strong> zamknął Cię w przeklętym szpitalu psychiatrycznym, gdzie demoniczny personel w białych kitlach wypisuje recepty na wieczne potępienie.<br><br>
+          <strong>Cel:</strong> Odszukaj <strong>5 fragmentów kodu</strong> dostępu, ogłuszaj personel impulsem z latarki lub chowaj się w szafkach i otwórz gabinet Xanaxara.
+        </div>
+        <div class="btn-group">
+          <button type="button" class="menu-btn primary" id="btn-new-game" onclick="startNewGame()">NOWA GRA</button>
+          <button type="button" class="menu-btn" id="btn-continue-save" style="display: none;" onclick="continueSavedGame()">WCZYTAJ ZAPIS</button>
+          <button type="button" class="menu-btn" id="btn-open-help" onclick="openHelp()">STEROWANIE / DŹWIĘK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Help / Settings Screen -->
+    <div id="help-screen" class="modal-screen">
+      <div class="modal-card">
+        <h2 style="margin: 0 0 10px; color: var(--accent);">STEROWANIE SURVIVAL</h2>
+        <div class="story-box">
+          • <strong>Lewy krzyżak (▲ ▼ ◀ ▶):</strong> Poruszanie się (obsługuje jednoczesne wciśnięcie dwóch kierunków po skosie).<br>
+          • <strong>Przeciąganie po ekranie:</strong> Obrót kamery.<br>
+          • <strong>Dłoń (Interakcja):</strong> Otwieranie drzwi, zbieranie kodów, baterii i dokumentów.<br>
+          • <strong>Błyskawica (Atak):</strong> Impuls ogłuszający demona przed Tobą (-15% baterii).<br>
+          • <strong>Biegacz (Sprint):</strong> Szybki bieg przy przytrzymaniu.<br>
+          • <strong>Szafka / Latarka:</strong> Ukrycie się przed pościgiem oraz światło.
+        </div>
+        <div class="btn-group">
+          <button type="button" class="menu-btn" id="btn-toggle-audio" onclick="toggleSoundSetting()">DŹWIĘK: WŁĄCZONY</button>
+          <button type="button" class="menu-btn primary" id="btn-close-help" onclick="closeHelp()">POWRÓT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Screen -->
+    <div id="pause-screen" class="modal-screen">
+      <div class="modal-card">
+        <h2 style="margin: 0 0 8px; color: var(--warn);">PAUZA – KONSULTACJA LEKARSKA</h2>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">
+          Personel czeka cierpliwie za drzwiami. Twój postęp jest zapisywany automatycznie.
+        </p>
+        <div class="btn-group">
+          <button type="button" class="menu-btn primary" id="btn-resume" onclick="resumeGame()">WZNÓW GRĘ</button>
+          <button type="button" class="menu-btn" id="btn-load-checkpoint" onclick="loadCheckpoint()">WCZYTAJ CHECKPOINT</button>
+          <button type="button" class="menu-btn danger" id="btn-exit-menu" onclick="exitToMenu()">MENU GŁÓWNE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Journal Screen -->
+    <div id="journal-screen" class="modal-screen">
+      <div class="modal-card">
+        <h2 style="margin: 0 0 4px; color: var(--accent);">DZIENNIK PACJENTA #666</h2>
+        <div style="font-size: 12px; color: var(--muted);">Zebrane akta medyczne i fragmenty kodu</div>
+        <div class="journal-list" id="journal-list"></div>
+        <div class="btn-group">
+          <button type="button" class="menu-btn primary" id="btn-close-journal" onclick="closeJournal()">ZAMKNIJ DZIENNIK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Boss Choice Screen -->
+    <div id="boss-choice-screen" class="modal-screen">
+      <div class="modal-card">
+        <h2 style="margin: 0 0 8px; color: var(--danger);">GABINET MAGA XANAXARA</h2>
+        <div class="story-box" id="boss-dialogue">
+          „Zebrałeś wszystkie 5 fragmentów kodu! Imponujące jak na pacjenta bez ubezpieczenia. Masz dwie opcje: podpisz wypis na własne żądanie albo wypij mój autorski eliksir z melisy i ektoplazmy!”
+        </div>
+        <div class="btn-group">
+          <button type="button" class="menu-btn primary" id="btn-ending-escape" onclick="triggerEnding('ESCAPE')">PODPISZ WYPIS I UCIEKAJ</button>
+          <button type="button" class="menu-btn danger" id="btn-ending-elixir" onclick="triggerEnding('BOSS')">WYPIJ ELIKSIR XANAXARA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ending Screen -->
+    <div id="ending-screen" class="modal-screen">
+      <div class="modal-card">
+        <h2 id="ending-title" style="margin: 0 0 8px; color: var(--accent);">ZAKOŃCZENIE</h2>
+        <div class="story-box" id="ending-desc"></div>
+        <div class="btn-group">
+          <button type="button" class="menu-btn primary" id="btn-play-again" onclick="startNewGame()">ZAGRAJ PONOWNIE</button>
+          <button type="button" class="menu-btn" id="btn-ending-menu" onclick="exitToMenu()">EKRAN STARTOWY</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portrait Warning -->
+    <div id="portrait-warning" class="enforce">
+      <div class="rotate-icon">📱</div>
+      <h2 style="color: var(--accent); margin: 0 0 8px;">OBRÓĆ TELEFON POZIOMO</h2>
+      <p style="font-size: 13px; color: #c8dcd2; max-width: 320px; margin: 0 0 18px;">
+        Dla wygodnego sterowania dwoma kciukami zalecany jest tryb poziomy (Landscape).
+      </p>
+      <button type="button" class="menu-btn" id="btn-dismiss-portrait" onclick="dismissPortraitWarning()">KONTYNUUJ MIMO TO</button>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. AUDIO ENGINE (100% OFFLINE WEB AUDIO SYNTHESIZER)
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      lastStepTime: 0,
+      lastHeartTime: 0,
+
+      init() {
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (e) {}
+      },
+
+      tone(freq, type, duration, vol = 0.12, slideTo = null) {
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+          }
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      },
+
+      click() { this.tone(520, 'triangle', 0.06, 0.08, 280); },
+      pickup() {
+        this.tone(587.33, 'sine', 0.12, 0.14, 880);
+        setTimeout(() => this.tone(880, 'sine', 0.18, 0.14, 1174), 90);
+      },
+      stunPulse() {
+        this.tone(920, 'sawtooth', 0.22, 0.18, 140);
+        this.tone(1320, 'sine', 0.18, 0.14, 420);
+      },
+      door() { this.tone(140, 'sawtooth', 0.25, 0.1, 75); },
+      locker() { this.tone(240, 'square', 0.14, 0.09, 110); },
+      step(sprinting) {
+        const now = performance.now();
+        const interval = sprinting ? 290 : 460;
+        if (now - this.lastStepTime < interval) return;
+        this.lastStepTime = now;
+        this.tone(sprinting ? 110 : 85, 'triangle', 0.07, 0.05, 45);
+      },
+      heartbeat(fear) {
+        if (fear < 45) return;
+        const now = performance.now();
+        const interval = Math.max(320, 1100 - fear * 7);
+        if (now - this.lastHeartTime < interval) return;
+        this.lastHeartTime = now;
+        this.tone(68, 'sine', 0.12, 0.14, 42);
+        setTimeout(() => this.tone(58, 'sine', 0.15, 0.11, 38), 130);
+      },
+      jumpscare() {
+        this.tone(150, 'sawtooth', 0.65, 0.25, 45);
+        this.tone(620, 'square', 0.55, 0.18, 190);
+      }
+    };
+
+    // =========================================================================
+    // 2. GAME MAP, ENTITIES & HUMOR DATA
+    // =========================================================================
+    const MAP_SIZE = 20;
+    const BASE_MAP = [
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,1,0,0,0,0,3,0,0,0,1,0,0,0,0,0,1],
+      [1,0,5,0,1,0,2,2,0,1,0,5,0,1,0,2,0,5,0,1],
+      [1,0,0,0,3,0,0,0,0,1,0,0,0,3,0,0,0,0,0,1],
+      [1,1,3,1,1,0,1,1,0,1,1,3,1,1,0,1,1,3,1,1],
+      [1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,1],
+      [1,0,5,0,1,0,3,0,2,0,5,0,1,0,0,1,0,5,0,1],
+      [1,0,0,0,1,0,1,0,0,0,0,0,1,0,0,3,0,0,0,1],
+      [1,1,3,1,1,0,1,1,1,3,1,1,1,0,1,1,0,1,1,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,2,0,1,1,3,1,1,0,1,1,3,1,1,0,2,0,0,1],
+      [1,0,0,0,1,0,0,0,1,0,1,0,0,0,1,0,0,5,0,1],
+      [1,0,5,0,3,0,5,0,3,0,3,0,5,0,3,0,0,0,0,1],
+      [1,1,1,1,1,0,0,0,1,0,1,0,0,0,1,1,3,1,1,1],
+      [1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1],
+      [1,0,5,0,1,0,1,1,3,6,3,1,1,0,1,0,5,0,0,1],
+      [1,0,0,0,1,0,0,0,1,0,1,0,0,0,1,0,0,0,0,1],
+      [1,0,2,0,3,0,5,0,1,0,1,0,5,0,3,0,2,0,0,1],
+      [1,0,0,0,1,0,0,0,1,0,1,0,0,0,1,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    const ABSURD_MESSAGES = [
+      'Sanity.exe przestał odpowiadać.',
+      'Doktor Igłowicz zaakceptował zaproszenie do pościgu.',
+      'Twoja karta pacjenta została odrzucona przez piekło.',
+      'Xanaxar właśnie sprawdził twoją historię przeglądania.',
+      'Personel jest już w drodze. Nie ma pośpiechu.',
+      'NFZ wyznaczył termin Twojego ratunku na listopad 2089.',
+      'Uwaga: Świetlówka nr 7 przechodzi kryzys egzystencjalny.',
+      'Siostra Lucyferia pyta, czy brałeś dzisiaj witaminę D.'
+    ];
+
+    const LORE_DOCS = [
+      {
+        title: 'Notatka #1 – Regulamin Oddziału',
+        text: 'Pacjentom zabrania się umierania bez wypełnienia formularza Z-13 w trzech egzemplarzach. Mag Xanaxar osobiście podpisuje akty zgonu.'
+      },
+      {
+        title: 'Notatka #2 – Raport Doktora Igłowicza',
+        text: 'Nowe strzykawki mają pojemność 2 litrów. Pacjenci narzekają na lekki dyskomfort, ale tylko przez pierwsze trzy sekundy.'
+      },
+      {
+        title: 'Notatka #3 – Pamiętnik Siostry Lucyferii',
+        text: 'Uwielbiam wyskakiwać zza rogu o 3:00 w nocy. Nic tak nie poprawia krążenia jak nagły zawał serca u uciekiniera.'
+      },
+      {
+        title: 'Notatka #4 – Notatka Ordynatora Chaosu',
+        text: 'Kto znowu schował się w metalowej szafce?! Przecież wszyscy wiedzą, że szafki są strefą bez-demonową z powodów BHP.'
+      },
+      {
+        title: 'Notatka #5 – Tajny Kod Xanaxara',
+        text: 'Hasło do mojego gabinetu to połączenie 5 fragmentów rozrzuconych po oddziale. Nikt nie zgadnie, bo wszyscy biegają w panice.'
+      }
+    ];
+
+    const SAVE_KEY = 'xanaxar_oddial_ostatniej_igly_v1';
+
+    // =========================================================================
+    // 3. GAME STATE & RENDERING SETUP
+    // =========================================================================
+    const canvas = document.getElementById('view-canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const miniCanvas = document.getElementById('minimap');
+    const miniCtx = miniCanvas.getContext('2d');
+
+    let gameMode = 'START';
+    let animFrameId = null;
+    let lastTime = 0;
+    let flickerPhase = 0;
+    let toastTimer = null;
+
+    const state = {
+      map: [],
+      player: {
+        x: 1.5,
+        y: 1.5,
+        dir: 0,
+        hp: 100,
+        fear: 10,
+        battery: 100,
+        flashlight: true,
+        sprinting: false,
+        hidden: false,
+        codes: 0,
+        docs: []
+      },
+      items: [],
+      enemies: [],
+      checkpoint: null
+    };
+
+    // =========================================================================
+    // 4. INDEPENDENT SURVIVAL TOUCH CONTROLLER (POINTER EVENTS ONLY)
+    // =========================================================================
+    const TouchInput = {
+      dirs: {
+        up: new Set(),
+        down: new Set(),
+        left: new Set(),
+        right: new Set()
+      },
+      sprintPointers: new Set(),
+      cameraPointerId: null,
+      cameraLastX: 0,
+
+      reset() {
+        for (const key of ['up', 'down', 'left', 'right']) {
+          this.dirs[key].clear();
+          const btn = document.getElementById('dir-' + key);
+          if (btn) btn.classList.remove('active');
+        }
+        this.sprintPointers.clear();
+        state.player.sprinting = false;
+        const sprintBtn = document.getElementById('btn-sprint');
+        if (sprintBtn) sprintBtn.classList.remove('active');
+
+        this.cameraPointerId = null;
+        document.querySelectorAll('.act-btn.momentary').forEach((b) => b.classList.remove('active'));
+      },
+
+      getMoveVector() {
+        const up = this.dirs.up.size > 0 ? 1 : 0;
+        const down = this.dirs.down.size > 0 ? 1 : 0;
+        const left = this.dirs.left.size > 0 ? 1 : 0;
+        const right = this.dirs.right.size > 0 ? 1 : 0;
+
+        let x = right - left;
+        let y = down - up;
+        const mag = Math.hypot(x, y);
+        if (mag > 1) {
+          x /= mag;
+          y /= mag;
+        }
+        return { x, y };
+      },
+
+      init() {
+        // 1. Directional Cross D-Pad Buttons (multi-touch ready, hold-responsive)
+        const bindDirButton = (elementId, dirKey) => {
+          const btn = document.getElementById(elementId);
+          const activeIds = this.dirs[dirKey];
+
+          const press = (e) => {
+            e.preventDefault();
+            SoundFX.init();
+            activeIds.add(e.pointerId);
+            btn.classList.add('active');
+          };
+
+          const release = (e) => {
+            if (activeIds.delete(e.pointerId) && activeIds.size === 0) {
+              btn.classList.remove('active');
+            }
+          };
+
+          btn.addEventListener('pointerdown', press);
+          btn.addEventListener('pointerup', release);
+          btn.addEventListener('pointercancel', release);
+          btn.addEventListener('pointerleave', release);
+        };
+
+        bindDirButton('dir-up', 'up');
+        bindDirButton('dir-down', 'down');
+        bindDirButton('dir-left', 'left');
+        bindDirButton('dir-right', 'right');
+
+        // 2. Sprint Button (Hold)
+        const btnSprint = document.getElementById('btn-sprint');
+        const pressSprint = (e) => {
+          e.preventDefault();
+          SoundFX.init();
+          this.sprintPointers.add(e.pointerId);
+          state.player.sprinting = true;
+          btnSprint.classList.add('active');
+        };
+        const releaseSprint = (e) => {
+          if (this.sprintPointers.delete(e.pointerId) && this.sprintPointers.size === 0) {
+            state.player.sprinting = false;
+            btnSprint.classList.remove('active');
+          }
+        };
+        btnSprint.addEventListener('pointerdown', pressSprint);
+        btnSprint.addEventListener('pointerup', releaseSprint);
+        btnSprint.addEventListener('pointercancel', releaseSprint);
+        btnSprint.addEventListener('pointerleave', releaseSprint);
+
+        // 3. Momentary Action Buttons (Interact, Attack/Stun, Hide, Flashlight)
+        const bindMomentaryAction = (elementId, callback) => {
+          const btn = document.getElementById(elementId);
+          btn.classList.add('momentary');
+
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (gameMode !== 'PLAYING') return;
+            SoundFX.init();
+            btn.classList.add('active');
+            callback();
+          });
+
+          const clearVisual = () => btn.classList.remove('active');
+          btn.addEventListener('pointerup', clearVisual);
+          btn.addEventListener('pointercancel', clearVisual);
+          btn.addEventListener('pointerleave', clearVisual);
+        };
+
+        bindMomentaryAction('btn-interact', () => performInteract());
+        bindMomentaryAction('btn-attack', () => performAttackPulse());
+
+        // Hide Toggle Button
+        const btnHide = document.getElementById('btn-hide');
+        btnHide.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (gameMode !== 'PLAYING') return;
+          SoundFX.init();
+          toggleLockerHide();
+        });
+
+        // Flashlight Toggle Button
+        const btnFlashlight = document.getElementById('btn-flashlight');
+        btnFlashlight.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (gameMode !== 'PLAYING') return;
+          SoundFX.init();
+          if (state.player.battery <= 0) {
+            showToast('Bateria rozładowana! Znajdź nową baterię.');
+            return;
+          }
+          state.player.flashlight = !state.player.flashlight;
+          btnFlashlight.classList.toggle('active', state.player.flashlight);
+          SoundFX.click();
+        });
+
+        // 4. Camera Swipe Area
+        const camArea = document.getElementById('camera-swipe-area');
+        camArea.addEventListener('pointerdown', (e) => {
+          if (this.cameraPointerId !== null) return;
+          e.preventDefault();
+          SoundFX.init();
+          this.cameraPointerId = e.pointerId;
+          this.cameraLastX = e.clientX;
+        });
+
+        const releaseCamera = (e) => {
+          if (this.cameraPointerId === e.pointerId) {
+            this.cameraPointerId = null;
+          }
+        };
+        camArea.addEventListener('pointerup', releaseCamera);
+        camArea.addEventListener('pointercancel', releaseCamera);
+        camArea.addEventListener('pointerleave', releaseCamera);
+
+        // Global Pointer Move & Global Failsafe Release
+        window.addEventListener('pointermove', (e) => {
+          if (e.pointerId === this.cameraPointerId && gameMode === 'PLAYING') {
+            const dx = e.clientX - this.cameraLastX;
+            this.cameraLastX = e.clientX;
+            state.player.dir += dx * 0.0068;
+          }
+        });
+
+        const globalRelease = (e) => {
+          releaseCamera(e);
+          releaseSprint(e);
+          for (const key of ['up', 'down', 'left', 'right']) {
+            if (this.dirs[key].delete(e.pointerId) && this.dirs[key].size === 0) {
+              const btn = document.getElementById('dir-' + key);
+              if (btn) btn.classList.remove('active');
+            }
+          }
+        };
+
+        window.addEventListener('pointerup', globalRelease);
+        window.addEventListener('pointercancel', globalRelease);
+      }
+    };
+
+    // =========================================================================
+    // 5. TEXTURES & CANVAS RESIZE
+    // =========================================================================
+    const textures = {};
+    function createTextures() {
+      const makeTex = (drawFn) => {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const g = c.getContext('2d');
+        drawFn(g);
+        return c;
+      };
+
+      textures[1] = makeTex((g) => {
+        g.fillStyle = '#25332d';
+        g.fillRect(0, 0, 64, 64);
+        g.strokeStyle = '#141c18';
+        g.lineWidth = 2;
+        for (let y = 0; y < 64; y += 16) {
+          g.beginPath(); g.moveTo(0, y); g.lineTo(64, y); g.stroke();
+          for (let x = (y % 32 === 0 ? 0 : 8); x < 64; x += 16) {
+            g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 16); g.stroke();
+          }
+        }
+        g.fillStyle = 'rgba(12, 20, 15, 0.35)';
+        g.fillRect(0, 44, 64, 20);
+      });
+
+      textures[2] = makeTex((g) => {
+        g.drawImage(textures[1], 0, 0);
+        g.fillStyle = '#7a0c18';
+        g.fillRect(10, 14, 44, 6);
+        g.fillRect(18, 20, 4, 22);
+        g.fillRect(36, 20, 5, 28);
+        g.fillRect(46, 20, 3, 16);
+      });
+
+      textures[3] = makeTex((g) => {
+        g.fillStyle = '#3b2b20';
+        g.fillRect(0, 0, 64, 64);
+        g.strokeStyle = '#1e140e';
+        g.lineWidth = 3;
+        g.strokeRect(4, 4, 56, 56);
+        g.fillStyle = '#5a786d';
+        g.fillRect(16, 12, 32, 18);
+        g.fillStyle = '#d4af37';
+        g.fillRect(48, 34, 6, 4);
+      });
+
+      textures[5] = makeTex((g) => {
+        g.fillStyle = '#2e3b45';
+        g.fillRect(0, 0, 64, 64);
+        g.strokeStyle = '#161e24';
+        g.lineWidth = 3;
+        g.strokeRect(4, 2, 56, 60);
+        g.fillStyle = '#141c22';
+        for (let y = 10; y <= 22; y += 4) {
+          g.fillRect(16, y, 32, 2);
+        }
+        g.fillStyle = '#72f2a8';
+        g.fillRect(46, 32, 4, 8);
+      });
+
+      textures[6] = makeTex((g) => {
+        g.fillStyle = '#2a0d2e';
+        g.fillRect(0, 0, 64, 64);
+        g.strokeStyle = '#ff3953';
+        g.lineWidth = 3;
+        g.strokeRect(3, 3, 58, 58);
+        g.beginPath();
+        g.arc(32, 32, 16, 0, Math.PI * 2);
+        g.stroke();
+        g.fillStyle = '#ffbe3b';
+        g.fillRect(29, 12, 6, 40);
+      });
+    }
+
+    function resizeCanvas() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const scale = Math.min(1, 460 / Math.max(w, h));
+      canvas.width = Math.max(260, Math.floor(w * scale));
+      canvas.height = Math.max(160, Math.floor(h * scale));
+    }
+
+    // =========================================================================
+    // 6. UI & MODAL NAVIGATION
+    // =========================================================================
+    function hideAllModals() {
+      document.querySelectorAll('.modal-screen').forEach((el) => {
+        el.classList.remove('visible');
+      });
+    }
+
+    function showToast(msg, duration = 3200) {
+      const el = document.getElementById('comedy-toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, duration);
+    }
+
+    function requestFullscreenSafe() {
+      try {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement && docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function initFreshWorld() {
+      state.map = BASE_MAP.map((row) => [...row]);
+      state.player = {
+        x: 1.5,
+        y: 1.5,
+        dir: 0,
+        hp: 100,
+        fear: 10,
+        battery: 100,
+        flashlight: true,
+        sprinting: false,
+        hidden: false,
+        codes: 0,
+        docs: []
+      };
+
+      state.items = [
+        { id: 'code1', type: 'code', x: 7.5, y: 2.5, taken: false, label: 'Fragment Kodu #1 (Cyfra: 6)' },
+        { id: 'code2', type: 'code', x: 17.5, y: 2.5, taken: false, label: 'Fragment Kodu #2 (Cyfra: 9)' },
+        { id: 'code3', type: 'code', x: 2.5, y: 17.5, taken: false, label: 'Fragment Kodu #3 (Cyfra: 4)' },
+        { id: 'code4', type: 'code', x: 17.5, y: 17.5, taken: false, label: 'Fragment Kodu #4 (Cyfra: 2)' },
+        { id: 'code5', type: 'code', x: 11.5, y: 11.5, taken: false, label: 'Fragment Kodu #5 (Cyfra: 0)' },
+
+        { id: 'bat1', type: 'battery', x: 5.5, y: 7.5, taken: false, label: 'Bateria 9V z pilota' },
+        { id: 'bat2', type: 'battery', x: 14.5, y: 9.5, taken: false, label: 'Akumulator z defibrylatora' },
+        { id: 'med1', type: 'medkit', x: 7.5, y: 13.5, taken: false, label: 'Apteczka z melisą' },
+
+        { id: 'doc0', type: 'doc', docIdx: 0, x: 3.5, y: 1.5, taken: false },
+        { id: 'doc1', type: 'doc', docIdx: 1, x: 11.5, y: 5.5, taken: false },
+        { id: 'doc2', type: 'doc', docIdx: 2, x: 16.5, y: 7.5, taken: false },
+        { id: 'doc3', type: 'doc', docIdx: 3, x: 6.5, y: 17.5, taken: false },
+        { id: 'doc4', type: 'doc', docIdx: 4, x: 13.5, y: 16.5, taken: false }
+      ];
+
+      state.enemies = [
+        {
+          id: 'iglowicz',
+          name: 'Doktor Igłowicz',
+          role: 'patrol',
+          x: 9.5,
+          y: 9.5,
+          speed: 1.75,
+          chaseSpeed: 2.65,
+          chasing: false,
+          stunTimer: 0,
+          color: '#ff3953',
+          icon: '💉'
+        },
+        {
+          id: 'lucyferia',
+          name: 'Siostra Lucyferia',
+          role: 'ambush',
+          x: 15.5,
+          y: 5.5,
+          speed: 1.5,
+          chaseSpeed: 2.85,
+          chasing: false,
+          stunTimer: 0,
+          teleportTimer: 14,
+          color: '#ff66d9',
+          icon: '🩺'
+        },
+        {
+          id: 'ordynator',
+          name: 'Ordynator Chaosu',
+          role: 'guard',
+          x: 9.5,
+          y: 14.2,
+          speed: 1.2,
+          chaseSpeed: 2.4,
+          chasing: false,
+          stunTimer: 0,
+          color: '#ffbe3b',
+          icon: '📋'
+        }
+      ];
+
+      saveCheckpoint();
+    }
+
+    function saveCheckpoint() {
+      try {
+        const snapshot = JSON.stringify({
+          map: state.map,
+          player: state.player,
+          items: state.items,
+          enemies: state.enemies
+        });
+        state.checkpoint = snapshot;
+        localStorage.setItem(SAVE_KEY, snapshot);
+      } catch (e) {}
+    }
+
+    function restoreFromSnapshot(snapshotStr) {
+      if (!snapshotStr) return false;
+      try {
+        const data = JSON.parse(snapshotStr);
+        state.map = data.map;
+        state.player = data.player;
+        state.items = data.items;
+        state.enemies = data.enemies;
+        if (!isWalkable(state.player.x, state.player.y)) {
+          state.player.x = 1.5;
+          state.player.y = 1.5;
+        }
+        state.checkpoint = snapshotStr;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function startNewGame() {
+      TouchInput.reset();
+      initFreshWorld();
+      hideAllModals();
+      lastTime = performance.now();
+      gameMode = 'PLAYING';
+      updateHUD();
+      showToast('Doktor Igłowicz zaakceptował zaproszenie do pościgu.');
+      setTimeout(() => {
+        SoundFX.init();
+        SoundFX.click();
+        requestFullscreenSafe();
+      }, 0);
+    }
+
+    function continueSavedGame() {
+      TouchInput.reset();
+      const saved = localStorage.getItem(SAVE_KEY);
+      if (restoreFromSnapshot(saved)) {
+        hideAllModals();
+        lastTime = performance.now();
+        gameMode = 'PLAYING';
+        updateHUD();
+        showToast('Wczytano kartę pacjenta z archiwum.');
+        setTimeout(() => {
+          SoundFX.init();
+          SoundFX.click();
+          requestFullscreenSafe();
+        }, 0);
+      } else {
+        startNewGame();
+      }
+    }
+
+    function loadCheckpoint() {
+      TouchInput.reset();
+      if (restoreFromSnapshot(state.checkpoint || localStorage.getItem(SAVE_KEY))) {
+        hideAllModals();
+        lastTime = performance.now();
+        gameMode = 'PLAYING';
+        updateHUD();
+        showToast('Przywrócono ostatni checkpoint.');
+      }
+    }
+
+    function openPause() {
+      if (gameMode !== 'PLAYING') return;
+      TouchInput.reset();
+      gameMode = 'PAUSED';
+      hideAllModals();
+      document.getElementById('pause-screen').classList.add('visible');
+    }
+
+    function resumeGame() {
+      TouchInput.reset();
+      hideAllModals();
+      lastTime = performance.now();
+      gameMode = 'PLAYING';
+    }
+
+    function exitToMenu() {
+      TouchInput.reset();
+      gameMode = 'START';
+      hideAllModals();
+      checkSavedGameButton();
+      document.getElementById('start-screen').classList.add('visible');
+    }
+
+    function openHelp() {
+      hideAllModals();
+      document.getElementById('help-screen').classList.add('visible');
+    }
+
+    function closeHelp() {
+      hideAllModals();
+      document.getElementById('start-screen').classList.add('visible');
+    }
+
+    function toggleSoundSetting() {
+      SoundFX.enabled = !SoundFX.enabled;
+      const btn = document.getElementById('btn-toggle-audio');
+      btn.textContent = SoundFX.enabled ? 'DŹWIĘK: WŁĄCZONY' : 'DŹWIĘK: WYŁĄCZONY';
+      if (SoundFX.enabled) {
+        SoundFX.init();
+        SoundFX.click();
+      }
+    }
+
+    function openJournal() {
+      if (gameMode !== 'PLAYING') return;
+      TouchInput.reset();
+      gameMode = 'JOURNAL';
+      const listEl = document.getElementById('journal-list');
+      listEl.innerHTML = '';
+
+      if (state.player.docs.length === 0) {
+        listEl.innerHTML = '<div class="doc-item"><p>Brak zebranych dokumentów. Szukaj świecących akt na korytarzach.</p></div>';
+      } else {
+        state.player.docs.forEach((docIdx) => {
+          const d = LORE_DOCS[docIdx];
+          if (!d) return;
+          const card = document.createElement('div');
+          card.className = 'doc-item';
+          card.innerHTML = `<h4>${d.title}</h4><p>${d.text}</p>`;
+          listEl.appendChild(card);
+        });
+      }
+
+      hideAllModals();
+      document.getElementById('journal-screen').classList.add('visible');
+    }
+
+    function closeJournal() {
+      TouchInput.reset();
+      hideAllModals();
+      lastTime = performance.now();
+      gameMode = 'PLAYING';
+    }
+
+    function dismissPortraitWarning() {
+      document.getElementById('portrait-warning').classList.remove('enforce');
+    }
+
+    function triggerEnding(type) {
+      TouchInput.reset();
+      gameMode = 'ENDING';
+      hideAllModals();
+      const titleEl = document.getElementById('ending-title');
+      const descEl = document.getElementById('ending-desc');
+
+      if (type === 'ESCAPE') {
+        titleEl.style.color = '#72f2a8';
+        titleEl.textContent = 'ZAKOŃCZENIE 1/3: WYPIS NA WŁASNE ŻĄDANIE';
+        descEl.innerHTML =
+          'Podpisałeś dokumenty z prędkością światła i wybiegłeś przez główne wrota szpitala. ' +
+          'Mag Xanaxar krzyknął za Tobą: <em>„I tak nie oddamy Ci kaucji za szafkę!”</em>. ' +
+          'Przetrwałeś noc, choć na widok każdej pielęgniarki dostajesz czkawki.';
+      } else if (type === 'BOSS') {
+        titleEl.style.color = '#ffbe3b';
+        titleEl.textContent = 'ZAKOŃCZENIE 2/3: NOWY ORDYNATOR ODDZIAŁU';
+        descEl.innerHTML =
+          'Wypiłeś eliksir Xanaxara. Zamiast umrzeć, zyskałeś odporność na wszystkie leki bez recepty i awansowałeś na Zastępcę Maga ds. Absurdu. ' +
+          'Doktor Igłowicz od dzisiaj parzy Ci kawę.';
+      } else {
+        titleEl.style.color = '#ff3953';
+        titleEl.textContent = 'ZAKOŃCZENIE 3/3: PACJENT BEZTERMINOWY';
+        descEl.innerHTML =
+          'Twoje zdrowie spadło do zera. Personel przypisał Ci łóżko numer 404 na oddziale zamkniętym na najbliższe tysiąc lat. ' +
+          'Twoja karta pacjenta została odrzucona przez piekło.';
+      }
+
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      document.getElementById('ending-screen').classList.add('visible');
+    }
+
+    function checkSavedGameButton() {
+      const btn = document.getElementById('btn-continue-save');
+      if (localStorage.getItem(SAVE_KEY)) {
+        btn.style.display = 'inline-block';
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    // =========================================================================
+    // 7. PLAYER INTERACTIONS, ATTACK PULSE & GAMEPLAY LOGIC
+    // =========================================================================
+    function isWalkable(x, y) {
+      const mx = Math.floor(x);
+      const my = Math.floor(y);
+      if (mx < 0 || my < 0 || mx >= MAP_SIZE || my >= MAP_SIZE) return false;
+      const cell = state.map[my][mx];
+      return cell === 0 || cell === 4;
+    }
+
+    function getFrontTile() {
+      const checkDist = 1.15;
+      const tx = Math.floor(state.player.x + Math.cos(state.player.dir) * checkDist);
+      const ty = Math.floor(state.player.y + Math.sin(state.player.dir) * checkDist);
+      if (tx < 0 || ty < 0 || tx >= MAP_SIZE || ty >= MAP_SIZE) return null;
+      return { x: tx, y: ty, val: state.map[ty][tx] };
+    }
+
+    function findNearbyLocker() {
+      const px = Math.floor(state.player.x);
+      const py = Math.floor(state.player.y);
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = px + dx;
+          const ny = py + dy;
+          if (nx >= 0 && ny >= 0 && nx < MAP_SIZE && ny < MAP_SIZE) {
+            if (state.map[ny][nx] === 5) return { x: nx, y: ny };
+          }
+        }
+      }
+      return null;
+    }
+
+    function toggleLockerHide() {
+      const btnHide = document.getElementById('btn-hide');
+      if (state.player.hidden) {
+        state.player.hidden = false;
+        btnHide.classList.remove('active');
+        SoundFX.locker();
+        showToast('Wyszedłeś z szafki. Pora działać dalej.');
+        return;
+      }
+
+      const locker = findNearbyLocker();
+      if (!locker) {
+        showToast('Podejdź bliżej metalowej szafki, aby się schować!');
+        return;
+      }
+
+      state.player.hidden = true;
+      state.player.sprinting = false;
+      btnHide.classList.add('active');
+      SoundFX.locker();
+      state.enemies.forEach((en) => { en.chasing = false; });
+      showToast('Schowałeś się w szafce. Demony straciły trop.');
+    }
+
+    function performAttackPulse() {
+      if (state.player.hidden) {
+        showToast('Nie możesz użyć impulsu wewnątrz szafki!');
+        return;
+      }
+      if (state.player.battery < 15) {
+        showToast('Za mało energii w baterii na impuls ogłuszający (wymagane 15%)!');
+        return;
+      }
+
+      state.player.battery = Math.max(0, state.player.battery - 15);
+      SoundFX.stunPulse();
+
+      const flashOverlay = document.getElementById('flash-pulse-overlay');
+      flashOverlay.style.opacity = '1';
+      setTimeout(() => { flashOverlay.style.opacity = '0'; }, 220);
+
+      let hitCount = 0;
+      for (const en of state.enemies) {
+        const dx = en.x - state.player.x;
+        const dy = en.y - state.player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 4.5) {
+          const angleToEnemy = Math.atan2(dy, dx);
+          let diff = angleToEnemy - state.player.dir;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+
+          if (Math.abs(diff) < 0.85 || dist < 1.6) {
+            en.stunTimer = 4.5;
+            en.chasing = false;
+            const pushX = en.x + Math.cos(angleToEnemy) * 0.8;
+            const pushY = en.y + Math.sin(angleToEnemy) * 0.8;
+            if (isWalkable(pushX, pushY)) {
+              en.x = pushX;
+              en.y = pushY;
+            }
+            hitCount++;
+          }
+        }
+      }
+
+      if (hitCount > 0) {
+        showToast('Impuls oślepił personel na 4.5 sekundy! Uciekaj!');
+      } else {
+        showToast('Błysk impulsu rozświetlił korytarz (-15% baterii).');
+      }
+      updateHUD();
+    }
+
+    function performInteract() {
+      if (state.player.hidden) {
+        toggleLockerHide();
+        return;
+      }
+
+      for (const item of state.items) {
+        if (item.taken) continue;
+        const d = Math.hypot(item.x - state.player.x, item.y - state.player.y);
+        if (d < 1.35) {
+          item.taken = true;
+          SoundFX.pickup();
+          if (item.type === 'code') {
+            state.player.codes++;
+            showToast(`Zebrano: ${item.label} (${state.player.codes}/5)`);
+            if (state.player.codes === 5) {
+              showToast('Masz wszystkie 5 kodów! Otwórz wrota gabinetu Xanaxara!', 4500);
+            }
+          } else if (item.type === 'battery') {
+            state.player.battery = Math.min(100, state.player.battery + 50);
+            showToast('Zebrano baterię (+50% energii latarki).');
+          } else if (item.type === 'medkit') {
+            state.player.hp = Math.min(100, state.player.hp + 40);
+            state.player.fear = Math.max(0, state.player.fear - 25);
+            showToast('Wypito napar z melisy (+40 Zdrowia, -25 Strachu).');
+          } else if (item.type === 'doc') {
+            if (!state.player.docs.includes(item.docIdx)) {
+              state.player.docs.push(item.docIdx);
+            }
+            showToast(`Zebrano dokument: ${LORE_DOCS[item.docIdx].title}`);
+          }
+          saveCheckpoint();
+          updateHUD();
+          return;
+        }
+      }
+
+      const front = getFrontTile();
+      if (!front) return;
+
+      if (front.val === 3) {
+        state.map[front.y][front.x] = 4;
+        SoundFX.door();
+        showToast('Otwarto drzwi oddziału.');
+      } else if (front.val === 4) {
+        state.map[front.y][front.x] = 3;
+        SoundFX.door();
+      } else if (front.val === 5) {
+        toggleLockerHide();
+      } else if (front.val === 6) {
+        if (state.player.codes < 5) {
+          showToast(`Zamek szyfrowy Xanaxara wymaga 5 kodów (masz ${state.player.codes}/5).`);
+        } else {
+          TouchInput.reset();
+          gameMode = 'BOSS_CHOICE';
+          hideAllModals();
+          document.getElementById('boss-choice-screen').classList.add('visible');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. UPDATE LOOP (PLAYER, ENEMIES, FEAR, BATTERY)
+    // =========================================================================
+    function updateGame(dt) {
+      flickerPhase += dt * 14;
+      const p = state.player;
+
+      if (p.flashlight && p.battery > 0) {
+        p.battery = Math.max(0, p.battery - dt * 1.35);
+        if (p.battery === 0) {
+          p.flashlight = false;
+          document.getElementById('btn-flashlight').classList.remove('active');
+          showToast('Bateria latarki padła! Ciemność widzę, widzę ciemność...');
+        }
+      }
+
+      // Movement from Survival D-Pad Cross (supports diagonal dual-button hold)
+      const move = TouchInput.getMoveVector();
+      if (!p.hidden && (move.x !== 0 || move.y !== 0)) {
+        const baseSpeed = p.sprinting ? 3.8 : 2.6;
+        const forward = -move.y;
+        const strafe = move.x;
+
+        const cos = Math.cos(p.dir);
+        const sin = Math.sin(p.dir);
+        const vx = (cos * forward - sin * strafe) * baseSpeed * dt;
+        const vy = (sin * forward + cos * strafe) * baseSpeed * dt;
+
+        const margin = 0.2;
+        if (isWalkable(p.x + vx + Math.sign(vx) * margin, p.y)) {
+          p.x += vx;
+        }
+        if (isWalkable(p.x, p.y + vy + Math.sign(vy) * margin)) {
+          p.y += vy;
+        }
+        SoundFX.step(p.sprinting);
+      }
+
+      let anyChasing = false;
+      for (const en of state.enemies) {
+        if (en.stunTimer && en.stunTimer > 0) {
+          en.stunTimer = Math.max(0, en.stunTimer - dt);
+          en.chasing = false;
+          continue;
+        }
+
+        if (en.role === 'ambush') {
+          en.teleportTimer -= dt;
+          if (en.teleportTimer <= 0 && !p.hidden) {
+            en.teleportTimer = 18;
+            const candidateX = Math.floor(p.x - Math.cos(p.dir) * 3.5) + 0.5;
+            const candidateY = Math.floor(p.y - Math.sin(p.dir) * 3.5) + 0.5;
+            if (isWalkable(candidateX, candidateY)) {
+              en.x = candidateX;
+              en.y = candidateY;
+              showToast('Siostra Lucyferia zmaterializowała się za Twoimi plecami!');
+            }
+          }
+        }
+
+        const dist = Math.hypot(p.x - en.x, p.y - en.y);
+        const detectRange = p.hidden ? 0 : (p.flashlight ? 6.8 : 4.2);
+
+        if (!p.hidden && dist < detectRange) {
+          if (!en.chasing) {
+            en.chasing = true;
+            const msg = ABSURD_MESSAGES[Math.floor(Math.random() * ABSURD_MESSAGES.length)];
+            showToast(`${en.name}: „${msg}”`);
+          }
+        } else if (dist > 8.5 || p.hidden) {
+          en.chasing = false;
+        }
+
+        if (en.chasing) {
+          anyChasing = true;
+          const angle = Math.atan2(p.y - en.y, p.x - en.x);
+          const stepX = Math.cos(angle) * en.chaseSpeed * dt;
+          const stepY = Math.sin(angle) * en.chaseSpeed * dt;
+          if (isWalkable(en.x + stepX, en.y)) en.x += stepX;
+          if (isWalkable(en.x, en.y + stepY)) en.y += stepY;
+
+          if (dist < 0.72) {
+            p.hp = Math.max(0, p.hp - 34);
+            p.fear = Math.min(100, p.fear + 30);
+            en.chasing = false;
+            en.x = 9.5;
+            en.y = 9.5;
+            triggerJumpscare(en);
+
+            if (p.hp <= 0) {
+              triggerEnding('DEATH');
+              return;
+            }
+          }
+        } else {
+          if (!en.wanderDir || Math.random() < dt * 0.7) {
+            en.wanderDir = Math.random() * Math.PI * 2;
+          }
+          const wx = Math.cos(en.wanderDir) * en.speed * dt;
+          const wy = Math.sin(en.wanderDir) * en.speed * dt;
+          if (isWalkable(en.x + wx, en.y)) en.x += wx;
+          else en.wanderDir += Math.PI * 0.5;
+          if (isWalkable(en.x, en.y + wy)) en.y += wy;
+          else en.wanderDir -= Math.PI * 0.5;
+        }
+      }
+
+      if (anyChasing) {
+        p.fear = Math.min(100, p.fear + dt * 9.5);
+      } else if (!p.flashlight) {
+        p.fear = Math.min(100, p.fear + dt * 2.4);
+      } else {
+        p.fear = Math.max(5, p.fear - dt * 3.5);
+      }
+
+      SoundFX.heartbeat(p.fear);
+      updateContextPrompt();
+      updateHUD();
+    }
+
+    function triggerJumpscare(enemy) {
+      SoundFX.jumpscare();
+      const layer = document.getElementById('jumpscare-layer');
+      document.getElementById('jumpscare-face').textContent = `${enemy.icon}👹`;
+      document.getElementById('jumpscare-text').textContent = `${enemy.name.toUpperCase()}: PORA NA BADANIE!`;
+      layer.classList.add('active');
+      const vig = document.getElementById('damage-vignette');
+      vig.style.opacity = '1';
+      setTimeout(() => {
+        layer.classList.remove('active');
+        vig.style.opacity = '0';
+      }, 650);
+    }
+
+    function updateContextPrompt() {
+      const prompt = document.getElementById('context-prompt');
+      if (state.player.hidden) {
+        prompt.style.display = 'block';
+        prompt.textContent = 'Ukryty w szafce – dotknij ikony szafki, by wyjść';
+        return;
+      }
+
+      for (const item of state.items) {
+        if (!item.taken && Math.hypot(item.x - state.player.x, item.y - state.player.y) < 1.35) {
+          prompt.style.display = 'block';
+          prompt.textContent = 'Dotknij DŁONI, aby zabrać przedmiot';
+          return;
+        }
+      }
+
+      const front = getFrontTile();
+      if (front) {
+        if (front.val === 3) {
+          prompt.style.display = 'block';
+          prompt.textContent = 'Dotknij DŁONI, aby otworzyć drzwi';
+          return;
+        }
+        if (front.val === 5) {
+          prompt.style.display = 'block';
+          prompt.textContent = 'Dotknij SZAFKI, aby się schować';
+          return;
+        }
+        if (front.val === 6) {
+          prompt.style.display = 'block';
+          prompt.textContent = `Gabinet Xanaxara (${state.player.codes}/5 kodów) – DŁOŃ`;
+          return;
+        }
+      }
+
+      prompt.style.display = 'none';
+    }
+
+    function updateHUD() {
+      document.getElementById('hp-bar').style.width = `${state.player.hp}%`;
+      document.getElementById('fear-bar').style.width = `${state.player.fear}%`;
+      document.getElementById('bat-bar').style.width = `${state.player.battery}%`;
+      document.getElementById('codes-count').textContent = `${state.player.codes} / 5`;
+      document.getElementById('rec-label').textContent =
+        `VHS CAM-04 // POZ: ${state.player.x.toFixed(1)}, ${state.player.y.toFixed(1)}`;
+      document.getElementById('objective-text').textContent =
+        state.player.codes >= 5 ? 'Otwórz wrota gabinetu Xanaxara!' : 'Zbierz 5 fragmentów kodu';
+    }
+
+    // =========================================================================
+    // 9. 3D RAYCASTING ENGINE + SPRITES + MINIMAP
+    // =========================================================================
+    function render3D() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const halfH = h >> 1;
+
+      if (state.player.hidden) {
+        ctx.fillStyle = '#040605';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#15241d';
+        for (let i = 0; i < 4; i++) {
+          ctx.fillRect(w * 0.25, h * (0.2 + i * 0.14), w * 0.5, h * 0.04);
+        }
+        renderMinimap();
+        return;
+      }
+
+      ctx.fillStyle = '#080c0a';
+      ctx.fillRect(0, 0, w, halfH);
+      ctx.fillStyle = '#101714';
+      ctx.fillRect(0, halfH, w, halfH);
+
+      const fov = Math.PI / 3;
+      const numRays = w;
+      const zBuffer = new Float32Array(numRays);
+
+      const flicker = Math.sin(flickerPhase) > 0.92 ? 0.55 : 1.0;
+      const lightReach = (state.player.flashlight ? 10.5 : 3.6) * flicker;
+
+      for (let x = 0; x < numRays; x++) {
+        const cameraX = (2 * x) / numRays - 1;
+        const rayAngle = state.player.dir + Math.atan(cameraX * Math.tan(fov / 2));
+        const rayDirX = Math.cos(rayAngle);
+        const rayDirY = Math.sin(rayAngle);
+
+        let mapX = Math.floor(state.player.x);
+        let mapY = Math.floor(state.player.y);
+
+        const deltaDistX = Math.abs(1 / (rayDirX || 1e-6));
+        const deltaDistY = Math.abs(1 / (rayDirY || 1e-6));
+
+        let stepX, stepY, sideDistX, sideDistY;
+        if (rayDirX < 0) {
+          stepX = -1;
+          sideDistX = (state.player.x - mapX) * deltaDistX;
+        } else {
+          stepX = 1;
+          sideDistX = (mapX + 1.0 - state.player.x) * deltaDistX;
+        }
+        if (rayDirY < 0) {
+          stepY = -1;
+          sideDistY = (state.player.y - mapY) * deltaDistY;
+        } else {
+          stepY = 1;
+          sideDistY = (mapY + 1.0 - state.player.y) * deltaDistY;
+        }
+
+        let hit = 0;
+        let side = 0;
+        let safety = 0;
+        while (hit === 0 && safety++ < 48) {
+          if (sideDistX < sideDistY) {
+            sideDistX += deltaDistX;
+            mapX += stepX;
+            side = 0;
+          } else {
+            sideDistY += deltaDistY;
+            mapY += stepY;
+            side = 1;
+          }
+          if (mapX < 0 || mapY < 0 || mapX >= MAP_SIZE || mapY >= MAP_SIZE) {
+            hit = 1;
+          } else {
+            const cell = state.map[mapY][mapX];
+            if (cell > 0 && cell !== 4) hit = cell;
+          }
+        }
+
+        const perpWallDist = Math.max(
+          0.1,
+          side === 0 ? sideDistX - deltaDistX : sideDistY - deltaDistY
+        );
+        zBuffer[x] = perpWallDist;
+
+        const lineHeight = Math.floor(h / perpWallDist);
+        const drawStart = Math.max(0, -lineHeight / 2 + halfH);
+        const drawEnd = Math.min(h - 1, lineHeight / 2 + halfH);
+
+        let wallX =
+          side === 0
+            ? state.player.y + perpWallDist * rayDirY
+            : state.player.x + perpWallDist * rayDirX;
+        wallX -= Math.floor(wallX);
+        const texX = Math.floor(wallX * 64);
+
+        const tex = textures[hit] || textures[1];
+        ctx.drawImage(tex, texX, 0, 1, 64, x, drawStart, 1, drawEnd - drawStart);
+
+        const centerFocus = 1 - Math.abs(cameraX) * (state.player.flashlight ? 0.45 : 0.1);
+        let shade = 1 - (perpWallDist / lightReach) * (1 / Math.max(0.2, centerFocus));
+        if (side === 1) shade *= 0.82;
+        shade = Math.max(0.04, Math.min(1, shade));
+
+        ctx.fillStyle = `rgba(3, 5, 4, ${1 - shade})`;
+        ctx.fillRect(x, drawStart, 1, drawEnd - drawStart);
+      }
+
+      const sprites = [];
+      for (const item of state.items) {
+        if (!item.taken) {
+          sprites.push({
+            x: item.x,
+            y: item.y,
+            kind: 'item',
+            itemType: item.type
+          });
+        }
+      }
+      for (const en of state.enemies) {
+        sprites.push({
+          x: en.x,
+          y: en.y,
+          kind: 'enemy',
+          color: en.color,
+          name: en.name,
+          icon: en.icon,
+          stunned: en.stunTimer > 0
+        });
+      }
+
+      sprites.sort(
+        (a, b) =>
+          Math.hypot(b.x - state.player.x, b.y - state.player.y) -
+          Math.hypot(a.x - state.player.x, a.y - state.player.y)
+      );
+
+      const dirX = Math.cos(state.player.dir);
+      const dirY = Math.sin(state.player.dir);
+      const planeScale = Math.tan(fov / 2);
+      const planeX = -dirY * planeScale;
+      const planeY = dirX * planeScale;
+
+      for (const sp of sprites) {
+        const spriteX = sp.x - state.player.x;
+        const spriteY = sp.y - state.player.y;
+        const invDet = 1.0 / (planeX * dirY - dirX * planeY);
+        const transformX = invDet * (dirY * spriteX - dirX * spriteY);
+        const transformY = invDet * (-planeY * spriteX + planeX * spriteY);
+
+        if (transformY <= 0.15) continue;
+
+        const spriteScreenX = Math.floor((w / 2) * (1 + transformX / transformY));
+        const spriteHeight = Math.abs(Math.floor(h / transformY));
+        const spriteWidth = spriteHeight;
+
+        const drawStartY = Math.max(0, -spriteHeight / 2 + halfH);
+
+        const centerRay = Math.max(0, Math.min(numRays - 1, spriteScreenX));
+        if (transformY >= zBuffer[centerRay]) continue;
+
+        if (sp.kind === 'item') {
+          const boxSize = Math.max(6, spriteWidth * 0.34);
+          const bx = spriteScreenX - boxSize / 2;
+          const by = halfH + spriteHeight * 0.12;
+          ctx.fillStyle =
+            sp.itemType === 'code'
+              ? '#72f2a8'
+              : sp.itemType === 'battery'
+              ? '#ffbe3b'
+              : sp.itemType === 'medkit'
+              ? '#ff3953'
+              : '#70c8ff';
+          ctx.fillRect(bx, by, boxSize, boxSize);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx, by, boxSize, boxSize);
+        } else {
+          const coatW = spriteWidth * 0.44;
+          const coatH = spriteHeight * 0.65;
+          const cx = spriteScreenX - coatW / 2;
+          const cy = drawStartY + spriteHeight * 0.25;
+
+          ctx.fillStyle = sp.stunned ? '#7d9aa8' : '#dce8e2';
+          ctx.fillRect(cx, cy, coatW, coatH);
+          ctx.fillStyle = sp.color;
+          ctx.fillRect(cx + coatW * 0.25, cy - coatH * 0.22, coatW * 0.5, coatH * 0.24);
+          ctx.fillStyle = sp.stunned ? '#72f2a8' : '#ff0022';
+          ctx.fillRect(cx + coatW * 0.33, cy - coatH * 0.14, coatW * 0.1, coatH * 0.06);
+          ctx.fillRect(cx + coatW * 0.56, cy - coatH * 0.14, coatW * 0.1, coatH * 0.06);
+        }
+      }
+
+      renderMinimap();
+    }
+
+    function renderMinimap() {
+      const mw = miniCanvas.width;
+      const mh = miniCanvas.height;
+      const cell = mw / MAP_SIZE;
+
+      miniCtx.fillStyle = '#060a08';
+      miniCtx.fillRect(0, 0, mw, mh);
+
+      for (let y = 0; y < MAP_SIZE; y++) {
+        for (let x = 0; x < MAP_SIZE; x++) {
+          const v = state.map[y][x];
+          if (v === 1 || v === 2) miniCtx.fillStyle = '#2d453b';
+          else if (v === 3) miniCtx.fillStyle = '#8c6239';
+          else if (v === 5) miniCtx.fillStyle = '#4e6985';
+          else if (v === 6) miniCtx.fillStyle = '#ff3953';
+          else continue;
+          miniCtx.fillRect(x * cell, y * cell, cell, cell);
+        }
+      }
+
+      for (const item of state.items) {
+        if (!item.taken && item.type === 'code') {
+          miniCtx.fillStyle = '#72f2a8';
+          miniCtx.fillRect(item.x * cell - 2, item.y * cell - 2, 4, 4);
+        }
+      }
+
+      for (const en of state.enemies) {
+        miniCtx.fillStyle = en.stunTimer > 0 ? '#70c8ff' : '#ff3953';
+        miniCtx.beginPath();
+        miniCtx.arc(en.x * cell, en.y * cell, 2.6, 0, Math.PI * 2);
+        miniCtx.fill();
+      }
+
+      const px = state.player.x * cell;
+      const py = state.player.y * cell;
+      miniCtx.strokeStyle = '#ffbe3b';
+      miniCtx.lineWidth = 1.5;
+      miniCtx.beginPath();
+      miniCtx.moveTo(px, py);
+      miniCtx.lineTo(px + Math.cos(state.player.dir) * 9, py + Math.sin(state.player.dir) * 9);
+      miniCtx.stroke();
+
+      miniCtx.fillStyle = '#ffffff';
+      miniCtx.beginPath();
+      miniCtx.arc(px, py, 2.6, 0, Math.PI * 2);
+      miniCtx.fill();
+    }
+
+    // =========================================================================
+    // 10. MAIN ANIMATION LOOP & LIFECYCLE
+    // =========================================================================
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const rawDt = (timestamp - lastTime) / 1000;
+      const dt = rawDt > 0 ? Math.min(0.05, rawDt) : 0.016;
+      lastTime = timestamp;
+
+      if (gameMode === 'PLAYING') {
+        updateGame(dt);
+        render3D();
+      }
+
+      animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      TouchInput.reset();
+      if (document.hidden && gameMode === 'PLAYING') {
+        openPause();
+      }
+    });
+
+    window.addEventListener('blur', () => TouchInput.reset());
+    window.addEventListener('resize', resizeCanvas);
+
+    // Boot
+    createTextures();
+    resizeCanvas();
+    TouchInput.init();
+    checkSavedGameButton();
+    animFrameId = requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
