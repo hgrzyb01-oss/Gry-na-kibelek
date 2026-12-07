@@ -1,0 +1,3220 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Xanaxar — Szpital, Parking i Kierownik Rejonowy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Comic+Neue:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            background-color: #06060a;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+        .font-gothic {
+            font-family: 'Cinzel', serif;
+        }
+        .font-meme {
+            font-family: 'Comic Neue', cursive, sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        @keyframes dizzyTrip {
+            0% { filter: hue-rotate(0deg) saturate(1.8); transform: scale(1) rotate(0deg); }
+            25% { filter: hue-rotate(55deg) saturate(2.5) blur(0.9px); transform: scale(1.015) rotate(0.9deg); }
+            50% { filter: hue-rotate(-45deg) saturate(2.1); transform: scale(0.992) rotate(-0.9deg); }
+            75% { filter: hue-rotate(38deg) saturate(2.6) blur(0.9px); transform: scale(1.012) rotate(0.6deg); }
+            100% { filter: hue-rotate(0deg) saturate(1.8); transform: scale(1) rotate(0deg); }
+        }
+        @keyframes negativeTrip {
+            0% { filter: invert(0.96) hue-rotate(180deg) contrast(1.35); transform: scale(1); }
+            50% { filter: invert(0.88) hue-rotate(210deg) contrast(1.5); transform: scale(1.012) skewX(0.8deg); }
+            100% { filter: invert(0.96) hue-rotate(180deg) contrast(1.35); transform: scale(1); }
+        }
+        @keyframes stunShake {
+            0%, 100% { filter: grayscale(0.75) contrast(1.6) brightness(1.15); transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+        .effect-trip {
+            animation: dizzyTrip 1.45s infinite ease-in-out;
+        }
+        .effect-invert {
+            animation: negativeTrip 1.1s infinite ease-in-out;
+        }
+        .effect-stun {
+            animation: stunShake 0.25s infinite linear;
+        }
+        .btn-gothic {
+            background: linear-gradient(180deg, #7c3aed 0%, #3b0764 100%);
+            border: 2px solid #d8b4fe;
+            box-shadow: 0 0 18px rgba(192, 132, 252, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+            touch-action: manipulation;
+        }
+        .btn-gothic:hover {
+            background: linear-gradient(180deg, #8b5cf6 0%, #4c1d95 100%);
+            box-shadow: 0 0 26px rgba(250, 204, 21, 0.7);
+            transform: translateY(-1px) scale(1.015);
+        }
+        .btn-gothic:active {
+            transform: translateY(1px) scale(0.99);
+        }
+        .touch-btn {
+            background: rgba(24, 20, 62, 0.78);
+            border: 2px solid rgba(192, 132, 252, 0.7);
+            backdrop-filter: blur(4px);
+            touch-action: none;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+        .touch-btn:active, .touch-btn.active {
+            background: rgba(147, 51, 234, 0.94);
+            border-color: #facc15;
+            transform: scale(0.94);
+        }
+        @keyframes psychiatristPulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.025); }
+        }
+        .psychiatrist-callout {
+            animation: psychiatristPulse 1.35s infinite ease-in-out;
+        }
+        @keyframes tuskPop {
+            0% { opacity: 0; transform: translate(-50%, -35%) scale(0.45) rotate(-8deg); }
+            22% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(4deg); }
+            45% { transform: translate(-50%, -50%) scale(0.98) rotate(-3deg); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1.04) rotate(2deg); }
+            100% { opacity: 0; transform: translate(-50%, -56%) scale(0.9) rotate(0deg); }
+        }
+        .tusk-jumpscare-anim {
+            animation: tuskPop 1.05s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+        }
+    </style>
+</head>
+<body class="relative w-full h-dvh bg-[#06060a] text-slate-100 overflow-hidden select-none">
+
+    <div id="game-wrapper" class="relative w-full h-full overflow-hidden">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- WYSKAKUJĄCY TUSK Z DŹWIĘKIEM "FÜR DEUTSCHLAND!" PO TRAFIENIU -->
+        <div id="tusk-jumpscare" class="hidden fixed top-1/2 left-1/2 z-40 pointer-events-none flex flex-col items-center">
+            <div class="relative bg-slate-950/95 border-4 border-amber-400 rounded-2xl p-2 shadow-[0_0_45px_rgba(239,68,68,0.85)]">
+                <img id="tusk-jumpscare-img" src="./tusk.png" alt="Tusk" class="w-36 h-44 sm:w-44 sm:h-52 object-cover rounded-xl border border-rose-500/80">
+                <div class="mt-1.5 px-2.5 py-1 rounded-lg bg-rose-700 border-2 border-yellow-300 text-yellow-200 font-meme text-xs sm:text-sm font-extrabold tracking-wider text-center uppercase shadow">
+                    🇩🇪 FÜR DEUTSCHLAND!
+                </div>
+            </div>
+        </div>
+
+        <!-- KOMPAKTOWY GÓRNY HUD -->
+        <header id="hud" class="hidden fixed top-1.5 left-1.5 right-1.5 pointer-events-none flex flex-wrap items-center justify-between gap-1.5 z-20 text-[11px] sm:text-xs">
+            <div class="pointer-events-auto flex items-center gap-2 bg-slate-950/85 border border-purple-800/60 px-2.5 py-1 rounded-xl backdrop-blur-sm">
+                <div class="flex items-center gap-1" title="Odporność Pacjenta">
+                    <span>🧠</span>
+                    <div class="w-11 sm:w-20 h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                        <div id="hp-bar" class="h-full bg-rose-500 transition-all duration-150" style="width: 100%;"></div>
+                    </div>
+                    <span id="hp-text" class="font-bold text-rose-300 tabular-nums">100%</span>
+                </div>
+                <div class="flex items-center gap-1" title="Trzecie Oko Pacjenta (E / Shift)">
+                    <span>👁️</span>
+                    <div class="w-11 sm:w-20 h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                        <div id="vision-bar" class="h-full bg-gradient-to-r from-purple-400 to-amber-300 transition-all duration-100" style="width: 100%;"></div>
+                    </div>
+                    <span id="vision-text" class="font-bold text-amber-300 tabular-nums">100%</span>
+                </div>
+                <span id="gun-badge" class="hidden bg-amber-950/90 border border-amber-400/70 text-amber-200 px-1.5 py-0.5 rounded font-extrabold">
+                    🔫 <span id="ammo-count">∞</span>
+                </span>
+                <span id="poison-indicator" class="hidden font-meme font-bold text-amber-300 animate-pulse">💊 XANAX-TOX</span>
+            </div>
+
+            <div class="pointer-events-auto flex items-center gap-2 bg-slate-950/85 border border-slate-800/75 px-2.5 py-1 rounded-xl backdrop-blur-sm">
+                <span id="level-badge" class="bg-purple-900/90 border border-purple-400/60 text-amber-200 px-1.5 py-0.5 rounded font-extrabold">
+                    POZIOM 1/3
+                </span>
+                <span id="zone-title" class="font-gothic font-bold text-purple-300 hidden lg:inline">
+                    ODDZIAŁ PACJENTA • SZPITAL XANAXARA
+                </span>
+                <span class="text-amber-300 font-bold" title="Żelki i folia aluminiowa">🍬 <span id="crystals-count">0</span></span>
+                <span class="text-fuchsia-300 font-bold" title="Odepchnięci i pokonani">🧹 <span id="kills-count">0</span></span>
+                <div id="boss-hp-container" class="hidden flex items-center gap-1.5 pl-2 border-l border-slate-700/80 text-yellow-300 font-bold">
+                    <span id="boss-label">🩺 Psychiatra Xanaxar:</span>
+                    <div class="w-12 sm:w-16 h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                        <div id="boss-hp-bar" class="h-full bg-yellow-400 transition-all duration-150" style="width: 100%;"></div>
+                    </div>
+                    <span id="boss-hp-text" class="tabular-nums">3/3</span>
+                </div>
+            </div>
+
+            <div class="pointer-events-auto flex items-center gap-1 relative">
+                <button id="whisper-now-btn" type="button" title="Wywołaj szept (G)" class="bg-slate-950/85 hover:bg-purple-950 border border-purple-700/60 text-purple-200 px-2 py-1 rounded-lg font-bold transition cursor-pointer">
+                    👻 Szept
+                </button>
+                <button id="mute-btn" type="button" title="Wycisz audio, szepty MP3 i głos (M)" class="bg-slate-950/85 hover:bg-slate-800 border border-purple-700/50 text-purple-200 px-2 py-1 rounded-lg font-bold transition cursor-pointer">
+                    🔊
+                </button>
+                <button id="restart-hud-btn" type="button" title="Restartuj od punktu kontrolnego" class="bg-slate-950/85 hover:bg-rose-950 border border-slate-700/60 text-slate-200 px-2 py-1 rounded-lg font-bold transition cursor-pointer">
+                    🔄
+                </button>
+                <button id="help-toggle-btn" type="button" title="Legenda sterowania" aria-expanded="false" class="bg-slate-950/85 hover:bg-slate-800 border border-slate-700/60 text-slate-300 w-6 h-6 rounded-lg font-bold flex items-center justify-center transition cursor-pointer">
+                    ?
+                </button>
+                <div id="help-popover" class="hidden fixed top-11 right-2 w-64 bg-slate-950/95 border border-purple-700/80 text-slate-200 p-2.5 rounded-xl shadow-2xl text-[11px] leading-snug backdrop-blur-md z-40">
+                    <div><strong class="text-white">A / D lub ◄ / ►:</strong> Bieg pacjenta</div>
+                    <div><strong class="text-white">W / ▲ / Spacja:</strong> Podwójny skok</div>
+                    <div><strong class="text-yellow-300">F / X / Lewy Klik:</strong> Miotła pacjenta (zmiata i odbija pociski)</div>
+                    <div><strong class="text-amber-300">R / Enter:</strong> Strzał z zawiniętego pistoletu ochroniarza (Poziom 3)</div>
+                    <div><strong class="text-amber-300">E / Shift:</strong> Trzecie Oko (odsłania potwory i przejścia)</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Komiksowy napis głębokiego głosu bossa -->
+        <div id="psychiatrist-quote-banner" class="hidden fixed top-11 left-1/2 -translate-x-1/2 psychiatrist-callout bg-slate-950/95 border-2 border-yellow-400 text-yellow-200 px-3.5 py-1.5 rounded-2xl shadow-[0_0_24px_rgba(250,204,21,0.35)] text-center max-w-md w-[92%] z-20 pointer-events-none">
+            <div id="psychiatrist-banner-title" class="text-[10px] font-extrabold uppercase tracking-wider text-rose-400">
+                🩺 MAG XANAXAR — OPĘTANY PSYCHIATRA (GŁĘBOKI GŁOS):
+            </div>
+            <p id="psychiatrist-quote-text" class="font-meme text-sm sm:text-base font-bold text-yellow-200 leading-tight">
+                „Masz, to ci pomoże. Jesteś chory.”
+            </p>
+        </div>
+
+        <!-- Komunikat fabularny -->
+        <div id="story-toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 bg-slate-950/88 border border-purple-500/60 text-amber-200 px-3 py-1 rounded-xl shadow-lg text-center max-w-md w-[90%] z-20 pointer-events-none">
+            <p id="story-toast-text" class="font-meme text-xs sm:text-[13px] font-bold"></p>
+        </div>
+
+        <!-- Kompaktowa podpowiedź na ekranach desktopowych -->
+        <div id="desktop-hint" class="hidden sm:block fixed bottom-1.5 left-2 bg-slate-950/65 border border-slate-800/60 text-slate-300/90 px-2 py-0.5 rounded-lg text-[11px] pointer-events-none z-10">
+            [A/D] Ruch • [Spacja/W] Skok x2 • [F/X/Klik] Miotła 🧹 • [R/Enter] Pistolet 🔫 • [E] Trzecie Oko 👁️
+        </div>
+
+        <!-- PRZYCISKI DOTYKOWE NA TELEFON -->
+        <div id="touch-controls" class="hidden fixed bottom-3 left-0 right-0 px-3 flex justify-between items-end z-20 pointer-events-none">
+            <div class="flex gap-2.5 pointer-events-auto">
+                <button id="btn-left" type="button" aria-label="W lewo" class="touch-btn w-13 h-13 sm:w-14 sm:h-14 px-3.5 py-3 rounded-2xl flex items-center justify-center text-xl text-white font-bold">
+                    ←
+                </button>
+                <button id="btn-right" type="button" aria-label="W prawo" class="touch-btn w-13 h-13 sm:w-14 sm:h-14 px-3.5 py-3 rounded-2xl flex items-center justify-center text-xl text-white font-bold">
+                    →
+                </button>
+            </div>
+
+            <div class="flex gap-1.5 sm:gap-2 items-end pointer-events-auto">
+                <button id="btn-gun" type="button" aria-label="Pistolet ochroniarza" class="hidden touch-btn px-2.5 py-2 h-13 sm:h-14 rounded-2xl flex-col items-center justify-center text-rose-300 font-bold border-rose-400/75">
+                    <span class="text-base leading-none">🔫</span>
+                    <span class="text-[9px] uppercase tracking-wide mt-0.5">STRZAŁ</span>
+                </button>
+                <button id="btn-vision" type="button" aria-label="Wizja — Trzecie Oko" class="touch-btn px-2.5 py-2 h-13 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-amber-300 font-bold border-amber-400/60">
+                    <span class="text-base leading-none">👁️</span>
+                    <span class="text-[9px] uppercase tracking-wide mt-0.5">WIZJA</span>
+                </button>
+                <button id="btn-broom" type="button" aria-label="Miotła" class="touch-btn px-3 py-2 h-13 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-yellow-300 font-bold border-yellow-400/75">
+                    <span class="text-base leading-none">🧹</span>
+                    <span class="text-[9px] uppercase tracking-wide mt-0.5">MIOTŁA</span>
+                </button>
+                <button id="btn-jump" type="button" aria-label="Skok" class="touch-btn px-3.5 py-2 h-14 sm:h-15 rounded-2xl flex flex-col items-center justify-center text-white font-extrabold border-purple-300/80">
+                    <span class="text-base leading-none">▲</span>
+                    <span class="text-[9px] uppercase tracking-wide mt-0.5">SKOK</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- EKRAN STARTOWY -->
+        <div id="start-screen" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 z-30 overflow-y-auto">
+            <div class="max-w-lg w-full my-auto bg-slate-900/95 border border-purple-700/80 rounded-2xl p-4 sm:p-5 shadow-2xl text-center">
+                <div class="inline-block px-2.5 py-0.5 rounded-full bg-yellow-950/90 border border-yellow-500/70 text-yellow-300 text-[10px] font-bold tracking-wider uppercase mb-1.5">
+                    3 Pełne Poziomy • Halucynacje, Mutacje & Biedronka — Piekło na Promocji
+                </div>
+                <h1 class="font-gothic text-lg sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-amber-200 to-yellow-400 mb-2">
+                    XANAXAR — SZPITAL, PARKING I KIEROWNIK REJONOWY
+                </h1>
+                <p class="text-slate-200 text-xs sm:text-[13px] leading-relaxed mb-3 bg-slate-950/75 p-2.5 rounded-xl border border-purple-900/60">
+                    <strong class="text-amber-300">Poziom 1:</strong> Ucieczka ze szpitala przed diabłami, mopami, białymi kitlami i <strong class="text-fuchsia-400">Magiem Xanaxarem</strong>.<br>
+                    <strong class="text-amber-300">Poziom 2:</strong> Nocny <strong class="text-emerald-300">parking</strong>, gadające gołębie i <strong>zawinięcie pistoletu ochroniarzowi</strong>.<br>
+                    <strong class="text-yellow-300">Poziom 3:</strong> <strong class="text-yellow-400">Biedronka – Piekło na Promocji</strong>, hordy demonów, <strong class="text-rose-400">Kierownik Zagłady</strong> oraz <strong>zwrot akcji z Kasą i Koszykiem</strong>!
+                </p>
+
+                <div class="grid grid-cols-2 gap-2 text-left bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 mb-3.5 text-[11px] sm:text-xs">
+                    <div><strong class="text-rose-300">🇩🇪 „Für Deutschland!”:</strong> <span class="text-slate-400">Trafienie przez przeciwnika wywołuje nagły wjazd Tuska!</span></div>
+                    <div><strong class="text-fuchsia-300">👹 Piekło na Promocji:</strong> <span class="text-slate-400">Fale demonów, wózki, regały i wybuchy!</span></div>
+                    <div><strong class="text-amber-300">🧬 Efekt Giganta:</strong> <span class="text-slate-400">Piguły i cenówki powiększają pacjenta!</span></div>
+                    <div><strong class="text-yellow-300">🛒 Zwrot przy Kasach:</strong> <span class="text-slate-400">Pędzący koszyk i wściekła kasa samoobsługowa!</span></div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 justify-center items-center">
+                    <button id="start-btn" type="button" class="btn-gothic px-4 py-2.5 rounded-xl text-white font-gothic font-bold text-xs tracking-wider cursor-pointer">
+                        POZIOM 1 (SZPITAL)
+                    </button>
+                    <button id="start-lvl2-btn" type="button" class="bg-emerald-950 hover:bg-emerald-900 border border-emerald-500/70 px-3 py-2.5 rounded-xl text-emerald-200 font-bold text-xs cursor-pointer transition">
+                        🚗 Poziom 2 (Parking)
+                    </button>
+                    <button id="start-lvl3-btn" type="button" class="bg-amber-950 hover:bg-amber-900 border border-amber-400/80 px-3 py-2.5 rounded-xl text-yellow-200 font-bold text-xs cursor-pointer transition">
+                        🐞 Poziom 3 (Piekło na Promocji)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EKRAN PRZEJŚCIA MIĘDZY POZIOMAMI -->
+        <div id="level-transition-screen" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-sm flex items-center justify-center p-3 z-30 overflow-y-auto">
+            <div class="max-w-md w-full my-auto bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 shadow-2xl text-center">
+                <div id="transition-emojis" class="text-3xl mb-2">🚪🌙🚗🕊️</div>
+                <div id="transition-tag" class="inline-block px-2.5 py-0.5 rounded-full bg-purple-950 border border-purple-500 text-purple-200 text-[10px] font-bold uppercase tracking-wider mb-1">
+                    POZIOM 1 UKOŃCZONY!
+                </div>
+                <h2 id="transition-title" class="font-gothic text-xl font-black text-amber-300 mb-2">
+                    WYJŚCIE ZE SZPITALA — PARKING!
+                </h2>
+                <p id="transition-desc" class="text-slate-200 text-xs sm:text-sm leading-relaxed mb-4">
+                    Udało Ci się odepchnąć psychiatrę Xanaxara! Wypadasz na nocny parking szpitalny pełen ochroniarzy i gadających gołębi.
+                </p>
+                <button id="next-level-btn" type="button" class="btn-gothic w-full py-2.5 rounded-xl text-white font-gothic font-bold text-xs sm:text-sm tracking-wider cursor-pointer">
+                    DALEJ ➔
+                </button>
+            </div>
+        </div>
+
+        <!-- EKRAN PRZEGRANEJ -->
+        <div id="gameover-screen" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 z-30 overflow-y-auto">
+            <div class="max-w-sm w-full my-auto bg-slate-900 border border-emerald-500/80 rounded-2xl p-4 sm:p-5 shadow-2xl text-center">
+                <div class="text-3xl mb-1.5">💉😵‍💫🩺</div>
+                <h2 class="font-gothic text-xl font-black text-emerald-300 mb-1.5">
+                    PACJENT ZATRZYMANY!
+                </h2>
+                <p class="font-meme text-xs text-yellow-300 mb-2">
+                    „Masz, to ci pomoże. Jesteś chory.”
+                </p>
+                <p id="gameover-reason" class="text-slate-300 text-xs sm:text-[13px] mb-4 leading-relaxed">
+                    Przeciwnicy otoczyli pacjenta i przerwali ucieczkę!
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2 justify-center text-xs sm:text-sm">
+                    <button id="retry-checkpoint-btn" type="button" class="btn-gothic px-4 py-2 rounded-xl text-white font-bold cursor-pointer">
+                        🔄 Punkt Kontrolny
+                    </button>
+                    <button id="retry-full-btn" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-4 py-2 rounded-xl text-slate-200 font-bold cursor-pointer transition">
+                        Od początku gry
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EKRAN WYGRANEJ: PLOT TWIST W STYLU SCARY MOVIE -->
+        <div id="victory-screen" class="hidden fixed inset-0 bg-slate-100/95 text-slate-900 backdrop-blur-sm flex items-center justify-center p-3 z-30 overflow-y-auto">
+            <div class="max-w-xl w-full my-auto bg-white border-2 border-slate-900 rounded-2xl p-4 sm:p-5 shadow-2xl text-center">
+                <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-300 border border-slate-900 text-slate-900 text-[10px] font-extrabold uppercase tracking-wider mb-1.5">
+                    💡 ZAPALAJĄ SIĘ JASNE ŚWIATŁA W SKLEPIE... PLOT TWIST!
+                </div>
+                <h2 class="font-gothic text-lg sm:text-2xl font-black text-slate-900 mb-2">
+                    TO NIE PLAGA POTWORÓW — TO HALUCYNACJE PACJENTA!
+                </h2>
+
+                <div class="bg-sky-50 border border-slate-800 rounded-xl p-3 mb-3 text-left">
+                    <div class="flex flex-col sm:flex-row items-center gap-3">
+                        <div class="w-44 h-24 bg-white border border-slate-800 rounded-lg flex items-center justify-center shrink-0 overflow-hidden">
+                            <svg viewBox="0 0 220 130" class="w-full h-full">
+                                <rect x="0" y="0" width="220" height="105" fill="#fef9c3"/>
+                                <rect x="0" y="105" width="220" height="25" fill="#cbd5e1"/>
+                                <rect x="55" y="6" width="110" height="6" rx="3" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
+                                <rect x="28" y="55" width="26" height="50" rx="4" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
+                                <circle cx="41" cy="42" r="11" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                                <text x="41" y="25" font-size="8" font-weight="bold" text-anchor="middle" fill="#0f172a">Kier. Rej.</text>
+                                <rect x="100" y="60" width="24" height="45" rx="4" fill="#93c5fd" stroke="#0f172a" stroke-width="2"/>
+                                <circle cx="112" cy="47" r="10" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                                <path d="M100 42 Q112 24 124 42 Z" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+                                <line x1="131" y1="30" x2="131" y2="105" stroke="#78350f" stroke-width="3"/>
+                                <rect x="123" y="99" width="16" height="6" fill="#eab308" stroke="#0f172a" stroke-width="1.5"/>
+                                <text x="112" y="20" font-size="8" font-weight="bold" text-anchor="middle" fill="#b91c1c">"Pacjent"</text>
+                                <rect x="168" y="58" width="24" height="47" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                                <circle cx="180" cy="45" r="10" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+                                <text x="180" y="25" font-size="8" font-weight="bold" text-anchor="middle" fill="#0f172a">Dr Xanaxar</text>
+                            </svg>
+                        </div>
+                        <div class="text-[11px] sm:text-xs text-slate-800 space-y-1 leading-snug">
+                            <p><strong>Prawda wychodzi na jaw!</strong> Żadnych wielookich bestii, negatywu ani powiększenia nie było — to tylko objawy choroby psychicznej.</p>
+                            <p>🧹 „Magiczna Miotła” to <strong>szczotka pani Halinki</strong>, a zawinięty „pistolet” to <strong>zabawka na kuleczki z kosza z promocjami</strong>!</p>
+                            <p>🏪 „Kierownik Zagłady” w Biedronce po prostu sprawdzał terminy ważności jogurtów, a „wściekła kasa” po prostu piszczała o brak zeskanowanego produktu.</p>
+                            <p>🩺 Psychiatra Xanaxar spokojnie powtarzał: <em>„Masz, to ci pomoże. Jesteś chory.”</em></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mb-3 text-xs">
+                    <div class="bg-amber-100 border border-amber-400 rounded-xl p-2">
+                        <div class="text-[10px] uppercase font-bold text-amber-800">Zebrane Żelki / Odepchnięci</div>
+                        <div class="text-base font-black text-amber-900"><span id="final-crystals">0</span> 🍬 / <span id="final-kills">0</span> 🧹</div>
+                    </div>
+                    <div class="bg-purple-100 border border-purple-400 rounded-xl p-2">
+                        <div class="text-[10px] uppercase font-bold text-purple-800">Ranga Pacjenta</div>
+                        <div id="enlightenment-rank" class="text-xs sm:text-sm font-black text-purple-950 mt-0.5">Postrach Kierownika Rejonowego</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2 justify-center">
+                    <button id="play-again-btn" type="button" class="btn-gothic px-5 py-2 rounded-xl text-white font-gothic font-bold text-xs sm:text-sm tracking-wider cursor-pointer">
+                        🔄 ZAGRAJ JESZCZE RAZ
+                    </button>
+                    <button id="download-html-win" type="button" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 px-4 py-2 rounded-xl font-bold text-xs cursor-pointer transition">
+                        📥 Pobierz HTML pod link
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const deckState = {};
+        function nextFromDeck(key, list) {
+            if (!list || list.length === 0) return '';
+            if (!deckState[key] || deckState[key].length === 0) {
+                const copy = list.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                if (deckState[key + '_last'] && copy.length > 1 && copy[0] === deckState[key + '_last']) {
+                    [copy[0], copy[1]] = [copy[1], copy[0]];
+                }
+                deckState[key] = copy;
+            }
+            const picked = deckState[key].shift();
+            deckState[key + '_last'] = picked;
+            return picked;
+        }
+
+        const WHISPER_LINES = [
+            "Ssszyyy... ściany szpitala zmieniają kształt...",
+            "Widzisz te wielookie bestie zamiast ludzi?",
+            "Zawinięty pistolet z parkingu ciąży w kieszeni...",
+            "Kierownik zagłady zamyka alejkę numer cztery!",
+            "Obraz wpada w negatyw — trzymaj mocno miotłę!",
+            "Gołębie na dachu planują kolejny nalot...",
+            "Sssz-sz-sz... nie daj się sparaliżować strzykawką!",
+            "Czapka z folii aluminiowej jeszcze tłumi sygnał...",
+            "Wielki pacjent ma wielką miotłę!"
+        ];
+
+        const PIGEON_QUOTES = [
+            "Gruuu! Okruchy należą do nas, pacjencie!",
+            "Gru-gru! Widać Cię nawet w negatywie!",
+            "Widziałem jak zawinąłeś pistolet ochroniarzowi!",
+            "Gruuu! Kierownik zagłady już idzie z paleciakiem!",
+            "Zrzucamy pióra na ten Twój oddział!"
+        ];
+
+        const GUARD_QUOTES = [
+            "Stój! Wracaj na oddział!",
+            "Ej, oddawaj ten pistolet, panie pacjencie!",
+            "Tu jest strefa monitorowana, ani kroku dalej!",
+            "Kierownik zagłady już został powiadomiony!",
+            "Odkładaj tę szczotkę, człowieku!"
+        ];
+
+        const BIEDRONKA_HELL_LINES = [
+            "KASA SAMOOBSŁUGOWA WZYWA POMOC!",
+            "PROMOCJA: 3 DEMONY W CENIE 1!",
+            "BRAK TOWARU. BRAK NADZIEI.",
+            "KIEROWNIK NIE WYRAŻA ZGODY NA PRZEŻYCIE."
+        ];
+
+        const PLAYER_HIT_QUOTES = [
+            "FÜR DEUTSCHLAND! Trafił mnie przeciwnik!",
+            "FÜR DEUTSCHLAND! Wszystko weszło w negatyw po tym trafieniu!",
+            "FÜR DEUTSCHLAND! Nogi mi zesztywniały po tym impulsie!",
+            "FÜR DEUTSCHLAND! Urosłem jak gigant po tej dziwnej pigułce!",
+            "FÜR DEUTSCHLAND! Kierownik zagłady rzucił cenówką prosto w czoło!",
+            "FÜR DEUTSCHLAND! Ten zmutowany potwór dziobnął mnie w folię!"
+        ];
+
+        const BROOM_SMASH_QUOTES = [
+            "PACJENT ODPYCHA MIOTŁĄ!",
+            "NIE DZIŚ, POTWORZE Z WIZJI!",
+            "ODSTAW LATARKĘ, OCHRONIARZU!",
+            "POZDRO OD KIEROWNIKA ZAGŁADY!",
+            "WOLNOŚĆ DLA PACJENTA!",
+            "ZMIECIONY Z ALEJKI!",
+            "MIOTŁA NIE ZNA LITOŚCI!"
+        ];
+
+        const BOSS_HIT_QUOTES_LVL1 = [
+            "Ała! Panie pacjencie, przestań!",
+            "Moje tabletki i zastrzyki!",
+            "Jestem opętanym psychiatrą, nie bij!"
+        ];
+
+        const BOSS_HIT_QUOTES_LVL2 = [
+            "Moja krótkofalówka ochrony!",
+            "Oddaj ten pistolet, panie pacjencie!",
+            "Wzywam wsparcie wszystkich gołębi!"
+        ];
+
+        const BOSS_HIT_QUOTES_LVL3 = [
+            "Moja czerwona kamizelka zagłady!",
+            "Promocja na żelki właśnie się skończyła!",
+            "Nie strzelaj z pistoletu ochroniarza na alejce!",
+            "Kasa fiskalna żąda zapłaty w duszach!"
+        ];
+
+        const PSYCHIATRIST_LINES = [
+            "Masz, to ci pomoże. Jesteś chory.",
+            "Po tej dawce zobaczysz świat w negatywie!",
+            "Nie uciekniesz przed diagnozą, pacjencie!"
+        ];
+        const CHIEF_GUARD_LINES = [
+            "Zatrzymać pacjenta przy bramie parkingu!",
+            "Paralizator gotowy — nie uciekniesz do sklepu!",
+            "Zostaw mój służbowy pistolet!"
+        ];
+        const REGIONAL_MANAGER_LINES = [
+            "KIEROWNIK NIE WYRAŻA ZGODY NA PRZEŻYCIE.",
+            "PROMOCJA: 3 DEMONY W CENIE 1!",
+            "BRAK TOWARU. BRAK NADZIEI."
+        ];
+
+        let floatingWhispers = [];
+        let psychiatristQuoteTimeout = null;
+        let toastTimeout = null;
+        let tuskJumpscareTimeout = null;
+        let camera = { x: 0, y: 0, shake: 0 };
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let gameState = 'START';
+        let currentLevel = 1;
+        let hasStolenGun = false;
+        let stolenGunAmmo = 24;
+        let finalCheckoutAmbushActive = false;
+        let checkoutTerminal = null;
+        let shoppingCartTimer = 0;
+        let hellWaveTimer = 0;
+        let hellWaveCount = 0;
+        let shelfFallTimer = 0;
+        let fallingShelves = [];
+        let supplyDropTimer = 0;
+        let alarmSirenTimer = 0;
+
+        const tuskImg = new Image();
+        tuskImg.src = './tusk.png';
+        let tuskImgLoaded = false;
+        tuskImg.onload = () => {
+            tuskImgLoaded = true;
+            const domImg = document.getElementById('tusk-jumpscare-img');
+            if (domImg) domImg.src = tuskImg.src;
+        };
+
+        function triggerTuskJumpscare() {
+            const box = document.getElementById('tusk-jumpscare');
+            const domImg = document.getElementById('tusk-jumpscare-img');
+            if (!box) return;
+            if (domImg && tuskImgLoaded) {
+                domImg.src = tuskImg.src;
+            }
+            box.classList.remove('hidden', 'tusk-jumpscare-anim');
+            void box.offsetWidth;
+            box.classList.add('tusk-jumpscare-anim');
+            clearTimeout(tuskJumpscareTimeout);
+            tuskJumpscareTimeout = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('tusk-jumpscare-anim');
+            }, 1060);
+        }
+
+        function isMobileLowPerf() {
+            return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth < 768;
+        }
+
+        function showBossBanner(title, line, duration = 3600) {
+            const banner = document.getElementById('psychiatrist-quote-banner');
+            const titleEl = document.getElementById('psychiatrist-banner-title');
+            const textEl = document.getElementById('psychiatrist-quote-text');
+            if (!banner || !textEl || !titleEl) return;
+            titleEl.textContent = title;
+            textEl.textContent = `„${line}”`;
+            banner.classList.remove('hidden');
+            clearTimeout(psychiatristQuoteTimeout);
+            psychiatristQuoteTimeout = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, duration);
+        }
+
+        function showStoryToast(text, duration = 3200) {
+            const toast = document.getElementById('story-toast');
+            const textEl = document.getElementById('story-toast-text');
+            if (!toast || !textEl) return;
+            textEl.textContent = text;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, duration);
+        }
+
+        class HorrorWhisperEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.ambientInterval = null;
+                this.whisperInterval = null;
+                this.choirInterval = null;
+                this.visionOsc = null;
+                this.visionGain = null;
+                this.plVoice = null;
+                this.deVoice = null;
+                this.lastPsychiatristVoiceAt = 0;
+
+                this.mp3Whispers = new Audio('./szepty.mp3');
+                this.mp3Whispers.loop = true;
+                this.mp3Whispers.volume = 0.42;
+
+                this.fuerDeutschlandAudio = new Audio('./fur_deutschland.mp3');
+                this.fuerDeutschlandAudio.volume = 0.92;
+            }
+
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioContext = window.AudioContext || window.webkitAudioContext;
+                        if (AudioContext) {
+                            this.ctx = new AudioContext();
+                        }
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                    if (!this.muted && this.mp3Whispers) {
+                        this.mp3Whispers.play().catch(() => {});
+                    }
+                    this.loadPolishVoice();
+                    this.startAmbient();
+                    this.startSpectralChoir();
+                    this.startWhispers();
+                } catch (e) {}
+            }
+
+            setDangerLevel(level) {
+                if (this.muted || !this.mp3Whispers) return;
+                const clamped = Math.max(0, Math.min(1, level));
+                this.mp3Whispers.volume = 0.28 + clamped * 0.55;
+            }
+
+            loadPolishVoice() {
+                if (!('speechSynthesis' in window)) return;
+                const pickVoice = () => {
+                    try {
+                        const voices = window.speechSynthesis.getVoices() || [];
+                        this.plVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('pl')) || null;
+                        this.deVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de')) || null;
+                    } catch (e) {}
+                };
+                pickVoice();
+                try {
+                    window.speechSynthesis.onvoiceschanged = pickVoice;
+                } catch (e) {}
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                if (this.mp3Whispers) {
+                    if (this.muted) {
+                        this.mp3Whispers.pause();
+                    } else {
+                        this.mp3Whispers.play().catch(() => {});
+                    }
+                }
+                if (this.fuerDeutschlandAudio && this.muted) {
+                    try {
+                        this.fuerDeutschlandAudio.pause();
+                        this.fuerDeutschlandAudio.currentTime = 0;
+                    } catch (e) {}
+                }
+                if (this.muted) {
+                    if (this.visionGain && this.ctx) {
+                        try {
+                            this.visionGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+                        } catch (e) {}
+                    }
+                    if ('speechSynthesis' in window) {
+                        try { window.speechSynthesis.cancel(); } catch (e) {}
+                    }
+                }
+                return this.muted;
+            }
+
+            playTone(freq, type, duration, vol = 0.14, slideTo = null) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (slideTo) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {}
+            }
+
+            playFuerDeutschland() {
+                if (this.muted) return;
+                this.playTone(110, 'sawtooth', 0.34, 0.24, 55);
+                setTimeout(() => this.playTone(146.83, 'square', 0.28, 0.18, 98), 110);
+
+                if (this.fuerDeutschlandAudio) {
+                    try {
+                        this.fuerDeutschlandAudio.currentTime = 0;
+                        const p = this.fuerDeutschlandAudio.play();
+                        if (p && typeof p.then === 'function') {
+                            p.then(() => {}).catch(() => {
+                                this.speakFuerDeutschlandTts();
+                            });
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                this.speakFuerDeutschlandTts();
+            }
+
+            speakFuerDeutschlandTts() {
+                if (this.muted || !('speechSynthesis' in window)) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance('Für Deutschland!');
+                    utter.lang = this.deVoice ? 'de-DE' : 'pl-PL';
+                    if (this.deVoice) utter.voice = this.deVoice;
+                    utter.pitch = 0.42;
+                    utter.rate = 0.85;
+                    utter.volume = 1.0;
+                    window.speechSynthesis.speak(utter);
+                } catch (e) {}
+            }
+
+            playStoreAlarm() {
+                if (this.muted || !this.ctx) return;
+                this.playTone(620, 'sawtooth', 0.24, 0.09, 940);
+                setTimeout(() => this.playTone(940, 'sawtooth', 0.24, 0.09, 540), 220);
+            }
+
+            playProductExplosion() {
+                if (this.muted || !this.ctx) return;
+                this.playTone(130, 'sawtooth', 0.28, 0.2, 38);
+                setTimeout(() => this.playTone(220, 'square', 0.16, 0.12, 70), 40);
+            }
+
+            playDeepPsychiatristBass(duration = 2.4) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const lp = this.ctx.createBiquadFilter();
+                    lp.type = 'lowpass';
+                    lp.frequency.setValueAtTime(165, now);
+                    lp.frequency.linearRampToValueAtTime(92, now + duration);
+                    lp.Q.setValueAtTime(4.5, now);
+
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.24, now + 0.18);
+                    gain.gain.setValueAtTime(0.19, now + Math.max(0.2, duration - 0.5));
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                    [46.25, 69.3].forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+                        osc.frequency.setValueAtTime(freq, now);
+                        osc.frequency.linearRampToValueAtTime(freq * 0.85, now + duration);
+                        osc.connect(lp);
+                        osc.start(now);
+                        osc.stop(now + duration);
+                    });
+
+                    lp.connect(gain);
+                    gain.connect(this.ctx.destination);
+                } catch (e) {}
+            }
+
+            speakPsychiatristLine(line, force = false, bannerTitle = '🩺 MAG XANAXAR — OPĘTANY PSYCHIATRA (GŁĘBOKI GŁOS):') {
+                const nowMs = Date.now();
+                if (!force && nowMs - this.lastPsychiatristVoiceAt < 4200) {
+                    showBossBanner(bannerTitle, line, 3200);
+                    return;
+                }
+                this.lastPsychiatristVoiceAt = nowMs;
+                showBossBanner(bannerTitle, line, 3800);
+
+                if (this.muted) return;
+                this.playDeepPsychiatristBass(2.5);
+
+                if ('speechSynthesis' in window) {
+                    try {
+                        window.speechSynthesis.cancel();
+                        const utter = new SpeechSynthesisUtterance(line);
+                        utter.lang = 'pl-PL';
+                        if (this.plVoice) utter.voice = this.plVoice;
+                        utter.pitch = 0.38;
+                        utter.rate = 0.78;
+                        utter.volume = 1.0;
+                        window.speechSynthesis.speak(utter);
+                    } catch (e) {}
+                }
+            }
+
+            playFormantWhisper(duration = 2.4) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+
+                    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                    for (let i = 0; i < bufferSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        b0 = 0.99886 * b0 + white * 0.0555179;
+                        b1 = 0.99332 * b1 + white * 0.0750759;
+                        b2 = 0.96900 * b2 + white * 0.1538520;
+                        b3 = 0.86650 * b3 + white * 0.3104856;
+                        b4 = 0.55000 * b4 + white * 0.5329522;
+                        b5 = -0.7616 * b5 - white * 0.0168980;
+                        const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+                        b6 = white * 0.115926;
+
+                        const t = i / this.ctx.sampleRate;
+                        const syllableEnv = Math.max(0.15, Math.sin(t * 7.5) * Math.cos(t * 3.2 + 0.7) + 0.65);
+                        data[i] = (pink + white * 0.018) * syllableEnv;
+                    }
+
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const formantFreqs = [600, 1400, 2600];
+                    const formantQs = [4.0, 5.5, 6.0];
+                    const merger = this.ctx.createGain();
+                    merger.gain.setValueAtTime(0.85, now);
+
+                    formantFreqs.forEach((fFreq, idx) => {
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'bandpass';
+                        filter.frequency.setValueAtTime(fFreq, now);
+                        filter.frequency.linearRampToValueAtTime(fFreq * (idx % 2 === 0 ? 1.18 : 0.86), now + duration);
+                        filter.Q.setValueAtTime(formantQs[idx], now);
+                        noise.connect(filter);
+                        filter.connect(merger);
+                    });
+
+                    const panner = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
+                    if (panner) {
+                        const dir = Math.random() > 0.5 ? 1 : -1;
+                        panner.pan.setValueAtTime(-dir * 0.9, now);
+                        panner.pan.linearRampToValueAtTime(dir * 0.9, now + duration);
+                    }
+
+                    const masterGain = this.ctx.createGain();
+                    masterGain.gain.setValueAtTime(0.001, now);
+                    masterGain.gain.linearRampToValueAtTime(0.22, now + 0.45);
+                    masterGain.gain.setValueAtTime(0.18, now + Math.max(0.5, duration - 0.6));
+                    masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                    if (panner) {
+                        merger.connect(panner);
+                        panner.connect(masterGain);
+                    } else {
+                        merger.connect(masterGain);
+                    }
+                    masterGain.connect(this.ctx.destination);
+                    noise.start(now);
+                } catch (e) {}
+            }
+
+            playGhostlyMoan() {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const dur = 2.8;
+                    const baseNotes = [110, 130.81, 146.83, 164.81, 196.0];
+                    const root = baseNotes[Math.floor(Math.random() * baseNotes.length)];
+
+                    const delay = this.ctx.createDelay();
+                    delay.delayTime.setValueAtTime(0.3, now);
+                    const feedback = this.ctx.createGain();
+                    feedback.gain.setValueAtTime(0.42, now);
+                    delay.connect(feedback);
+                    feedback.connect(delay);
+
+                    const masterGain = this.ctx.createGain();
+                    masterGain.gain.setValueAtTime(0.001, now);
+                    masterGain.gain.linearRampToValueAtTime(0.045, now + 0.85);
+                    masterGain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+                    const lfo = this.ctx.createOscillator();
+                    const lfoGain = this.ctx.createGain();
+                    lfo.frequency.setValueAtTime(4.8, now);
+                    lfoGain.gain.setValueAtTime(6.0, now);
+                    lfo.connect(lfoGain);
+                    lfo.start(now);
+                    lfo.stop(now + dur);
+
+                    [root, root * 1.498].forEach((freq, i) => {
+                        const osc = this.ctx.createOscillator();
+                        osc.type = i === 0 ? 'triangle' : 'sawtooth';
+                        osc.frequency.setValueAtTime(freq, now);
+                        osc.frequency.exponentialRampToValueAtTime(freq * 0.88, now + dur);
+                        lfoGain.connect(osc.frequency);
+
+                        const lp = this.ctx.createBiquadFilter();
+                        lp.type = 'lowpass';
+                        lp.frequency.setValueAtTime(520, now);
+
+                        osc.connect(lp);
+                        lp.connect(masterGain);
+                        lp.connect(delay);
+                        osc.start(now);
+                        osc.stop(now + dur);
+                    });
+
+                    delay.connect(masterGain);
+                    masterGain.connect(this.ctx.destination);
+                } catch (e) {}
+            }
+
+            speakWhisper(text, pitchOverride = null) {
+                if (floatingWhispers.length < 4) {
+                    floatingWhispers.push({
+                        text: `"${text}"`,
+                        x: camera.x + width * (0.22 + Math.random() * 0.56),
+                        y: 125 + Math.random() * 140,
+                        vx: (Math.random() - 0.5) * 0.65,
+                        vy: -0.35,
+                        life: 240,
+                        maxLife: 240
+                    });
+                }
+
+                if (this.muted) return;
+                if (this.mp3Whispers && this.mp3Whispers.paused) {
+                    this.mp3Whispers.play().catch(() => {});
+                }
+                this.playFormantWhisper(2.3);
+
+                if ('speechSynthesis' in window) {
+                    try {
+                        window.speechSynthesis.cancel();
+                        const utter = new SpeechSynthesisUtterance(text);
+                        utter.lang = 'pl-PL';
+                        if (this.plVoice) utter.voice = this.plVoice;
+                        utter.pitch = pitchOverride !== null ? pitchOverride : (Math.random() > 0.5 ? 0.55 : 1.42);
+                        utter.rate = 0.92;
+                        utter.volume = 0.78;
+                        window.speechSynthesis.speak(utter);
+                    } catch (e) {}
+                }
+            }
+
+            triggerNextWhisper() {
+                const line = nextFromDeck('whispers', WHISPER_LINES);
+                this.speakWhisper(line);
+                if (Math.random() > 0.35) {
+                    this.playGhostlyMoan();
+                }
+            }
+
+            startWhispers() {
+                if (this.whisperInterval) clearInterval(this.whisperInterval);
+                this.whisperInterval = setInterval(() => {
+                    if (gameState === 'PLAYING') {
+                        this.triggerNextWhisper();
+                    }
+                }, 7000);
+            }
+
+            startSpectralChoir() {
+                if (this.choirInterval) clearInterval(this.choirInterval);
+                this.choirInterval = setInterval(() => {
+                    if (gameState === 'PLAYING' && !this.muted) {
+                        this.playGhostlyMoan();
+                    }
+                }, 8600);
+            }
+
+            jump(isDouble = false) {
+                if (isDouble) {
+                    this.playTone(320, 'triangle', 0.16, 0.12, 640);
+                } else {
+                    this.playTone(190, 'square', 0.16, 0.09, 440);
+                }
+            }
+
+            broomSwing() {
+                this.playTone(540, 'triangle', 0.14, 0.16, 180);
+                setTimeout(() => this.playTone(880, 'sine', 0.14, 0.1, 1320), 40);
+            }
+
+            gunShot() {
+                this.playTone(260, 'sawtooth', 0.12, 0.22, 65);
+                setTimeout(() => this.playTone(920, 'square', 0.09, 0.12, 240), 25);
+            }
+
+            broomSmash() {
+                this.playTone(180, 'sawtooth', 0.22, 0.22, 55);
+                setTimeout(() => this.playTone(660, 'triangle', 0.18, 0.14, 990), 45);
+            }
+
+            collectCrystal() {
+                this.playTone(680, 'sine', 0.12, 0.14, 1020);
+                setTimeout(() => this.playTone(1020, 'triangle', 0.2, 0.12, 1360), 60);
+            }
+
+            throwPill() {
+                this.playTone(580, 'sawtooth', 0.16, 0.09, 220);
+            }
+
+            pigeonCoo() {
+                this.playTone(430, 'triangle', 0.12, 0.1, 520);
+                setTimeout(() => this.playTone(480, 'triangle', 0.15, 0.1, 390), 110);
+            }
+
+            poisonHit() {
+                this.playTone(145, 'sawtooth', 0.42, 0.24, 60);
+                this.playGhostlyMoan();
+            }
+
+            checkpoint() {
+                this.playTone(350, 'triangle', 0.18, 0.14, 520);
+            }
+
+            bossHit() {
+                this.playTone(240, 'sawtooth', 0.3, 0.22, 90);
+            }
+
+            win() {
+                if ('speechSynthesis' in window) {
+                    try { window.speechSynthesis.cancel(); } catch (e) {}
+                }
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((n, idx) => {
+                    setTimeout(() => this.playTone(n, 'triangle', 0.3, 0.16), idx * 120);
+                });
+            }
+
+            setVisionHum(active) {
+                if (!this.ctx || this.muted) return;
+                if (active) {
+                    if (!this.visionOsc) {
+                        try {
+                            this.visionOsc = this.ctx.createOscillator();
+                            this.visionGain = this.ctx.createGain();
+                            this.visionOsc.type = 'sine';
+                            this.visionOsc.frequency.setValueAtTime(165, this.ctx.currentTime);
+                            this.visionGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+                            this.visionGain.gain.linearRampToValueAtTime(0.06, this.ctx.currentTime + 0.15);
+                            this.visionOsc.connect(this.visionGain);
+                            this.visionGain.connect(this.ctx.destination);
+                            this.visionOsc.start();
+                        } catch (e) {}
+                    }
+                } else if (this.visionOsc) {
+                    try {
+                        this.visionGain.gain.linearRampToValueAtTime(0.0001, this.ctx.currentTime + 0.12);
+                        const oldOsc = this.visionOsc;
+                        setTimeout(() => { try { oldOsc.stop(); } catch (e) {} }, 150);
+                    } catch (e) {}
+                    this.visionOsc = null;
+                    this.visionGain = null;
+                }
+            }
+
+            startAmbient() {
+                if (this.ambientInterval) clearInterval(this.ambientInterval);
+                const droneNotes = [55, 65.41, 49, 58.27];
+                let step = 0;
+                this.ambientInterval = setInterval(() => {
+                    if (!this.muted && this.ctx && gameState === 'PLAYING') {
+                        const freq = droneNotes[step % droneNotes.length];
+                        this.playTone(freq, 'sine', 2.6, 0.04);
+                        step++;
+                    }
+                }, 3200);
+            }
+        }
+
+        const sound = new HorrorWhisperEngine();
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function updateGunUI() {
+            const badge = document.getElementById('gun-badge');
+            const ammoEl = document.getElementById('ammo-count');
+            const touchGun = document.getElementById('btn-gun');
+            if (hasStolenGun) {
+                if (badge) badge.classList.remove('hidden');
+                if (ammoEl) ammoEl.textContent = currentLevel === 3 ? String(stolenGunAmmo) : '∞';
+                if (touchGun) {
+                    touchGun.classList.remove('hidden');
+                    touchGun.classList.add('flex');
+                }
+            } else {
+                if (badge) badge.classList.add('hidden');
+                if (touchGun) {
+                    touchGun.classList.add('hidden');
+                    touchGun.classList.remove('flex');
+                }
+            }
+        }
+
+        function updateTouchVisibility() {
+            const touchEl = document.getElementById('touch-controls');
+            if (!touchEl) return;
+            const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth < 820;
+            if (gameState === 'PLAYING' && isTouchDevice) {
+                touchEl.classList.remove('hidden');
+            } else {
+                touchEl.classList.add('hidden');
+            }
+        }
+
+        function resizeCanvas() {
+            width = window.innerWidth || document.documentElement.clientWidth || 1024;
+            height = window.innerHeight || document.documentElement.clientHeight || 600;
+            canvas.width = width;
+            canvas.height = height;
+            updateTouchVisibility();
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const keys = { left: false, right: false, up: false, vision: false };
+        let jumpPressedLock = false;
+
+        const GRAVITY = 0.54;
+        const FRICTION = 0.84;
+
+        let player = {};
+        let checkpoint = { x: 110, y: 420 };
+        let platforms = [];
+        let decorations = [];
+        let enemies = [];
+        let flyingEnemies = [];
+        let items = [];
+        let projectiles = [];
+        let particles = [];
+        let checkpoints = [];
+        let playerBarks = [];
+        let boss = null;
+        let bossIntroduced = false;
+        let exitDoor = null;
+
+        function rectIntersect(a, b) {
+            return a.x < b.x + b.w &&
+                   a.x + a.w > b.x &&
+                   a.y < b.y + b.h &&
+                   a.y + a.h > b.y;
+        }
+
+        function spawnBark(x, y, text, color = '#fde047') {
+            if (playerBarks.length > 10) playerBarks.shift();
+            playerBarks.push({ x, y, text, color, life: 145 });
+        }
+
+        function spawnParticles(x, y, color, count, isGore = false) {
+            const maxParticles = isMobileLowPerf() ? 45 : 90;
+            const actualCount = Math.min(count, Math.max(0, maxParticles - particles.length));
+            for (let i = 0; i < actualCount; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * (isGore ? 8.5 : 6),
+                    vy: (Math.random() - 0.85) * (isGore ? 7.5 : 6),
+                    size: (isGore ? 4 : 3) + Math.random() * 4,
+                    color,
+                    life: 20 + Math.random() * 18
+                });
+            }
+        }
+
+        function spawnCartoonGore(x, y, count = 14) {
+            const colors = ['#dc2626', '#991b1b', '#facc15', '#ef4444'];
+            const maxParticles = isMobileLowPerf() ? 45 : 90;
+            const actualCount = Math.min(count, Math.max(0, maxParticles - particles.length));
+            for (let i = 0; i < actualCount; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 9.5,
+                    vy: -2 - Math.random() * 6.5,
+                    size: 4 + Math.random() * 5,
+                    color: colors[i % colors.length],
+                    life: 24 + Math.random() * 16
+                });
+            }
+        }
+
+        function getSafeSpawnX(preferredX, minX = 120, maxX = 4720) {
+            const safeDist = 260;
+            let candidate = Math.max(minX, Math.min(maxX, preferredX));
+            if (player && typeof player.x === 'number' && Math.abs(candidate - player.x) < safeDist) {
+                const rightCandidate = player.x + safeDist + Math.random() * 160;
+                const leftCandidate = player.x - safeDist - Math.random() * 160;
+                if (rightCandidate <= maxX) {
+                    candidate = rightCandidate;
+                } else if (leftCandidate >= minX) {
+                    candidate = leftCandidate;
+                } else {
+                    candidate = player.x < (minX + maxX) / 2 ? maxX : minX;
+                }
+            }
+            return candidate;
+        }
+
+        function spawnBiedronkaWave() {
+            if (currentLevel !== 3 || !player) return;
+            const maxAlive = isMobileLowPerf() ? 14 : 24;
+            const aliveCount = enemies.filter(e => e.alive).length;
+            if (aliveCount >= maxAlive) return;
+
+            hellWaveCount++;
+            const progressRatio = Math.max(0, Math.min(1, player.x / 4300));
+            const batchSize = Math.min(4, 2 + Math.floor(progressRatio * 2.5));
+            const types = ['biedronka_coat', 'basket_mutant', 'receipt_demon', 'shelf_stalker'];
+            const groundY = 540;
+
+            for (let i = 0; i < batchSize; i++) {
+                if (enemies.filter(e => e.alive).length >= maxAlive) break;
+                const type = types[(hellWaveCount + i) % types.length];
+                const rawX = player.x + (i % 2 === 0 ? 340 + i * 75 : -340 - i * 75);
+                const sx = getSafeSpawnX(rawX, 140, 4660);
+                const dir = player.x < sx ? -1 : 1;
+                const speedBoost = 1 + progressRatio * 0.45 + (hellWaveCount % 3) * 0.08;
+
+                if (type === 'shelf_stalker') {
+                    enemies.push({
+                        x: sx,
+                        y: groundY - 42,
+                        w: 36,
+                        h: 42,
+                        vx: dir * 3.1 * speedBoost,
+                        minX: Math.max(120, sx - 520),
+                        maxX: Math.min(4700, sx + 520),
+                        type: 'shelf_stalker',
+                        alive: true,
+                        ambushTimer: 35
+                    });
+                } else if (type === 'receipt_demon') {
+                    enemies.push({
+                        x: sx,
+                        y: groundY - 50,
+                        w: 38,
+                        h: 50,
+                        vx: dir * 2.0 * speedBoost,
+                        minX: Math.max(120, sx - 500),
+                        maxX: Math.min(4700, sx + 500),
+                        type: 'receipt_demon',
+                        alive: true,
+                        shootTimer: 55
+                    });
+                } else if (type === 'basket_mutant') {
+                    enemies.push({
+                        x: sx,
+                        y: groundY - 48,
+                        w: 42,
+                        h: 48,
+                        vx: dir * 2.2 * speedBoost,
+                        minX: Math.max(120, sx - 520),
+                        maxX: Math.min(4700, sx + 520),
+                        type: 'basket_mutant',
+                        alive: true
+                    });
+                } else {
+                    enemies.push({
+                        x: sx,
+                        y: groundY - 52,
+                        w: 36,
+                        h: 52,
+                        vx: dir * 1.9 * speedBoost,
+                        minX: Math.max(120, sx - 500),
+                        maxX: Math.min(4700, sx + 500),
+                        type: 'biedronka_coat',
+                        alive: true,
+                        shootTimer: 48
+                    });
+                }
+            }
+
+            if (hellWaveCount % 2 === 1) {
+                const joke = nextFromDeck('biedronka_jokes', BIEDRONKA_HELL_LINES);
+                showStoryToast(`🔥 ${joke}`, 2800);
+                spawnBark(player.x + player.facing * 20, player.y - 34, joke, '#fde047');
+            }
+        }
+
+        function spawnBiedronkaSupplies() {
+            if (currentLevel !== 3 || !player) return;
+            const activeUncollected = items.filter(it => !it.collected).length;
+            if (activeUncollected >= 9) return;
+            const sx = getSafeSpawnX(player.x + (Math.random() > 0.35 ? 260 : -240) + (Math.random() - 0.5) * 140, 160, 4640);
+            const sy = Math.random() > 0.5 ? 518 : 395;
+            const roll = Math.random();
+            const type = roll < 0.42 ? 'ammo' : (roll < 0.78 ? 'medkit' : 'promo_bonus');
+            items.push({ x: sx, y: sy, type, collected: false });
+        }
+
+        function triggerShelfCollapse() {
+            if (currentLevel !== 3 || !player) return;
+            if (fallingShelves.length >= 2) return;
+            const sx = getSafeSpawnX(player.x + (Math.random() > 0.3 ? 210 : -190), 220, 4560);
+            fallingShelves.push({
+                x: sx,
+                y: 235,
+                w: 74,
+                h: 52,
+                warnTimer: 55,
+                vy: 0,
+                fallen: false,
+                life: 240
+            });
+            spawnBark(sx - 20, 215, '⚠️ REGAL SIĘ CHWIEJE!', '#fca5a5');
+        }
+
+        function triggerExplodingProduct(x, y) {
+            sound.playProductExplosion();
+            camera.shake = 10;
+            spawnCartoonGore(x, y, 16);
+            spawnBark(x - 24, y - 16, '💥 WYBUCH PRODUKTU NA PROMOCJI!', '#fde047');
+            if (player && Math.hypot((player.x + player.w / 2) - x, (player.y + player.h / 2) - y) < 76) {
+                applyDamage(14, '💥 Eksplodujący produkt na promocji ranił pacjenta!', null, '💥 FÜR DEUTSCHLAND! Wybuch na promocji!');
+            }
+        }
+
+        function clearCanvasEffects() {
+            canvas.classList.remove('effect-trip', 'effect-invert', 'effect-stun');
+        }
+
+        function setPlayerScale(newScale) {
+            if (!player || player.scale === newScale) return;
+            const bottom = player.y + player.h;
+            const centerX = player.x + player.w / 2;
+            player.scale = newScale;
+            player.w = Math.round(34 * newScale);
+            player.h = Math.round(50 * newScale);
+            player.x = centerX - player.w / 2;
+            player.y = bottom - player.h;
+        }
+
+        function updateHUD() {
+            if (!player || typeof player.hp !== 'number') return;
+            const hpPct = Math.max(0, Math.round((player.hp / player.maxHp) * 100));
+            const visPct = Math.max(0, Math.round((player.visionEnergy / player.maxVisionEnergy) * 100));
+            document.getElementById('hp-bar').style.width = `${hpPct}%`;
+            document.getElementById('hp-text').textContent = `${hpPct}%`;
+            document.getElementById('vision-bar').style.width = `${visPct}%`;
+            document.getElementById('vision-text').textContent = `${visPct}%`;
+            document.getElementById('crystals-count').textContent = player.crystals;
+            document.getElementById('kills-count').textContent = player.kills;
+            document.getElementById('level-badge').textContent = `POZIOM ${currentLevel}/3`;
+            updateGunUI();
+
+            const ind = document.getElementById('poison-indicator');
+            if (ind) {
+                if (player.stunTimer > 0) {
+                    ind.classList.remove('hidden');
+                    ind.textContent = '⚡ STUN / PARALIŻ';
+                } else if (player.giantTimer > 0) {
+                    ind.classList.remove('hidden');
+                    ind.textContent = '🧬 GIGANT x1.75';
+                } else if (player.poisonTimer > 0) {
+                    ind.classList.remove('hidden');
+                    const labels = {
+                        invert: '🎞️ NEGATYW',
+                        trip: '💊 HALUCYNACJE'
+                    };
+                    ind.textContent = labels[player.poisonType] || '💊 XANAX-TOX';
+                } else {
+                    ind.classList.add('hidden');
+                }
+            }
+        }
+
+        function startCheckoutAmbush() {
+            if (finalCheckoutAmbushActive) return;
+            finalCheckoutAmbushActive = true;
+            shoppingCartTimer = 25;
+            checkoutTerminal = {
+                x: 4585,
+                y: 540 - 62,
+                w: 44,
+                h: 62,
+                hp: 2,
+                maxHp: 2,
+                alive: true,
+                fireTimer: 35
+            };
+            document.getElementById('boss-label').textContent = '🖥️ Kasa Samoobsługowa:';
+            document.getElementById('boss-hp-bar').style.width = '100%';
+            document.getElementById('boss-hp-text').textContent = '2/2';
+            document.getElementById('boss-hp-container').classList.remove('hidden');
+            camera.shake = 12;
+            sound.poisonHit();
+            showBossBanner(
+                '🚨 KASA SAMOOBSŁUGOWA WZYWA POMOC!',
+                'Nieoczekiwany towar w strefie pakowania! Pędzący koszyk rusza!',
+                4200
+            );
+            showStoryToast('🛒 Uwaga na pędzący koszyk i wściekłą kasę przed wyjściem!', 3600);
+        }
+
+        function buildLevel(levelNum = 1) {
+            currentLevel = levelNum;
+            platforms = [];
+            decorations = [];
+            enemies = [];
+            flyingEnemies = [];
+            items = [];
+            projectiles = [];
+            particles = [];
+            checkpoints = [];
+            playerBarks = [];
+            floatingWhispers = [];
+            fallingShelves = [];
+            finalCheckoutAmbushActive = false;
+            checkoutTerminal = null;
+            shoppingCartTimer = 0;
+            hellWaveTimer = 95;
+            hellWaveCount = 0;
+            shelfFallTimer = 110;
+            supplyDropTimer = 80;
+            alarmSirenTimer = 0;
+
+            const groundY = 540;
+            const addPlat = (x, y, w, h, type = 'solid', label = '') => {
+                platforms.push({ x, y, w, h, type, label });
+            };
+
+            addPlat(0, groundY, 920, 200, 'solid');
+            addPlat(1060, groundY, 850, 200, 'solid');
+            addPlat(2060, groundY, 950, 200, 'solid');
+            addPlat(3160, groundY, 1750, 200, 'solid');
+
+            addPlat(0, -100, 5000, 140, 'solid');
+            addPlat(-60, 0, 60, 740, 'solid');
+            addPlat(4880, 0, 100, 740, 'solid');
+
+            if (levelNum === 1) {
+                hasStolenGun = false;
+                document.getElementById('zone-title').textContent = 'ODDZIAŁ PACJENTA • SZPITAL XANAXARA';
+                document.getElementById('boss-label').textContent = '🩺 Psychiatra Xanaxar:';
+
+                addPlat(280, 430, 160, 24, 'solid');
+                addPlat(520, 340, 160, 24, 'solid');
+                addPlat(925, 470, 125, 24, 'astral', 'MOST PACJENTA');
+
+                addPlat(1200, 410, 150, 24, 'solid');
+                addPlat(1440, 320, 160, 24, 'astral', 'WYMIAR MIOTŁY');
+                addPlat(1690, 250, 150, 24, 'solid');
+                addPlat(1925, 460, 125, 24, 'astral', 'PRZEJŚCIE');
+
+                addPlat(2250, 410, 170, 24, 'solid');
+                addPlat(2520, 320, 170, 24, 'astral', 'STRZYKAWKI STOP');
+                addPlat(2780, 410, 160, 24, 'solid');
+                addPlat(3025, 460, 125, 24, 'astral', 'GABINET FINAŁOWY');
+
+                addPlat(3350, 420, 170, 24, 'solid');
+                addPlat(3620, 330, 170, 24, 'astral', 'SKOK PACJENTA!');
+                addPlat(3900, 420, 170, 24, 'solid');
+                addPlat(4180, 330, 170, 24, 'astral', 'WYMIAR MOCY');
+
+                decorations.push(
+                    { x: 110, y: groundY - 48, type: 'bed' },
+                    { x: 240, y: groundY - 125, type: 'sign', text: 'ODDZIAŁ PACJENTA: TRZYMAJ MIOTŁĘ I WZROK W POGOTOWIU!' },
+                    { x: 640, y: groundY - 115, type: 'sign', text: 'W ODURZENIU LUB WIZJI [E] LUDZIE ZMIENIAJĄ SIĘ W POTWORY!' },
+                    { x: 1120, y: groundY - 125, type: 'sign', text: 'PIGUŁY XANAXARA POWIĘKSZAJĄ PACJENTA DO ROZMIARU GIGANTA!' },
+                    { x: 1550, y: groundY - 48, type: 'bed' },
+                    { x: 3220, y: groundY - 125, type: 'sign', text: 'GABINET PSYCHIATRY XANAXARA' }
+                );
+
+                enemies.push(
+                    { x: 540, y: groundY - 50, w: 38, h: 50, vx: 1.4, minX: 430, maxX: 860, type: 'devil', alive: true },
+                    { x: 780, y: groundY - 52, w: 36, h: 52, vx: -1.3, minX: 500, maxX: 890, type: 'white_coat', alive: true, shootTimer: 40 },
+                    { x: 1260, y: groundY - 52, w: 36, h: 52, vx: 1.5, minX: 1100, maxX: 1840, type: 'white_coat', alive: true, shootTimer: 15 },
+                    { x: 1470, y: groundY - 48, w: 38, h: 48, vx: 1.5, minX: 1150, maxX: 1850, type: 'mutant_mop', alive: true },
+                    { x: 1550, y: 230, w: 38, h: 46, vx: 1.2, minX: 1380, maxX: 1820, type: 'sheet_ghost', alive: true, baseY: 230, phase: 0 },
+                    { x: 1680, y: groundY - 50, w: 38, h: 50, vx: -1.6, minX: 1200, maxX: 1870, type: 'devil', alive: true },
+                    { x: 2260, y: groundY - 50, w: 38, h: 50, vx: 1.7, minX: 2100, maxX: 2940, type: 'devil', alive: true },
+                    { x: 2390, y: groundY - 48, w: 38, h: 48, vx: -1.6, minX: 2120, maxX: 2920, type: 'mutant_mop', alive: true },
+                    { x: 2560, y: groundY - 52, w: 36, h: 52, vx: -1.6, minX: 2150, maxX: 2960, type: 'white_coat', alive: true, shootTimer: 25 },
+                    { x: 2650, y: 240, w: 38, h: 46, vx: -1.3, minX: 2400, maxX: 2900, type: 'sheet_ghost', alive: true, baseY: 240, phase: 2.0 },
+                    { x: 2840, y: groundY - 52, w: 36, h: 52, vx: -1.5, minX: 2450, maxX: 2980, type: 'white_coat', alive: true, shootTimer: 70 }
+                );
+
+                checkpoints.push({
+                    x: 3190,
+                    y: groundY - 64,
+                    activated: false,
+                    zone: 'GABINET PSYCHIATRY XANAXARA (BOSS)'
+                });
+
+                boss = {
+                    x: 4100,
+                    y: groundY - 82,
+                    w: 56,
+                    h: 82,
+                    vx: -2.0,
+                    minX: 3450,
+                    maxX: 4520,
+                    hp: 3,
+                    maxHp: 3,
+                    alive: true,
+                    throwTimer: 0,
+                    invulnTimer: 0,
+                    kind: 'psychiatrist'
+                };
+            } else if (levelNum === 2) {
+                hasStolenGun = false;
+                document.getElementById('zone-title').textContent = 'PARKING SZPITALNY • OCHRONA I GOŁĘBIE';
+                document.getElementById('boss-label').textContent = '👮‍♂️ Szef Ochrony Parkingu:';
+
+                addPlat(290, 430, 170, 24, 'solid');
+                addPlat(540, 345, 170, 24, 'solid');
+                addPlat(925, 470, 125, 24, 'astral', 'KŁADKA NAD KAŁUŻĄ');
+
+                addPlat(1210, 410, 160, 24, 'solid');
+                addPlat(1460, 320, 160, 24, 'astral', 'DACH AMBULANSU');
+                addPlat(1700, 260, 160, 24, 'solid');
+                addPlat(1925, 460, 125, 24, 'astral', 'PRZEJŚCIE');
+
+                addPlat(2250, 410, 170, 24, 'solid');
+                addPlat(2520, 320, 170, 24, 'astral', 'STREFA GOŁĘBI');
+                addPlat(2780, 410, 160, 24, 'solid');
+                addPlat(3025, 460, 125, 24, 'astral', 'SZLABAN WYJAZDOWY');
+
+                addPlat(3350, 420, 170, 24, 'solid');
+                addPlat(3620, 330, 170, 24, 'astral', 'WYSKOK Z MIOTŁĄ!');
+                addPlat(3900, 420, 170, 24, 'solid');
+                addPlat(4180, 330, 170, 24, 'astral', 'BRAMA DO BIEDRONKI');
+
+                decorations.push(
+                    { x: 140, y: groundY - 46, type: 'car', color: '#dc2626' },
+                    { x: 260, y: groundY - 125, type: 'sign', text: 'PARKING SZPITALNY: OCHRONIARZE STUNUJĄ PARALIZATOREM!' },
+                    { x: 680, y: groundY - 46, type: 'car', color: '#2563eb' },
+                    { x: 1150, y: groundY - 125, type: 'sign', text: 'ZMIATAJ GOŁĘBIE I ZAWIŃ PISTOLET OCHRONIARZOWI!' },
+                    { x: 1540, y: groundY - 46, type: 'car', color: '#e2e8f0' },
+                    { x: 2700, y: groundY - 46, type: 'car', color: '#16a34a' },
+                    { x: 3220, y: groundY - 125, type: 'sign', text: 'SZLABAN PARKU — PRZEJMIJ PISTOLET PRZED BIEDRONKĄ!' }
+                );
+
+                enemies.push(
+                    { x: 520, y: groundY - 52, w: 38, h: 52, vx: 1.6, minX: 420, maxX: 880, type: 'security_guard', alive: true, shootTimer: 45 },
+                    { x: 640, y: 270, w: 36, h: 30, vx: -2.1, minX: 380, maxX: 880, type: 'talking_pigeon', alive: true, baseY: 270, phase: 0.4, talkTimer: 90 },
+                    { x: 1240, y: groundY - 52, w: 38, h: 52, vx: 1.7, minX: 1100, maxX: 1850, type: 'security_guard', alive: true, shootTimer: 30 },
+                    { x: 1440, y: 245, w: 36, h: 30, vx: 2.3, minX: 1180, maxX: 1840, type: 'talking_pigeon', alive: true, baseY: 245, phase: 1.5, talkTimer: 130 },
+                    { x: 1720, y: groundY - 52, w: 38, h: 52, vx: -1.8, minX: 1200, maxX: 1870, type: 'security_guard', alive: true, shootTimer: 65 },
+                    { x: 2240, y: groundY - 52, w: 38, h: 52, vx: 1.9, minX: 2100, maxX: 2940, type: 'security_guard', alive: true, shootTimer: 35 },
+                    { x: 2380, y: 255, w: 36, h: 30, vx: -2.4, minX: 2140, maxX: 2920, type: 'talking_pigeon', alive: true, baseY: 255, phase: 2.1, talkTimer: 70 },
+                    { x: 2640, y: 220, w: 36, h: 30, vx: 2.2, minX: 2350, maxX: 2950, type: 'talking_pigeon', alive: true, baseY: 220, phase: 0.8, talkTimer: 160 },
+                    { x: 2820, y: groundY - 52, w: 38, h: 52, vx: -1.7, minX: 2400, maxX: 2970, type: 'security_guard', alive: true, shootTimer: 55 }
+                );
+
+                checkpoints.push({
+                    x: 3190,
+                    y: groundY - 64,
+                    activated: false,
+                    zone: 'SZLABAN WYJAZDOWY PARKU'
+                });
+
+                boss = {
+                    x: 4100,
+                    y: groundY - 82,
+                    w: 56,
+                    h: 82,
+                    vx: -2.2,
+                    minX: 3450,
+                    maxX: 4520,
+                    hp: 3,
+                    maxHp: 3,
+                    alive: true,
+                    throwTimer: 0,
+                    invulnTimer: 0,
+                    kind: 'chief_guard'
+                };
+            } else {
+                hasStolenGun = true;
+                stolenGunAmmo = 28;
+                document.getElementById('zone-title').textContent = 'BIEDRONKA – PIEKŁO NA PROMOCJI • KIEROWNIK ZAGŁADY';
+                document.getElementById('boss-label').textContent = '👹 Kierownik Zagłady:';
+
+                addPlat(290, 430, 170, 24, 'solid');
+                addPlat(540, 345, 170, 24, 'solid');
+                addPlat(925, 470, 125, 24, 'astral', 'PÓŁKA Z ŻELKAMI');
+
+                addPlat(1210, 410, 160, 24, 'solid');
+                addPlat(1460, 320, 160, 24, 'astral', 'ALEJKA PROMOCJI');
+                addPlat(1700, 260, 160, 24, 'solid');
+                addPlat(1925, 460, 125, 24, 'astral', 'PRZEJŚCIE PRZY KASACH');
+
+                addPlat(2250, 410, 170, 24, 'solid');
+                addPlat(2520, 320, 170, 24, 'astral', 'STREFA GOŁĘBI W SKLEPIE');
+                addPlat(2780, 410, 160, 24, 'solid');
+                addPlat(3025, 460, 125, 24, 'astral', 'ZAPLECZE ZAGŁADY');
+
+                addPlat(3350, 420, 170, 24, 'solid');
+                addPlat(3620, 330, 170, 24, 'astral', 'STRZAŁ Z PISTOLETU [R]!');
+                addPlat(3900, 420, 170, 24, 'solid');
+                addPlat(4180, 330, 170, 24, 'astral', 'TRON KIEROWNIKA ZAGŁADY');
+
+                decorations.push(
+                    { x: 130, y: groundY - 56, type: 'shelf' },
+                    { x: 250, y: groundY - 125, type: 'sign', text: 'BIEDRONKA – PIEKŁO NA PROMOCJI! ZBIERAJ 🔫 AMUNICJĘ I ➕ APTECZKI!' },
+                    { x: 660, y: groundY - 56, type: 'shelf' },
+                    { x: 1140, y: groundY - 125, type: 'sign', text: 'UWAGA NA WÓZKI, WYBUCHOWE PRODUKTY I WALĄCE SIĘ REGAŁY!' },
+                    { x: 1530, y: groundY - 56, type: 'shelf' },
+                    { x: 2680, y: groundY - 56, type: 'shelf' },
+                    { x: 3200, y: groundY - 125, type: 'sign', text: 'FINAŁ ALEJKI — KIEROWNIK ZAGŁADY Z KASĄ FISKALNĄ!' }
+                );
+
+                enemies.push(
+                    { x: 460, y: groundY - 52, w: 36, h: 52, vx: 1.9, minX: 360, maxX: 880, type: 'biedronka_coat', alive: true, shootTimer: 36 },
+                    { x: 610, y: groundY - 48, w: 42, h: 48, vx: -2.1, minX: 380, maxX: 880, type: 'basket_mutant', alive: true },
+                    { x: 760, y: groundY - 50, w: 38, h: 50, vx: 2.2, minX: 440, maxX: 890, type: 'receipt_demon', alive: true, shootTimer: 52 },
+                    { x: 840, y: groundY - 42, w: 36, h: 42, vx: -3.0, minX: 480, maxX: 900, type: 'shelf_stalker', alive: true, ambushTimer: 25 },
+                    { x: 1180, y: groundY - 52, w: 36, h: 52, vx: 2.0, minX: 1100, maxX: 1850, type: 'biedronka_coat', alive: true, shootTimer: 28 },
+                    { x: 1350, y: groundY - 48, w: 42, h: 48, vx: -2.2, minX: 1120, maxX: 1850, type: 'basket_mutant', alive: true },
+                    { x: 1520, y: groundY - 50, w: 38, h: 50, vx: 2.3, minX: 1150, maxX: 1860, type: 'receipt_demon', alive: true, shootTimer: 44 },
+                    { x: 1680, y: groundY - 42, w: 36, h: 42, vx: -3.1, minX: 1200, maxX: 1870, type: 'shelf_stalker', alive: true, ambushTimer: 20 },
+                    { x: 1790, y: groundY - 52, w: 38, h: 52, vx: -1.9, minX: 1250, maxX: 1880, type: 'security_guard', alive: true, shootTimer: 60 },
+                    { x: 2180, y: groundY - 52, w: 36, h: 52, vx: 2.2, minX: 2100, maxX: 2940, type: 'biedronka_coat', alive: true, shootTimer: 32 },
+                    { x: 2350, y: groundY - 48, w: 42, h: 48, vx: -2.4, minX: 2120, maxX: 2940, type: 'basket_mutant', alive: true },
+                    { x: 2510, y: groundY - 50, w: 38, h: 50, vx: 2.4, minX: 2150, maxX: 2950, type: 'receipt_demon', alive: true, shootTimer: 46 },
+                    { x: 2660, y: groundY - 42, w: 36, h: 42, vx: -3.2, minX: 2200, maxX: 2960, type: 'shelf_stalker', alive: true, ambushTimer: 18 },
+                    { x: 2740, y: 245, w: 36, h: 30, vx: -2.4, minX: 2300, maxX: 2960, type: 'talking_pigeon', alive: true, baseY: 245, phase: 1.2, talkTimer: 95 },
+                    { x: 2890, y: groundY - 52, w: 38, h: 52, vx: -2.0, minX: 2400, maxX: 2980, type: 'security_guard', alive: true, shootTimer: 50 }
+                );
+
+                checkpoints.push({
+                    x: 3190,
+                    y: groundY - 64,
+                    activated: false,
+                    zone: 'STREFA KIEROWNIKA ZAGŁADY (FINAŁ!)'
+                });
+
+                boss = {
+                    x: 4100,
+                    y: groundY - 96,
+                    w: 68,
+                    h: 96,
+                    vx: -2.4,
+                    minX: 3420,
+                    maxX: 4540,
+                    hp: 5,
+                    maxHp: 5,
+                    alive: true,
+                    throwTimer: 0,
+                    summonTimer: 95,
+                    invulnTimer: 0,
+                    kind: 'regional_manager'
+                };
+            }
+
+            items.push(
+                { x: 350, y: 390, type: levelNum === 3 ? 'medkit' : 'jelly', collected: false },
+                { x: 590, y: 300, type: levelNum === 3 ? 'ammo' : 'foil', collected: false },
+                { x: 985, y: 430, type: levelNum === 3 ? 'promo_bonus' : 'jelly', collected: false },
+                { x: 1510, y: 280, type: levelNum === 3 ? 'ammo' : 'foil', collected: false },
+                { x: 1760, y: 210, type: levelNum === 3 ? 'medkit' : 'jelly', collected: false },
+                { x: 2330, y: 370, type: levelNum === 3 ? 'ammo' : 'jelly', collected: false },
+                { x: 2600, y: 280, type: levelNum === 3 ? 'promo_bonus' : 'foil', collected: false },
+                { x: 3430, y: 380, type: levelNum === 3 ? 'medkit' : 'foil', collected: false },
+                { x: 3980, y: 380, type: levelNum === 3 ? 'ammo' : 'jelly', collected: false }
+            );
+
+            exitDoor = {
+                x: 4720,
+                y: groundY - 110,
+                w: 76,
+                h: 110
+            };
+        }
+
+        function resetPlayer(toCheckpoint = false, levelNum = currentLevel) {
+            const keepCrystals = (toCheckpoint || levelNum > 1) && player && typeof player.crystals === 'number' ? player.crystals : 0;
+            const keepKills = (toCheckpoint || levelNum > 1) && player && typeof player.kills === 'number' ? player.kills : 0;
+
+            if (!toCheckpoint) {
+                checkpoint = { x: 110, y: 420 };
+                buildLevel(levelNum);
+            } else {
+                projectiles = [];
+                flyingEnemies = [];
+                particles = [];
+                playerBarks = [];
+                floatingWhispers = [];
+                fallingShelves = [];
+                finalCheckoutAmbushActive = false;
+                checkoutTerminal = null;
+                shoppingCartTimer = 0;
+                hellWaveTimer = 95;
+                shelfFallTimer = 110;
+                supplyDropTimer = 80;
+                if (currentLevel === 3) stolenGunAmmo = Math.max(stolenGunAmmo, 20);
+                items.forEach(it => { it.collected = false; });
+                if (boss) {
+                    boss.alive = true;
+                    boss.hp = boss.maxHp;
+                    boss.x = 4100;
+                    boss.y = 540 - boss.h;
+                    boss.vx = -2.3;
+                    boss.throwTimer = 0;
+                    boss.summonTimer = 95;
+                    boss.invulnTimer = 0;
+                }
+            }
+
+            bossIntroduced = false;
+            document.getElementById('boss-hp-container').classList.add('hidden');
+            document.getElementById('psychiatrist-quote-banner').classList.add('hidden');
+            document.getElementById('story-toast').classList.add('hidden');
+
+            player = {
+                x: checkpoint.x,
+                y: checkpoint.y,
+                w: 34,
+                h: 50,
+                scale: 1,
+                vx: 0,
+                vy: 0,
+                speed: 5.5,
+                jumpPower: -12.6,
+                jumpsLeft: 2,
+                grounded: false,
+                facing: 1,
+                hp: 100,
+                maxHp: 100,
+                visionEnergy: 100,
+                maxVisionEnergy: 100,
+                visionActive: false,
+                poisonTimer: 0,
+                poisonType: 'none',
+                stunTimer: 0,
+                giantTimer: 0,
+                invulnTimer: 0,
+                broomSwingTimer: 0,
+                broomCooldown: 0,
+                gunCooldown: 0,
+                crystals: keepCrystals,
+                kills: keepKills,
+                walkAnim: 0
+            };
+
+            keys.left = false;
+            keys.right = false;
+            keys.up = false;
+            keys.vision = false;
+            jumpPressedLock = false;
+            camera.x = 0;
+            camera.y = 0;
+            camera.shake = 0;
+
+            clearCanvasEffects();
+            document.getElementById('poison-indicator').classList.add('hidden');
+            updateHUD();
+        }
+
+        function damageBoss() {
+            if (!boss || !boss.alive || boss.invulnTimer > 0) return;
+            const quotes = boss.kind === 'regional_manager'
+                ? BOSS_HIT_QUOTES_LVL3
+                : (boss.kind === 'chief_guard' ? BOSS_HIT_QUOTES_LVL2 : BOSS_HIT_QUOTES_LVL1);
+            const quote = nextFromDeck('boss_hit_' + boss.kind, quotes);
+            const bossName = boss.kind === 'regional_manager'
+                ? 'Kierownik Zagłady'
+                : (boss.kind === 'chief_guard' ? 'Szef Ochrony' : 'Psychiatra Xanaxar');
+
+            boss.hp--;
+            boss.invulnTimer = 42;
+            boss.vx = player.x < boss.x ? 2.6 : -2.6;
+            camera.shake = 13;
+            sound.bossHit();
+            spawnCartoonGore(boss.x + boss.w / 2, boss.y + 28, 18);
+            spawnBark(boss.x, boss.y - 25, `${bossName}: "${quote}"`, '#fde047');
+            sound.speakWhisper(quote, 0.65);
+
+            document.getElementById('boss-hp-bar').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+            document.getElementById('boss-hp-text').textContent = `${Math.max(0, boss.hp)}/${boss.maxHp}`;
+
+            if (boss.hp <= 0) {
+                boss.alive = false;
+                player.kills++;
+                spawnCartoonGore(boss.x + boss.w / 2, boss.y + boss.h / 2, 24);
+                document.getElementById('boss-hp-container').classList.add('hidden');
+                if (currentLevel === 1) {
+                    showStoryToast('💥 Psychiatra Xanaxar odepchnięty! Biegnij na parking!', 4500);
+                } else if (currentLevel === 2) {
+                    showStoryToast('💥 Szef ochrony odepchnięty i pistolet zawinięty! Biegnij do Biedronki!', 4500);
+                } else {
+                    showStoryToast('💥 KIEROWNIK ZAGŁADY POKONANY! Ruszaj ku wyjściu przy kasach!', 4500);
+                }
+            }
+        }
+
+        function shootStolenGun() {
+            if (gameState !== 'PLAYING' || !player || !hasStolenGun || player.gunCooldown > 0 || player.stunTimer > 0) return;
+            if (currentLevel === 3 && stolenGunAmmo <= 0) {
+                spawnBark(player.x, player.y - 26, '🔫 BRAK AMUNICJI! ZBIERAJ PACZKI 🔫 LUB UŻYJ MIOTŁY 🧹!', '#fca5a5');
+                return;
+            }
+            if (currentLevel === 3) {
+                stolenGunAmmo = Math.max(0, stolenGunAmmo - 1);
+            }
+            player.gunCooldown = 16;
+            sound.gunShot();
+            camera.shake = 5;
+
+            const startX = player.facing === 1 ? player.x + player.w + 8 : player.x - 8;
+            const startY = player.y + player.h * 0.48;
+            projectiles.push({
+                type: 'player_bullet',
+                x: startX,
+                y: startY,
+                vx: player.facing * 12.2,
+                vy: 0,
+                life: 85
+            });
+            spawnParticles(startX, startY, '#fde047', 6);
+            updateGunUI();
+        }
+
+        function triggerBroomSwing() {
+            if (gameState !== 'PLAYING' || !player || player.broomCooldown > 0 || player.stunTimer > 0) return;
+
+            player.broomSwingTimer = 16;
+            player.broomCooldown = 20;
+            sound.broomSwing();
+
+            const reach = Math.round(82 * (player.scale || 1));
+            const swingBox = {
+                x: player.facing === 1 ? player.x + player.w - 6 : player.x - reach + 6,
+                y: player.y - 16,
+                w: reach,
+                h: player.h + 28
+            };
+
+            for (let i = 0; i < 10; i++) {
+                particles.push({
+                    x: swingBox.x + Math.random() * swingBox.w,
+                    y: swingBox.y + Math.random() * swingBox.h,
+                    vx: player.facing * (3 + Math.random() * 5),
+                    vy: (Math.random() - 0.5) * 5,
+                    size: 3 + Math.random() * 4,
+                    color: i % 2 === 0 ? '#facc15' : '#c084fc',
+                    life: 18 + Math.random() * 10
+                });
+            }
+
+            let hitSomething = false;
+
+            for (const en of enemies) {
+                if (!en.alive) continue;
+                if (rectIntersect(swingBox, en)) {
+                    en.alive = false;
+                    hitSomething = true;
+                    player.kills++;
+                    player.visionEnergy = Math.min(player.maxVisionEnergy, player.visionEnergy + 18);
+
+                    if (currentLevel === 3 && Math.random() < 0.32) {
+                        triggerExplodingProduct(en.x + en.w / 2, en.y + en.h / 2);
+                    } else {
+                        spawnCartoonGore(en.x + en.w / 2, en.y + en.h / 2, 12);
+                    }
+
+                    flyingEnemies.push({
+                        x: en.x,
+                        y: en.y,
+                        w: en.w,
+                        h: en.h,
+                        vx: player.facing * 11.5,
+                        vy: -11,
+                        rot: 0,
+                        vrot: player.facing * 0.28,
+                        type: en.type,
+                        life: 52
+                    });
+
+                    const quote = en.type === 'talking_pigeon'
+                        ? 'GRUUU! ZMIECIONY GOŁĄB!'
+                        : nextFromDeck('broom_smash', BROOM_SMASH_QUOTES);
+                    spawnBark(en.x, en.y - 18, quote, '#fde047');
+                }
+            }
+
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const p = projectiles[i];
+                if (p.type === 'player_bullet') continue;
+                const pBox = { x: p.x - 18, y: p.y - 14, w: 36, h: 28 };
+                if (rectIntersect(swingBox, pBox)) {
+                    projectiles.splice(i, 1);
+                    hitSomething = true;
+                    spawnParticles(p.x, p.y, '#4ade80', 10);
+                    spawnBark(p.x, p.y - 15, p.type === 'shopping_cart' ? 'ZMIOTŁEŚ WÓZEK!' : 'ODBIŁEŚ POCISK MIOTŁĄ!', '#86efac');
+                }
+            }
+
+            if (boss && boss.alive && boss.invulnTimer <= 0 && rectIntersect(swingBox, boss)) {
+                hitSomething = true;
+                damageBoss();
+            }
+
+            if (checkoutTerminal && checkoutTerminal.alive && rectIntersect(swingBox, checkoutTerminal)) {
+                hitSomething = true;
+                checkoutTerminal.hp--;
+                spawnParticles(checkoutTerminal.x + 20, checkoutTerminal.y + 20, '#ef4444', 14);
+                spawnBark(checkoutTerminal.x - 10, checkoutTerminal.y - 16, 'KASA: "BŁĄD SKANOWANIA!"', '#fca5a5');
+                document.getElementById('boss-hp-bar').style.width = `${Math.max(0, (checkoutTerminal.hp / checkoutTerminal.maxHp) * 100)}%`;
+                document.getElementById('boss-hp-text').textContent = `${Math.max(0, checkoutTerminal.hp)}/${checkoutTerminal.maxHp}`;
+                if (checkoutTerminal.hp <= 0) {
+                    checkoutTerminal.alive = false;
+                    player.kills++;
+                    document.getElementById('boss-hp-container').classList.add('hidden');
+                    showStoryToast('💥 Kasa samoobsługowa wyłączona! Drzwi wyjściowe otwarte!', 3600);
+                }
+            }
+
+            if (hitSomething) {
+                camera.shake = 8;
+                sound.broomSmash();
+            }
+        }
+
+        function triggerLevelTransition() {
+            gameState = 'LEVEL_TRANSITION';
+            sound.setVisionHum(false);
+            sound.win();
+            clearCanvasEffects();
+
+            const nextBtn = document.getElementById('next-level-btn');
+            if (currentLevel === 1) {
+                document.getElementById('transition-emojis').textContent = '🚪🌙🚗🕊️';
+                document.getElementById('transition-tag').textContent = 'POZIOM 1 UKOŃCZONY!';
+                document.getElementById('transition-title').textContent = 'WYJŚCIE ZE SZPITALA — PARKING!';
+                document.getElementById('transition-desc').innerHTML = 'Udało Ci się odepchnąć psychiatrę Xanaxara! Wypadasz na nocny <strong class="text-sky-300">parking szpitalny</strong> pełen ochroniarzy i gadających gołębi — zawiniesz tam pistolet ochroniarza!';
+                nextBtn.textContent = 'WEJDŹ NA PARKING (POZIOM 2) ➔';
+                nextBtn.onclick = () => startGame(false, 2);
+            } else {
+                document.getElementById('transition-emojis').textContent = '🔫🔥🛒👹';
+                document.getElementById('transition-tag').textContent = 'POZIOM 2 UKOŃCZONY • ZAWINIĘTO PISTOLET!';
+                document.getElementById('transition-title').textContent = 'BIEDRONKA – PIEKŁO NA PROMOCJI!';
+                document.getElementById('transition-desc').innerHTML = 'Zwinąłeś <strong class="text-amber-300">pistolet ochroniarza</strong> na parkingu! Wbijasz w <strong class="text-yellow-300">Piekło na Promocji</strong> — hordy demonów, wózki, wybuchowe produkty i <strong class="text-rose-400">Kierownik Zagłady</strong>!';
+                nextBtn.textContent = 'WBIJ DO PIEKŁA NA PROMOCJI (POZIOM 3) ➔';
+                nextBtn.onclick = () => startGame(false, 3);
+            }
+
+            document.getElementById('level-transition-screen').classList.remove('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('desktop-hint').classList.add('hidden');
+            updateTouchVisibility();
+        }
+
+        function triggerGameOver(reason) {
+            gameState = 'GAMEOVER';
+            sound.setVisionHum(false);
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            clearCanvasEffects();
+            document.getElementById('gameover-reason').textContent = reason;
+            document.getElementById('gameover-screen').classList.remove('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('desktop-hint').classList.add('hidden');
+            updateTouchVisibility();
+        }
+
+        function triggerVictory() {
+            gameState = 'VICTORY';
+            sound.setVisionHum(false);
+            sound.win();
+            clearCanvasEffects();
+
+            document.getElementById('final-crystals').textContent = player.crystals;
+            document.getElementById('final-kills').textContent = player.kills;
+            let rank = 'Pacjent z Biedronki po Przebudzeniu';
+            if (player.kills >= 24) rank = 'Król Alejek i Pogromca Kierownika Zagłady';
+            else if (player.kills >= 12) rank = 'Postrach Kierownika Zagłady';
+            document.getElementById('enlightenment-rank').textContent = rank;
+
+            document.getElementById('victory-screen').classList.remove('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('desktop-hint').classList.add('hidden');
+            updateTouchVisibility();
+        }
+
+        function triggerIntoxicationEffect(effectMode = 'random') {
+            clearCanvasEffects();
+            const chosen = effectMode === 'random'
+                ? nextFromDeck('poison_modes', ['invert', 'trip'])
+                : effectMode;
+
+            if (chosen === 'stun') {
+                player.stunTimer = 54;
+                player.vx = 0;
+                canvas.classList.add('effect-stun');
+                spawnBark(player.x, player.y - 32, '⚡ STUN! PARALIŻ MIĘŚNI NA CHWILĘ!', '#38bdf8');
+                showStoryToast('⚡ Impuls sparaliżował pacjenta na sekundę!', 2200);
+                return;
+            }
+
+            if (chosen === 'giant') {
+                player.giantTimer = 320;
+                setPlayerScale(1.75);
+                spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#facc15', 18);
+                spawnBark(player.x, player.y - 34, '🧬 EFEKT GIGANTA! WIĘKSZY PACJENT I WIĘKSZA MIOTŁA!', '#fde047');
+                showStoryToast('🧬 Piguła / cenówka powiększyła postać (1.75x)!', 2800);
+                return;
+            }
+
+            player.poisonTimer = 240;
+            player.poisonType = chosen;
+
+            if (chosen === 'invert') {
+                canvas.classList.add('effect-invert');
+                spawnBark(player.x, player.y - 30, '🎞️ NEGATYW! ŚWIAT ODWRÓCIŁ KOLORY, A LUDZIE TO POTWORY!', '#f472b6');
+                showStoryToast('🎞️ Odurzenie: tryb NEGATYWU i halucynacje potworów!', 2800);
+            } else {
+                canvas.classList.add('effect-trip');
+                const bark = nextFromDeck('player_hit_quotes', PLAYER_HIT_QUOTES);
+                spawnBark(player.x, player.y - 28, bark, '#86efac');
+                showStoryToast('💊 Halucynacje! Mobki zmieniły się w potwory z koszmaru!', 2800);
+            }
+        }
+
+        function applyDamage(dmg, toastMsg, effectMode = null, customBark = null) {
+            if (!player || player.invulnTimer > 0) return;
+            player.hp = Math.max(0, player.hp - dmg);
+            player.invulnTimer = 46;
+            camera.shake = 12;
+            sound.poisonHit();
+            sound.playFuerDeutschland();
+            triggerTuskJumpscare();
+            spawnCartoonGore(player.x + player.w / 2, player.y + player.h / 2, 10);
+
+            if (effectMode) {
+                player.visionEnergy = Math.max(0, player.visionEnergy * 0.6);
+                triggerIntoxicationEffect(effectMode);
+            } else {
+                spawnBark(player.x, player.y - 25, customBark || '🇩🇪 FÜR DEUTSCHLAND!', '#fda4af');
+                showStoryToast(toastMsg, 2600);
+            }
+
+            if (player.hp <= 0) {
+                triggerGameOver('Pacjent został zatrzymany — czas na punkt kontrolny lub nowy start.');
+            }
+        }
+
+        function update() {
+            if (gameState !== 'PLAYING' || !player) return;
+
+            if (player.broomSwingTimer > 0) player.broomSwingTimer--;
+            if (player.broomCooldown > 0) player.broomCooldown--;
+            if (player.gunCooldown > 0) player.gunCooldown--;
+
+            if (currentLevel === 3) {
+                const progressRatio = Math.max(0, Math.min(1, player.x / 4300));
+                alarmSirenTimer++;
+                if (alarmSirenTimer % 165 === 0) {
+                    sound.playStoreAlarm();
+                }
+
+                hellWaveTimer--;
+                if (hellWaveTimer <= 0) {
+                    hellWaveTimer = Math.max(78, Math.round(145 - progressRatio * 55));
+                    spawnBiedronkaWave();
+                }
+
+                shelfFallTimer--;
+                if (shelfFallTimer <= 0) {
+                    shelfFallTimer = Math.max(125, Math.round(210 - progressRatio * 65));
+                    triggerShelfCollapse();
+                }
+
+                supplyDropTimer--;
+                if (supplyDropTimer <= 0) {
+                    supplyDropTimer = 140;
+                    spawnBiedronkaSupplies();
+                }
+
+                shoppingCartTimer--;
+                if (shoppingCartTimer <= 0) {
+                    shoppingCartTimer = Math.max(82, Math.round(145 - progressRatio * 48));
+                    const fromRight = Math.random() > 0.25;
+                    const cartX = fromRight
+                        ? Math.min(4820, player.x + 560)
+                        : Math.max(80, player.x - 560);
+                    projectiles.push({
+                        type: 'shopping_cart',
+                        x: cartX,
+                        y: 540 - 24,
+                        vx: fromRight ? -(6.6 + progressRatio * 2.2) : (6.6 + progressRatio * 2.2),
+                        vy: 0,
+                        life: 210
+                    });
+                    spawnBark(cartX, 472, '🛒 WÓZEK NA PROMOCJI!', '#fde047');
+                }
+            }
+
+            if (player.stunTimer > 0) {
+                player.stunTimer--;
+                if (player.stunTimer <= 0) {
+                    canvas.classList.remove('effect-stun');
+                    if (player.poisonTimer > 0) {
+                        canvas.classList.add(`effect-${player.poisonType}`);
+                    }
+                    spawnBark(player.x, player.y - 24, 'Paraliż ustąpił — uciekaj dalej!', '#fde047');
+                }
+            }
+
+            if (player.giantTimer > 0) {
+                player.giantTimer--;
+                if (player.giantTimer <= 0) {
+                    setPlayerScale(1);
+                    spawnBark(player.x, player.y - 24, 'Pacjent wrócił do normalnego wzrostu!', '#93c5fd');
+                }
+            }
+
+            if (keys.vision && player.visionEnergy > 0) {
+                player.visionActive = true;
+                const drain = player.poisonTimer > 0 ? 0.52 : 0.26;
+                player.visionEnergy = Math.max(0, player.visionEnergy - drain);
+                sound.setVisionHum(true);
+                if (player.visionEnergy === 0) {
+                    player.visionActive = false;
+                    keys.vision = false;
+                    const vBtn = document.getElementById('btn-vision');
+                    if (vBtn) vBtn.classList.remove('active');
+                    sound.setVisionHum(false);
+                }
+            } else {
+                player.visionActive = false;
+                sound.setVisionHum(false);
+                if (player.visionEnergy < player.maxVisionEnergy) {
+                    player.visionEnergy = Math.min(player.maxVisionEnergy, player.visionEnergy + 0.22);
+                }
+            }
+
+            if (player.poisonTimer > 0) {
+                player.poisonTimer--;
+                if (player.poisonTimer <= 0) {
+                    player.poisonType = 'none';
+                    if (player.stunTimer <= 0) clearCanvasEffects();
+                    spawnBark(player.x, player.y - 25, 'Odurzenie minęło — wzrok wrócił do normy!', '#fde047');
+                }
+            }
+
+            if (player.invulnTimer > 0) player.invulnTimer--;
+
+            const moveLeft = keys.left;
+            const moveRight = keys.right;
+
+            const speedMult = player.poisonTimer > 0 ? 0.88 : 1.0;
+            if (player.stunTimer > 0) {
+                player.vx = 0;
+            } else if (moveLeft) {
+                player.vx = -player.speed * speedMult;
+                player.facing = -1;
+                player.walkAnim += 0.26;
+            } else if (moveRight) {
+                player.vx = player.speed * speedMult;
+                player.facing = 1;
+                player.walkAnim += 0.26;
+            } else {
+                player.vx *= FRICTION;
+                if (Math.abs(player.vx) < 0.1) player.vx = 0;
+                player.walkAnim = 0;
+            }
+
+            if (keys.up && !jumpPressedLock && player.stunTimer <= 0) {
+                if (player.grounded || player.jumpsLeft > 0) {
+                    const isDouble = !player.grounded;
+                    player.vy = isDouble ? player.jumpPower * 0.92 : player.jumpPower;
+                    player.grounded = false;
+                    player.jumpsLeft--;
+                    jumpPressedLock = true;
+                    sound.jump(isDouble);
+                    spawnParticles(player.x + player.w / 2, player.y + player.h, isDouble ? '#facc15' : '#94a3b8', 6);
+                }
+            }
+            if (!keys.up) {
+                jumpPressedLock = false;
+            }
+
+            player.vy += GRAVITY;
+            if (player.vy > 15) player.vy = 15;
+
+            player.x += player.vx;
+            for (const plat of platforms) {
+                if (plat.type === 'astral' && !player.visionActive) continue;
+                if (rectIntersect(player, plat)) {
+                    if (player.vx > 0) player.x = plat.x - player.w;
+                    else if (player.vx < 0) player.x = plat.x + plat.w;
+                    player.vx = 0;
+                }
+            }
+
+            player.y += player.vy;
+            player.grounded = false;
+            for (const plat of platforms) {
+                if (plat.type === 'astral' && !player.visionActive) continue;
+                if (rectIntersect(player, plat)) {
+                    if (player.vy > 0) {
+                        player.y = plat.y - player.h;
+                        player.vy = 0;
+                        player.grounded = true;
+                        player.jumpsLeft = 2;
+                    } else if (player.vy < 0) {
+                        player.y = plat.y + plat.h;
+                        player.vy = 0;
+                    }
+                }
+            }
+
+            if (player.y > 750) {
+                player.hp -= 20;
+                camera.shake = 10;
+                sound.poisonHit();
+                sound.playFuerDeutschland();
+                triggerTuskJumpscare();
+                if (player.hp <= 0) {
+                    triggerGameOver('Pacjent wpadł w otchłań i zabrakło mu sił na ucieczkę...');
+                    return;
+                } else {
+                    player.x = checkpoint.x;
+                    player.y = checkpoint.y - 40;
+                    player.vx = 0;
+                    player.vy = 0;
+                    player.jumpsLeft = 2;
+                    spawnBark(player.x, player.y - 20, '🇩🇪 FÜR DEUTSCHLAND! (-20%)', '#fde047');
+                    showStoryToast('⚠️ Użyj Trzeciego Oka [E], żeby widzieć ukryte przejścia!', 2600);
+                }
+            }
+
+            for (const it of items) {
+                if (it.collected) continue;
+                const box = { x: it.x - 16, y: it.y - 16, w: 32, h: 32 };
+                if (rectIntersect(player, box)) {
+                    it.collected = true;
+                    player.crystals++;
+                    sound.collectCrystal();
+                    if (it.type === 'jelly' || it.type === 'medkit') {
+                        const heal = it.type === 'medkit' ? 32 : 25;
+                        player.hp = Math.min(player.maxHp, player.hp + heal);
+                        spawnParticles(it.x, it.y, '#f43f5e', 12);
+                        spawnBark(player.x, player.y - 20, `${it.type === 'medkit' ? '➕ Apteczka' : '🍬 Żelki'} (+${heal}% HP)!`, '#fda4af');
+                    } else if (it.type === 'ammo') {
+                        stolenGunAmmo += 8;
+                        updateGunUI();
+                        spawnParticles(it.x, it.y, '#facc15', 12);
+                        spawnBark(player.x, player.y - 20, '🔫 +8 AMUNICJI DO PISTOLETU!', '#fde047');
+                    } else if (it.type === 'promo_bonus') {
+                        player.hp = Math.min(player.maxHp, player.hp + 15);
+                        player.visionEnergy = Math.min(player.maxVisionEnergy, player.visionEnergy + 35);
+                        stolenGunAmmo += 5;
+                        triggerIntoxicationEffect('giant');
+                        updateGunUI();
+                        spawnBark(player.x, player.y - 24, '⚡ SUPER BONUS PROMOCYJNY! HP + WZROK + AMMO + GIGANT!', '#fde047');
+                    } else {
+                        player.visionEnergy = Math.min(player.maxVisionEnergy, player.visionEnergy + 40);
+                        player.poisonTimer = 0;
+                        player.poisonType = 'none';
+                        player.stunTimer = 0;
+                        clearCanvasEffects();
+                        spawnParticles(it.x, it.y, '#38bdf8', 12);
+                        spawnBark(player.x, player.y - 20, '🛡️ Czapka z folii zdjęła odurzenie i odnowiła wzrok!', '#7dd3fc');
+                    }
+                }
+            }
+
+            for (const cp of checkpoints) {
+                if (!cp.activated && Math.abs(player.x - cp.x) < 48) {
+                    cp.activated = true;
+                    checkpoint = { x: cp.x, y: cp.y - 10 };
+                    document.getElementById('zone-title').textContent = cp.zone;
+                    sound.checkpoint();
+                    spawnParticles(cp.x, cp.y, '#a855f7', 16);
+                    showStoryToast(`📍 Punkt kontrolny: ${cp.zone}`, 3000);
+                }
+            }
+
+            for (let i = fallingShelves.length - 1; i >= 0; i--) {
+                const sh = fallingShelves[i];
+                sh.life--;
+                if (sh.warnTimer > 0) {
+                    sh.warnTimer--;
+                    if (sh.warnTimer <= 0) {
+                        sh.vy = 2.5;
+                    }
+                } else if (!sh.fallen) {
+                    sh.vy += 0.65;
+                    sh.y += sh.vy;
+                    if (sh.y + sh.h >= 540) {
+                        sh.y = 540 - sh.h;
+                        sh.vy = 0;
+                        sh.fallen = true;
+                        camera.shake = 10;
+                        sound.playProductExplosion();
+                        spawnParticles(sh.x + sh.w / 2, sh.y + sh.h, '#eab308', 12);
+                        if (rectIntersect(player, sh)) {
+                            applyDamage(18, '🗄️ Przewrócony regał spadł na pacjenta!', null, '🗄️ FÜR DEUTSCHLAND! REGAL RUNĄŁ!');
+                        }
+                    }
+                }
+                if (sh.life <= 0) fallingShelves.splice(i, 1);
+            }
+
+            if (currentLevel === 3 && boss && !boss.alive && !finalCheckoutAmbushActive && player.x > 4250) {
+                startCheckoutAmbush();
+            }
+
+            if (finalCheckoutAmbushActive) {
+                shoppingCartTimer--;
+                if (shoppingCartTimer <= 0) {
+                    shoppingCartTimer = 115;
+                    projectiles.push({
+                        type: 'shopping_cart',
+                        x: 4790,
+                        y: 540 - 30,
+                        vx: -7.2,
+                        vy: 0,
+                        life: 240
+                    });
+                    spawnBark(4640, 465, '🛒 PĘDZĄCY KOSZYK!', '#fde047');
+                }
+                if (checkoutTerminal && checkoutTerminal.alive) {
+                    checkoutTerminal.fireTimer--;
+                    if (checkoutTerminal.fireTimer <= 0) {
+                        checkoutTerminal.fireTimer = 78;
+                        projectiles.push({
+                            type: 'price_tag',
+                            x: checkoutTerminal.x,
+                            y: checkoutTerminal.y + 18,
+                            vx: -6.2,
+                            vy: -2.4,
+                            life: 160
+                        });
+                    }
+                }
+            }
+
+            let minEnemyDist = 9999;
+            for (const en of enemies) {
+                if (!en.alive) continue;
+                const dist = Math.hypot(en.x - player.x, en.y - player.y);
+                if (dist < minEnemyDist) minEnemyDist = dist;
+
+                if (en.type === 'shelf_stalker') {
+                    en.ambushTimer = (en.ambushTimer || 30) - 1;
+                    const dirToPlayer = player.x < en.x ? -1 : 1;
+                    if (en.ambushTimer <= 0 && dist < 440) {
+                        en.vx = dirToPlayer * 4.2;
+                    }
+                }
+
+                en.x += en.vx;
+                if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
+
+                if (en.type === 'sheet_ghost') {
+                    en.phase = (en.phase || 0) + 0.06;
+                    en.y = en.baseY + Math.sin(en.phase) * 18;
+                }
+
+                if (en.type === 'talking_pigeon') {
+                    en.phase = (en.phase || 0) + 0.085;
+                    en.y = en.baseY + Math.sin(en.phase) * 28;
+                    en.talkTimer = (en.talkTimer || 120) - 1;
+                    if (en.talkTimer <= 0 && dist < 440) {
+                        en.talkTimer = 185;
+                        const pQuote = nextFromDeck('pigeon_quotes', PIGEON_QUOTES);
+                        spawnBark(en.x - 20, en.y - 14, `🕊️ "${pQuote}"`, '#fef08a');
+                        sound.pigeonCoo();
+                    }
+                }
+
+                if ((en.type === 'white_coat' || en.type === 'security_guard' || en.type === 'biedronka_coat' || en.type === 'receipt_demon') && dist < 520) {
+                    en.shootTimer = (en.shootTimer || 60) - 1;
+                    if (en.shootTimer <= 0) {
+                        en.shootTimer = en.type === 'receipt_demon' ? 76 : 92;
+                        const dir = player.x < en.x ? -1 : 1;
+                        if (en.type === 'security_guard' && Math.random() > 0.62) {
+                            const gQuote = nextFromDeck('guard_quotes', GUARD_QUOTES);
+                            spawnBark(en.x - 10, en.y - 14, `👮‍♂️ "${gQuote}"`, '#93c5fd');
+                        }
+                        projectiles.push({
+                            type: en.type === 'security_guard'
+                                ? 'taser'
+                                : (en.type === 'receipt_demon' ? 'price_tag' : 'syringe'),
+                            x: en.x + en.w / 2,
+                            y: en.y + 20,
+                            vx: dir * (en.type === 'receipt_demon' ? 6.5 : 5.8),
+                            vy: en.type === 'receipt_demon' ? -2.2 : -0.3,
+                            life: 170
+                        });
+                        sound.throwPill();
+                    }
+                }
+
+                const canInteract = en.type !== 'sheet_ghost' || player.visionActive || player.poisonTimer > 0;
+                if (canInteract && rectIntersect(player, en)) {
+                    if (en.type === 'talking_pigeon') {
+                        applyDamage(15, '🕊️ Gadający gołąb dziobnął pacjenta!', 'invert', '🕊️ FÜR DEUTSCHLAND! Gołąb dziobnął!');
+                    } else if (en.type === 'security_guard') {
+                        applyDamage(20, '👮‍♂️ Ochroniarz sparaliżował pacjenta!', 'stun', '👮‍♂️ FÜR DEUTSCHLAND! Ochroniarz trafił!');
+                    } else if (en.type === 'basket_mutant') {
+                        applyDamage(22, '🛒 Mutant z koszykiem wbił pacjenta w regał!', null, '🛒 FÜR DEUTSCHLAND! Mutant z koszykiem!');
+                    } else if (en.type === 'receipt_demon') {
+                        applyDamage(20, '🧾 Demon paragonem pociął pacjenta!', 'invert', '🧾 FÜR DEUTSCHLAND! Paragon zagłady!');
+                    } else if (en.type === 'shelf_stalker') {
+                        applyDamage(22, '👹 Potwór wyskoczył zza regału!', null, '👹 FÜR DEUTSCHLAND! Zza regału!');
+                    } else {
+                        const isSyringe = en.type === 'white_coat' || en.type === 'biedronka_coat';
+                        applyDamage(
+                            isSyringe ? 22 : 18,
+                            isSyringe ? '💉 Demoniczny pracownik wbił strzykawkę!' : '😈 Zderzenie z demonem korytarza!',
+                            isSyringe ? 'invert' : 'trip'
+                        );
+                    }
+                }
+            }
+
+            if (boss && boss.alive) {
+                const bDist = Math.hypot(boss.x - player.x, boss.y - player.y);
+                if (bDist < minEnemyDist) minEnemyDist = bDist;
+
+                const bossTitle = boss.kind === 'regional_manager'
+                    ? '👹 KIEROWNIK ZAGŁADY — BIEDRONKA (GŁĘBOKI GŁOS):'
+                    : (boss.kind === 'chief_guard'
+                        ? '👮‍♂️ SZEF OCHRONY PARKINGU (GŁĘBOKI GŁOS):'
+                        : '🩺 MAG XANAXAR — OPĘTANY PSYCHIATRA (GŁĘBOKI GŁOS):');
+                const bossLinesPool = boss.kind === 'regional_manager'
+                    ? REGIONAL_MANAGER_LINES
+                    : (boss.kind === 'chief_guard' ? CHIEF_GUARD_LINES : PSYCHIATRIST_LINES);
+
+                if (!bossIntroduced && bDist < 720) {
+                    bossIntroduced = true;
+                    document.getElementById('boss-hp-container').classList.remove('hidden');
+                    sound.speakPsychiatristLine(nextFromDeck('boss_intro_' + boss.kind, bossLinesPool), true, bossTitle);
+                }
+
+                if (boss.invulnTimer > 0) boss.invulnTimer--;
+                boss.x += boss.vx;
+                if (boss.x < boss.minX || boss.x > boss.maxX) boss.vx *= -1;
+
+                if (boss.kind === 'regional_manager' && bDist < 780) {
+                    boss.summonTimer = (boss.summonTimer || 95) - 1;
+                    if (boss.summonTimer <= 0) {
+                        boss.summonTimer = 150;
+                        const maxAlive = isMobileLowPerf() ? 14 : 24;
+                        if (enemies.filter(e => e.alive).length < maxAlive) {
+                            const minionX = getSafeSpawnX(boss.x - 160, 3320, 4640);
+                            enemies.push({
+                                x: minionX,
+                                y: 540 - 48,
+                                w: 38,
+                                h: 48,
+                                vx: player.x < minionX ? -2.6 : 2.6,
+                                minX: 3300,
+                                maxX: 4680,
+                                type: Math.random() > 0.5 ? 'receipt_demon' : 'basket_mutant',
+                                alive: true,
+                                shootTimer: 45
+                            });
+                            spawnBark(minionX, 470, '👹 PODWŁADNY KIEROWNIKA ZAGŁADY!', '#fca5a5');
+                        }
+                    }
+                }
+
+                if (bDist < 660) {
+                    boss.throwTimer++;
+                    const interval = boss.kind === 'regional_manager' ? 54 : 72;
+                    if (boss.throwTimer >= interval) {
+                        boss.throwTimer = 0;
+                        const dir = player.x < boss.x ? -1 : 1;
+                        projectiles.push({
+                            type: boss.kind === 'regional_manager' ? 'price_tag' : 'pill',
+                            x: boss.x + boss.w / 2,
+                            y: boss.y + 28,
+                            vx: dir * (5.2 + Math.random() * 1.8),
+                            vy: -5.4,
+                            life: 210
+                        });
+                        sound.throwPill();
+                        if (Math.random() > 0.65) {
+                            sound.speakPsychiatristLine(nextFromDeck('boss_intro_' + boss.kind, bossLinesPool), false, bossTitle);
+                        }
+                    }
+                }
+
+                if (rectIntersect(player, boss)) {
+                    applyDamage(25, `⚠️ ${boss.kind === 'regional_manager' ? 'Kierownik Zagłady' : (boss.kind === 'chief_guard' ? 'Szef ochrony' : 'Psychiatra Xanaxar')} dopadł pacjenta!`, 'invert');
+                }
+            }
+
+            sound.setDangerLevel(1 - minEnemyDist / 600);
+
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const p = projectiles[i];
+                if (p.type === 'pill' || p.type === 'price_tag') p.vy += 0.24;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                if ((p.type === 'pill' || p.type === 'price_tag') && p.y > 532) {
+                    p.y = 532;
+                    p.vy = -4.5;
+                }
+
+                if (p.type === 'player_bullet') {
+                    let hit = false;
+                    for (const en of enemies) {
+                        if (!en.alive) continue;
+                        if (rectIntersect({ x: p.x - 8, y: p.y - 6, w: 16, h: 12 }, en)) {
+                            en.alive = false;
+                            hit = true;
+                            player.kills++;
+                            if (currentLevel === 3 && Math.random() < 0.28) {
+                                triggerExplodingProduct(en.x + en.w / 2, en.y + en.h / 2);
+                            } else {
+                                spawnCartoonGore(en.x + en.w / 2, en.y + en.h / 2, 12);
+                            }
+                            spawnBark(en.x, en.y - 16, '🔫 TRAFIONY Z PISTOLETU OCHRONIARZA!', '#fde047');
+                            break;
+                        }
+                    }
+                    if (!hit && boss && boss.alive && rectIntersect({ x: p.x - 10, y: p.y - 8, w: 20, h: 16 }, boss)) {
+                        hit = true;
+                        damageBoss();
+                    }
+                    if (!hit && checkoutTerminal && checkoutTerminal.alive && rectIntersect({ x: p.x - 10, y: p.y - 8, w: 20, h: 16 }, checkoutTerminal)) {
+                        hit = true;
+                        checkoutTerminal.hp--;
+                        spawnParticles(checkoutTerminal.x + 20, checkoutTerminal.y + 20, '#fde047', 14);
+                        spawnBark(checkoutTerminal.x - 10, checkoutTerminal.y - 16, '🔫 KASA TRAFIONA!', '#fde047');
+                        document.getElementById('boss-hp-bar').style.width = `${Math.max(0, (checkoutTerminal.hp / checkoutTerminal.maxHp) * 100)}%`;
+                        document.getElementById('boss-hp-text').textContent = `${Math.max(0, checkoutTerminal.hp)}/${checkoutTerminal.maxHp}`;
+                        if (checkoutTerminal.hp <= 0) {
+                            checkoutTerminal.alive = false;
+                            player.kills++;
+                            document.getElementById('boss-hp-container').classList.add('hidden');
+                            showStoryToast('💥 Kasa samoobsługowa rozwalona! Drzwi wyjściowe otwarte!', 3600);
+                        }
+                    }
+                    if (hit || p.life <= 0) projectiles.splice(i, 1);
+                    continue;
+                }
+
+                if (p.type === 'shopping_cart') {
+                    const cBox = { x: p.x - 18, y: p.y - 12, w: 36, h: 26 };
+                    if (rectIntersect(player, cBox)) {
+                        projectiles.splice(i, 1);
+                        applyDamage(18, '🛒 Pędzący wózek sklepowy wjechał w pacjenta!', 'trip');
+                        continue;
+                    }
+                    if (p.life <= 0) projectiles.splice(i, 1);
+                    continue;
+                }
+
+                const pBox = { x: p.x - 10, y: p.y - 6, w: 20, h: 12 };
+                if (rectIntersect(player, pBox)) {
+                    projectiles.splice(i, 1);
+                    if (p.type === 'syringe') {
+                        applyDamage(18, '💉 Strzykawka wywołała halucynacje!', 'invert');
+                    } else if (p.type === 'taser') {
+                        applyDamage(16, '⚡ Paralizator ochroniarza trafił pacjenta!', 'stun');
+                    } else if (p.type === 'price_tag' || p.type === 'pill') {
+                        const mode = Math.random() > 0.35 ? 'giant' : 'invert';
+                        applyDamage(16, '🧬 Dziwny specyfik / cenówka zmieniła rozmiar pacjenta!', mode);
+                    } else {
+                        applyDamage(18, '💊 Trafiony!', 'trip');
+                    }
+                    continue;
+                }
+                if (p.life <= 0) projectiles.splice(i, 1);
+            }
+
+            for (let i = flyingEnemies.length - 1; i >= 0; i--) {
+                const fe = flyingEnemies[i];
+                fe.x += fe.vx;
+                fe.y += fe.vy;
+                fe.vy += 0.45;
+                fe.rot += fe.vrot;
+                fe.life--;
+                if (fe.life <= 0) flyingEnemies.splice(i, 1);
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.life--;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+            for (let i = playerBarks.length - 1; i >= 0; i--) {
+                playerBarks[i].y -= 0.45;
+                playerBarks[i].life--;
+                if (playerBarks[i].life <= 0) playerBarks.splice(i, 1);
+            }
+            for (let i = floatingWhispers.length - 1; i >= 0; i--) {
+                const fw = floatingWhispers[i];
+                fw.x += fw.vx;
+                fw.y += fw.vy;
+                fw.life--;
+                if (fw.life <= 0) floatingWhispers.splice(i, 1);
+            }
+
+            const exitUnlocked = (!boss || !boss.alive) && (!checkoutTerminal || !checkoutTerminal.alive);
+            if (exitDoor && exitUnlocked && rectIntersect(player, exitDoor)) {
+                if (currentLevel < 3) {
+                    triggerLevelTransition();
+                } else {
+                    triggerVictory();
+                }
+                return;
+            }
+
+            const targetCamX = Math.max(0, Math.min(4880 - width, player.x - width * 0.35));
+            camera.x += (targetCamX - camera.x) * 0.12;
+            if (camera.shake > 0) camera.shake *= 0.85;
+
+            updateHUD();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+
+            const hallucinationMode = player && (player.visionActive || player.poisonTimer > 0);
+
+            if (currentLevel === 3) {
+                const strobeRed = Math.floor(Date.now() / 240) % 2 === 0;
+                ctx.fillStyle = strobeRed
+                    ? (hallucinationMode ? '#380915' : '#24090d')
+                    : (hallucinationMode ? '#291d06' : '#181308');
+            } else if (currentLevel === 2) {
+                ctx.fillStyle = hallucinationMode ? '#0a192f' : '#050811';
+            } else {
+                ctx.fillStyle = hallucinationMode ? '#0c1326' : '#08090f';
+            }
+            ctx.fillRect(0, 0, width, height);
+
+            const shakeX = camera.shake > 0.3 ? (Math.random() - 0.5) * camera.shake : 0;
+            const shakeY = camera.shake > 0.3 ? (Math.random() - 0.5) * camera.shake : 0;
+
+            ctx.save();
+            ctx.translate(-camera.x + shakeX, -camera.y + shakeY);
+
+            if (currentLevel === 1) {
+                for (let wx = 160; wx < 4800; wx += 420) {
+                    ctx.fillStyle = hallucinationMode ? '#172554' : '#111625';
+                    ctx.fillRect(wx, 140, 96, 130);
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 3;
+                    for (let bx = wx + 20; bx < wx + 96; bx += 24) {
+                        ctx.beginPath();
+                        ctx.moveTo(bx, 140);
+                        ctx.lineTo(bx, 270);
+                        ctx.stroke();
+                    }
+                }
+            } else if (currentLevel === 2) {
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(camera.x + width * 0.8, 95, 24, 0, Math.PI * 2);
+                ctx.fill();
+
+                for (let lx = 220; lx < 4800; lx += 460) {
+                    ctx.fillStyle = '#475569';
+                    ctx.fillRect(lx, 180, 6, 360);
+                    ctx.fillRect(lx - 14, 180, 34, 6);
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+                    ctx.beginPath();
+                    ctx.moveTo(lx + 3, 186);
+                    ctx.lineTo(lx - 95, 540);
+                    ctx.lineTo(lx + 101, 540);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            } else {
+                const sirenOn = Math.floor(Date.now() / 240) % 2 === 0;
+                for (let sx = 200; sx < 4800; sx += 440) {
+                    ctx.fillStyle = sirenOn ? '#ef4444' : '#eab308';
+                    ctx.fillRect(sx, 110, 120, 10);
+                    ctx.fillStyle = sirenOn ? 'rgba(239, 68, 68, 0.11)' : 'rgba(250, 204, 21, 0.08)';
+                    ctx.fillRect(sx - 20, 120, 160, 420);
+                }
+            }
+
+            for (const dec of decorations) {
+                if (dec.type === 'bed') {
+                    ctx.fillStyle = '#475569';
+                    ctx.fillRect(dec.x, dec.y + 22, 84, 10);
+                    ctx.fillRect(dec.x + 4, dec.y + 10, 6, 38);
+                    ctx.fillRect(dec.x + 74, dec.y + 18, 6, 30);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(dec.x + 10, dec.y + 15, 64, 8);
+                } else if (dec.type === 'car') {
+                    ctx.fillStyle = dec.color || '#dc2626';
+                    ctx.fillRect(dec.x, dec.y + 14, 108, 22);
+                    ctx.fillRect(dec.x + 18, dec.y, 68, 16);
+                    ctx.fillStyle = '#bae6fd';
+                    ctx.fillRect(dec.x + 24, dec.y + 3, 24, 10);
+                    ctx.fillRect(dec.x + 54, dec.y + 3, 24, 10);
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(dec.x + 24, dec.y + 38, 10, 0, Math.PI * 2);
+                    ctx.arc(dec.x + 84, dec.y + 38, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (dec.type === 'shelf') {
+                    ctx.fillStyle = '#78350f';
+                    ctx.fillRect(dec.x, dec.y, 92, 56);
+                    ctx.fillStyle = '#eab308';
+                    ctx.fillRect(dec.x + 6, dec.y + 10, 22, 10);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(dec.x + 34, dec.y + 10, 22, 10);
+                    ctx.fillStyle = '#22c55e';
+                    ctx.fillRect(dec.x + 62, dec.y + 10, 22, 10);
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(dec.x + 10, dec.y + 30, 28, 10);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(dec.x + 46, dec.y + 30, 32, 10);
+                } else if (dec.type === 'sign') {
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                    ctx.fillRect(dec.x - 10, dec.y - 16, dec.text.length * 6.4 + 20, 24);
+                    ctx.strokeStyle = currentLevel === 3 ? '#eab308' : (currentLevel === 2 ? '#0284c7' : '#6b21a8');
+                    ctx.strokeRect(dec.x - 10, dec.y - 16, dec.text.length * 6.4 + 20, 24);
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.fillText(dec.text, dec.x, dec.y);
+                }
+            }
+
+            for (const sh of fallingShelves) {
+                ctx.save();
+                if (sh.warnTimer > 0) {
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(sh.x - 2, 540 - sh.h - 2, sh.w + 4, sh.h + 4);
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.fillText('SPADA!', sh.x + 14, 536 - sh.h);
+                }
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(sh.x, sh.y, sh.w, sh.h);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(sh.x + 6, sh.y + 8, 20, 10);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(sh.x + 34, sh.y + 8, 24, 10);
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(sh.x + 10, sh.y + 26, 28, 10);
+                ctx.restore();
+            }
+
+            for (const plat of platforms) {
+                if (plat.y < 0 || plat.x < 0 || plat.x > 4850) continue;
+                if (plat.type === 'astral') {
+                    if (!player.visionActive) continue;
+                    ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
+                    ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+                    if (plat.label) {
+                        ctx.fillStyle = '#fde047';
+                        ctx.font = 'bold 10px Inter, sans-serif';
+                        ctx.fillText(plat.label, plat.x + 8, plat.y - 5);
+                    }
+                } else {
+                    ctx.fillStyle = currentLevel === 3 ? '#27272a' : (currentLevel === 2 ? '#111827' : '#1e293b');
+                    ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+                    ctx.fillStyle = currentLevel === 3 ? '#eab308' : (currentLevel === 2 ? '#64748b' : '#475569');
+                    ctx.fillRect(plat.x, plat.y, plat.w, 4);
+                }
+            }
+
+            for (const cp of checkpoints) {
+                ctx.fillStyle = cp.activated ? '#a855f7' : '#475569';
+                ctx.fillRect(cp.x, cp.y, 8, 64);
+                ctx.fillStyle = cp.activated ? '#facc15' : '#94a3b8';
+                ctx.beginPath();
+                ctx.arc(cp.x + 4, cp.y, 10, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (checkoutTerminal && checkoutTerminal.alive) {
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(checkoutTerminal.x, checkoutTerminal.y, checkoutTerminal.w, checkoutTerminal.h);
+                ctx.fillStyle = Math.floor(Date.now() / 160) % 2 === 0 ? '#ef4444' : '#facc15';
+                ctx.fillRect(checkoutTerminal.x + 6, checkoutTerminal.y + 8, checkoutTerminal.w - 12, 22);
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.fillStyle = '#fca5a5';
+                ctx.fillText('KASA SAMOOBSŁ.', checkoutTerminal.x - 16, checkoutTerminal.y - 8);
+            }
+
+            if (exitDoor) {
+                const open = (!boss || !boss.alive) && (!checkoutTerminal || !checkoutTerminal.alive);
+                ctx.fillStyle = open ? '#16a34a' : '#7f1d1d';
+                ctx.fillRect(exitDoor.x, exitDoor.y, exitDoor.w, exitDoor.h);
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(exitDoor.x, exitDoor.y, exitDoor.w, exitDoor.h);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                const label = currentLevel === 1
+                    ? (open ? 'NA PARKING' : 'ZAMKNIĘTE')
+                    : (currentLevel === 2
+                        ? (open ? 'DO BIEDRONKI' : 'SZLABAN')
+                        : (open ? 'KONIEC' : 'KASA / KIER.'));
+                ctx.fillText(label, exitDoor.x + 6, exitDoor.y - 8);
+            }
+
+            for (const it of items) {
+                if (it.collected) continue;
+                ctx.font = '20px sans-serif';
+                const icon = it.type === 'medkit'
+                    ? '➕'
+                    : (it.type === 'ammo'
+                        ? '🔫'
+                        : (it.type === 'promo_bonus'
+                            ? '⚡'
+                            : (it.type === 'jelly' ? '🍬' : '🛡️')));
+                ctx.fillText(icon, it.x - 10, it.y + 7);
+            }
+
+            for (const en of enemies) {
+                if (!en.alive) continue;
+                if (en.type === 'sheet_ghost' && !hallucinationMode) continue;
+                drawEntity(en.x, en.y, en.w, en.h, en.type, hallucinationMode);
+            }
+
+            for (const fe of flyingEnemies) {
+                ctx.save();
+                ctx.translate(fe.x + fe.w / 2, fe.y + fe.h / 2);
+                ctx.rotate(fe.rot);
+                drawEntity(-fe.w / 2, -fe.h / 2, fe.w, fe.h, fe.type, hallucinationMode);
+                ctx.restore();
+            }
+
+            if (boss && boss.alive) {
+                ctx.save();
+                if (boss.invulnTimer > 0 && Math.floor(boss.invulnTimer / 4) % 2 === 0) ctx.globalAlpha = 0.45;
+                const floatY = boss.y + Math.sin(Date.now() * 0.008) * 5;
+                ctx.fillStyle = hallucinationMode
+                    ? '#4c0519'
+                    : (boss.kind === 'regional_manager'
+                        ? '#dc2626'
+                        : (boss.kind === 'chief_guard' ? '#1e3a8a' : '#581c87'));
+                ctx.beginPath();
+                ctx.moveTo(boss.x + boss.w / 2, floatY);
+                ctx.lineTo(boss.x + boss.w, floatY + boss.h);
+                ctx.lineTo(boss.x, floatY + boss.h);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = hallucinationMode ? '#f43f5e' : '#facc15';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                if (boss.kind === 'regional_manager') {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(boss.x + boss.w / 2 - 14, floatY + boss.h - 24, 28, 22);
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(boss.x + boss.w / 2 - 10, floatY + boss.h - 20, 20, 8);
+                }
+
+                ctx.fillStyle = hallucinationMode ? '#ef4444' : '#fef08a';
+                ctx.fillRect(boss.x + 19, floatY + 26, 8, 5);
+                ctx.fillRect(boss.x + boss.w - 27, floatY + 26, 8, 5);
+                if (hallucinationMode || boss.kind === 'regional_manager') {
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(boss.x + boss.w / 2 - 3, floatY + 15, 6, 5);
+                }
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillStyle = '#fde047';
+                const bTag = boss.kind === 'regional_manager'
+                    ? 'KIEROWNIK ZAGŁADY'
+                    : (boss.kind === 'chief_guard' ? 'SZEF OCHRONY' : 'PSYCHIATRA XANAXAR');
+                ctx.fillText(bTag, boss.x - 36, floatY - 10);
+                ctx.restore();
+            }
+
+            for (const p of projectiles) {
+                if (p.type === 'shopping_cart') {
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(p.x - 16, p.y - 10, 28, 16);
+                    ctx.beginPath();
+                    ctx.moveTo(p.x + 12, p.y - 10);
+                    ctx.lineTo(p.x + 18, p.y - 16);
+                    ctx.stroke();
+                    ctx.fillStyle = '#facc15';
+                    ctx.beginPath();
+                    ctx.arc(p.x - 10, p.y + 9, 4, 0, Math.PI * 2);
+                    ctx.arc(p.x + 7, p.y + 9, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (p.type === 'player_bullet') {
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(p.x - 7, p.y - 3, 14, 6);
+                } else if (p.type === 'syringe') {
+                    ctx.fillStyle = '#4ade80';
+                    ctx.fillRect(p.x - 11, p.y - 3, 18, 6);
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillRect(p.x + 7, p.y - 1, 9, 2);
+                } else if (p.type === 'taser') {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(p.x - 10, p.y - 4, 20, 8);
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(p.x - 4, p.y - 2, 8, 4);
+                } else if (p.type === 'price_tag') {
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(p.x - 9, p.y - 7, 18, 14);
+                    ctx.fillStyle = '#dc2626';
+                    ctx.fillRect(p.x - 6, p.y - 3, 12, 4);
+                } else {
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(p.x - 7, p.y - 4, 7, 8);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(p.x, p.y - 4, 7, 8);
+                }
+            }
+
+            if (player && typeof player.x === 'number') {
+                const sc = player.scale || 1;
+                ctx.save();
+                if (player.invulnTimer > 0 && Math.floor(player.invulnTimer / 4) % 2 === 0) ctx.globalAlpha = 0.45;
+                ctx.fillStyle = player.stunTimer > 0 ? '#64748b' : '#93c5fd';
+                ctx.fillRect(player.x, player.y, player.w, player.h);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.moveTo(player.x, player.y + 4 * sc);
+                ctx.lineTo(player.x + player.w / 2, player.y - 10 * sc);
+                ctx.lineTo(player.x + player.w, player.y + 4 * sc);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = player.visionActive ? '#38bdf8' : '#fde047';
+                ctx.fillRect(player.facing === 1 ? player.x + 20 * sc : player.x + 6 * sc, player.y + 12 * sc, 7 * sc, 5 * sc);
+
+                if (hasStolenGun) {
+                    const gunX = player.facing === 1 ? player.x + player.w - 2 : player.x - 16 * sc;
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(gunX, player.y + 19 * sc, 16 * sc, 6 * sc);
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(player.facing === 1 ? gunX + 12 * sc : gunX - 2, player.y + 19 * sc, 4 * sc, 4 * sc);
+                }
+
+                const broomX = player.facing === 1 ? player.x + player.w - 2 : player.x - 28 * sc;
+                ctx.fillStyle = '#92400e';
+                ctx.fillRect(broomX, player.y + 28 * sc, 30 * sc, 4 * sc);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(player.facing === 1 ? broomX + 24 * sc : broomX - 8 * sc, player.y + 23 * sc, 11 * sc, 14 * sc);
+
+                if (player.broomSwingTimer > 0) {
+                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.9)';
+                    ctx.lineWidth = 5 * sc;
+                    ctx.beginPath();
+                    const arcX = player.facing === 1 ? player.x + player.w + 20 * sc : player.x - 20 * sc;
+                    ctx.arc(arcX, player.y + 25 * sc, 38 * sc, -1.15, 1.15, player.facing === -1);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            for (const pt of particles) {
+                ctx.fillStyle = pt.color;
+                ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+            }
+            for (const bark of playerBarks) {
+                ctx.font = 'bold 12px "Comic Neue", sans-serif';
+                ctx.fillStyle = bark.color;
+                ctx.fillText(bark.text, bark.x - 20, bark.y);
+            }
+            for (const fw of floatingWhispers) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, fw.life / fw.maxLife) * 0.75;
+                ctx.font = 'italic 13px Cinzel, serif';
+                ctx.fillStyle = '#d8b4fe';
+                ctx.fillText(fw.text, fw.x, fw.y);
+                ctx.restore();
+            }
+
+            ctx.restore();
+
+            if (currentLevel === 3 && Math.floor(Date.now() / 240) % 2 === 0) {
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.42)';
+                ctx.lineWidth = 6;
+                ctx.strokeRect(0, 0, width, height);
+            }
+
+            if (player && player.visionActive) {
+                ctx.strokeStyle = 'rgba(192, 132, 252, 0.55)';
+                ctx.lineWidth = 10;
+                ctx.strokeRect(0, 0, width, height);
+            }
+        }
+
+        function drawEntity(x, y, w, h, type, mutated = false) {
+            if (mutated) {
+                const pulse = Math.sin(Date.now() * 0.015 + x) * 3;
+                if (type === 'talking_pigeon') {
+                    ctx.fillStyle = '#3b0764';
+                    ctx.beginPath();
+                    ctx.ellipse(x + w / 2, y + h / 2, 19 + pulse, 13, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(x + 6, y + 6, 4, 4);
+                    ctx.fillRect(x + 15, y + 4, 4, 4);
+                    ctx.fillRect(x + 24, y + 6, 4, 4);
+                    return;
+                }
+                ctx.fillStyle = '#4c0519';
+                ctx.fillRect(x - 3, y + 4, w + 6, h - 4);
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.moveTo(x + 2, y + 4);
+                ctx.lineTo(x + 8, y - 10 - pulse);
+                ctx.lineTo(x + 15, y + 4);
+                ctx.moveTo(x + w - 15, y + 4);
+                ctx.lineTo(x + w - 8, y - 10 - pulse);
+                ctx.lineTo(x + w - 2, y + 4);
+                ctx.fill();
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + 6, y + 14, 5, 5);
+                ctx.fillRect(x + w / 2 - 2, y + 10, 5, 5);
+                ctx.fillRect(x + w - 11, y + 14, 5, 5);
+                ctx.fillStyle = '#a855f7';
+                ctx.fillRect(x - 5, y + h - 8, 9, 8);
+                ctx.fillRect(x + w - 4, y + h - 8, 9, 8);
+                return;
+            }
+
+            if (type === 'biedronka_coat') {
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(x, y, w, h);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + 4, y + 20, w - 8, 12);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(x + 8, y + 10, 5, 4);
+                ctx.fillRect(x + 22, y + 10, 5, 4);
+            } else if (type === 'basket_mutant') {
+                ctx.fillStyle = '#7f1d1d';
+                ctx.fillRect(x, y + 8, w, h - 8);
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(x - 6, y + 16, w + 12, 18);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + 8, y + 12, 5, 5);
+                ctx.fillRect(x + 24, y + 12, 5, 5);
+            } else if (type === 'receipt_demon') {
+                ctx.fillStyle = '#991b1b';
+                ctx.fillRect(x, y + 6, w, h - 6);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(x - 10, y + 18, 14, 24);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(x + 8, y + 12, 5, 4);
+                ctx.fillRect(x + 23, y + 12, 5, 4);
+            } else if (type === 'shelf_stalker') {
+                ctx.fillStyle = '#4c0519';
+                ctx.fillRect(x, y + 6, w, h - 6);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(x + 6, y + 12, 6, 5);
+                ctx.fillRect(x + 22, y + 12, 6, 5);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + 10, y + 24, 16, 5);
+            } else if (type === 'devil') {
+                ctx.fillStyle = '#b91c1c';
+                ctx.fillRect(x, y + 8, w, h - 8);
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.moveTo(x + 4, y + 8);
+                ctx.lineTo(x + 9, y - 4);
+                ctx.lineTo(x + 14, y + 8);
+                ctx.moveTo(x + 22, y + 8);
+                ctx.lineTo(x + 27, y - 4);
+                ctx.lineTo(x + 32, y + 8);
+                ctx.fill();
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(x + 2, y + h - 5, 13, 5);
+                ctx.fillRect(x + 22, y + h - 5, 13, 5);
+            } else if (type === 'white_coat') {
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(x, y, w, h);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(x + 8, y + 11, 5, 4);
+                ctx.fillRect(x + 22, y + 11, 5, 4);
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(x - 10, y + 23, 22, 6);
+            } else if (type === 'security_guard') {
+                ctx.fillStyle = '#1e3a8a';
+                ctx.fillRect(x, y + 6, w, h - 6);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(x - 2, y, w + 4, 8);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(x + w / 2 - 4, y + 2, 8, 4);
+                ctx.fillStyle = '#fed7aa';
+                ctx.fillRect(x + 8, y + 9, w - 16, 10);
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(x - 8, y + 24, 14, 5);
+            } else if (type === 'talking_pigeon') {
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.ellipse(x + w / 2, y + h / 2 + 2, 16, 11, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.arc(x + 10, y + 8, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.moveTo(x + 2, y + 8);
+                ctx.lineTo(x - 6, y + 10);
+                ctx.lineTo(x + 2, y + 12);
+                ctx.fill();
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + 7, y + 6, 3, 3);
+            } else if (type === 'mutant_mop') {
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(x + w / 2 - 3, y, 6, h - 14);
+                ctx.fillStyle = '#a855f7';
+                ctx.fillRect(x + 2, y + h - 16, w - 4, 16);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(x + 10, y + h - 12, 5, 4);
+                ctx.fillRect(x + 22, y + h - 12, 5, 4);
+            } else if (type === 'sheet_ghost') {
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
+                ctx.beginPath();
+                ctx.arc(x + w / 2, y + 18, 17, Math.PI, 0);
+                ctx.lineTo(x + w - 2, y + h);
+                ctx.lineTo(x + 2, y + h);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.addEventListener('keydown', e => {
+            if (['ArrowLeft', 'KeyA'].includes(e.code)) keys.left = true;
+            if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = true;
+            if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) keys.up = true;
+            if (['KeyE', 'ShiftLeft', 'ShiftRight'].includes(e.code)) keys.vision = true;
+            if (['KeyF', 'KeyX'].includes(e.code)) triggerBroomSwing();
+            if (['KeyR', 'Enter'].includes(e.code) && gameState === 'PLAYING') shootStolenGun();
+            if (e.code === 'KeyG' && gameState === 'PLAYING') {
+                sound.init();
+                sound.triggerNextWhisper();
+            }
+            if (e.code === 'KeyM') {
+                const muted = sound.toggleMute();
+                document.getElementById('mute-btn').textContent = muted ? '🔇' : '🔊';
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            if (['ArrowLeft', 'KeyA'].includes(e.code)) keys.left = false;
+            if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = false;
+            if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) keys.up = false;
+            if (['KeyE', 'ShiftLeft', 'ShiftRight'].includes(e.code)) keys.vision = false;
+        });
+
+        canvas.addEventListener('mousedown', e => {
+            if (e.button === 0 && gameState === 'PLAYING') triggerBroomSwing();
+        });
+
+        function bindHoldBtn(id, onDown, onUp) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('touchstart', e => {
+                e.preventDefault();
+                el.classList.add('active');
+                onDown();
+            });
+            el.addEventListener('touchend', e => {
+                e.preventDefault();
+                el.classList.remove('active');
+                if (onUp) onUp();
+            });
+        }
+
+        bindHoldBtn('btn-left', () => { keys.left = true; }, () => { keys.left = false; });
+        bindHoldBtn('btn-right', () => { keys.right = true; }, () => { keys.right = false; });
+        bindHoldBtn('btn-jump', () => { keys.up = true; }, () => { keys.up = false; });
+        bindHoldBtn('btn-vision', () => { keys.vision = true; }, () => { keys.vision = false; });
+        bindHoldBtn('btn-broom', () => { triggerBroomSwing(); }, null);
+        bindHoldBtn('btn-gun', () => { shootStolenGun(); }, null);
+
+        function startGame(fromCheckpoint = false, levelNum = 1) {
+            sound.init();
+            resetPlayer(fromCheckpoint, levelNum);
+            gameState = 'PLAYING';
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('level-transition-screen').classList.add('hidden');
+            document.getElementById('gameover-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('desktop-hint').classList.remove('hidden');
+            updateTouchVisibility();
+            sound.triggerNextWhisper();
+            if (levelNum === 3) {
+                sound.playStoreAlarm();
+                showStoryToast('🚨 BIEDRONKA – PIEKŁO NA PROMOCJI! KIEROWNIK NIE WYRAŻA ZGODY NA PRZEŻYCIE.', 3800);
+            }
+        }
+
+        document.getElementById('start-btn').addEventListener('click', () => startGame(false, 1));
+        document.getElementById('start-lvl2-btn').addEventListener('click', () => startGame(false, 2));
+        document.getElementById('start-lvl3-btn').addEventListener('click', () => startGame(false, 3));
+        document.getElementById('retry-checkpoint-btn').addEventListener('click', () => startGame(true, currentLevel));
+        document.getElementById('retry-full-btn').addEventListener('click', () => startGame(false, 1));
+        document.getElementById('play-again-btn').addEventListener('click', () => startGame(false, 1));
+        document.getElementById('restart-hud-btn').addEventListener('click', () => startGame(true, currentLevel));
+
+        document.getElementById('whisper-now-btn').addEventListener('click', () => {
+            sound.init();
+            sound.triggerNextWhisper();
+        });
+
+        document.getElementById('mute-btn').addEventListener('click', () => {
+            sound.init();
+            const muted = sound.toggleMute();
+            document.getElementById('mute-btn').textContent = muted ? '🔇' : '🔊';
+        });
+
+        document.getElementById('help-toggle-btn').addEventListener('click', () => {
+            document.getElementById('help-popover').classList.toggle('hidden');
+        });
+
+        function downloadSelfHtml() {
+            const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'index.html';
+            a.click();
+        }
+        document.getElementById('download-html-win').addEventListener('click', downloadSelfHtml);
+
+        buildLevel(1);
+        gameLoop();
+    </script>
+</body>
+</html>
