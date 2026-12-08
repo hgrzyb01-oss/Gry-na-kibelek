@@ -1,0 +1,3746 @@
+```html
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TANK COMMANDER – TOTAL WAR</title>
+  <style>
+    :root {
+      --bg-dark: #0b0f14;
+      --bg-panel: #131922;
+      --bg-card: #1a222e;
+      --bg-card-hover: #222d3d;
+      --border-metal: #2f3b4c;
+      --border-bright: #495a73;
+      --accent-green: #3fb950;
+      --accent-green-dark: #238636;
+      --accent-orange: #f0883e;
+      --accent-orange-dark: #bd561d;
+      --accent-gold: #e3b341;
+      --accent-blue: #58a6ff;
+      --accent-red: #f85149;
+      --text-main: #e6edf3;
+      --text-muted: #8b949e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      touch-action: none;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1117;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 3px;
+    }
+
+    /* App Container */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 20%, #192230 0%, #090c10 100%);
+    }
+
+    /* Metallic Header */
+    .top-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #1e2633 0%, #12171f 100%);
+      border-bottom: 2px solid var(--border-metal);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      z-index: 20;
+      flex-shrink: 0;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .game-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--accent-orange) 0%, #a8430b 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 4px 7px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+      border: 1px solid #ffaa6b;
+      box-shadow: 0 0 10px rgba(240, 136, 62, 0.4);
+    }
+
+    .game-title {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffffff, #b5c4d8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .currency-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .res-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #0d1219;
+      border: 1px solid var(--border-metal);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .res-credits { color: var(--accent-gold); border-color: rgba(227, 179, 65, 0.4); }
+    .res-xp { color: var(--accent-blue); border-color: rgba(88, 166, 255, 0.4); }
+    .res-tankxp { color: var(--accent-green); border-color: rgba(63, 185, 80, 0.4); }
+
+    .icon-btn {
+      background: #1c2430;
+      border: 1px solid var(--border-metal);
+      color: var(--text-main);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:hover { background: #283344; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      background: #0f141c;
+      border-bottom: 1px solid var(--border-metal);
+      padding: 4px 8px;
+      gap: 6px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 85px;
+      padding: 8px 10px;
+      background: #161d27;
+      border: 1px solid var(--border-metal);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #243244 0%, #19222f 100%);
+      color: #fff;
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 10px rgba(240, 136, 62, 0.25);
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--accent-green);
+    }
+
+    /* Main Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      gap: 10px;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Garage Layout */
+    .garage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      flex: 1;
+    }
+
+    @media (min-width: 860px) {
+      .garage-grid {
+        grid-template-columns: 1.2fr 1fr;
+        overflow: hidden;
+      }
+      .garage-left, .garage-right {
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+    }
+
+    .panel-box {
+      background: linear-gradient(180deg, #171e29 0%, #11161f 100%);
+      border: 1px solid var(--border-metal);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .tank-showcase {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: radial-gradient(circle at center, #222d3d 0%, #0e131a 100%);
+      border: 1px solid var(--border-bright);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .tank-header-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .tank-class-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      background: #232d3d;
+      border: 1px solid var(--border-bright);
+    }
+
+    .class-light { color: #58a6ff; border-color: #58a6ff; }
+    .class-medium { color: #3fb950; border-color: #3fb950; }
+    .class-heavy { color: #f0883e; border-color: #f0883e; }
+    .class-td { color: #f85149; border-color: #f85149; }
+
+    #garagePreviewCanvas {
+      width: 100%;
+      max-width: 280px;
+      height: 150px;
+      display: block;
+      margin: 4px 0;
+    }
+
+    .elite-banner {
+      background: linear-gradient(90deg, #b8860b, #ffd700, #b8860b);
+      color: #000;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: 12px;
+      letter-spacing: 1px;
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    }
+
+    /* Stats Bars */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .stat-item {
+      background: #0d1219;
+      border: 1px solid #232c3a;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
+    .stat-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .stat-diff-pos { color: var(--accent-green); font-size: 10px; margin-left: 3px; }
+    .stat-diff-neg { color: var(--accent-red); font-size: 10px; margin-left: 3px; }
+
+    .bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #1c2430;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-green-dark), var(--accent-green));
+      border-radius: 3px;
+      transition: width 0.25s ease;
+    }
+
+    /* Action Buttons */
+    .btn-primary {
+      background: linear-gradient(180deg, #3fb950 0%, #238636 100%);
+      border: 1px solid #56d364;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 11px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      box-shadow: 0 4px 12px rgba(46, 160, 67, 0.4);
+      transition: transform 0.1s, filter 0.15s;
+      text-align: center;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #f0883e 0%, #bd561d 100%);
+      border: 1px solid #ffa657;
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      box-shadow: 0 4px 12px rgba(240, 136, 62, 0.35);
+    }
+    .btn-orange:active { transform: scale(0.97); }
+    .btn-orange:disabled, .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.8);
+    }
+
+    .btn-secondary {
+      background: #1f2836;
+      border: 1px solid var(--border-bright);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+
+    /* Tank Roster Selector */
+    .class-filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-chip {
+      padding: 5px 10px;
+      border-radius: 16px;
+      background: #141a23;
+      border: 1px solid var(--border-metal);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .filter-chip.active {
+      background: var(--accent-orange);
+      color: #fff;
+      border-color: #ffaa6b;
+    }
+
+    .tank-roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 8px;
+    }
+
+    .tank-card {
+      background: #141b24;
+      border: 2px solid #263140;
+      border-radius: 8px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: all 0.15s;
+    }
+    .tank-card.selected {
+      border-color: var(--accent-green);
+      background: #17261f;
+      box-shadow: 0 0 12px rgba(63, 185, 80, 0.25);
+    }
+    .tank-card.locked {
+      opacity: 0.78;
+      border-style: dashed;
+    }
+    .tank-card-tier {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--accent-gold);
+    }
+    .tank-card-lvl {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #232d3b;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .tank-card-name {
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      margin-top: 4px;
+    }
+    .tank-card-status {
+      font-size: 10px;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    /* Upgrades List */
+    .upgrades-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 540px) {
+      .upgrades-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .upgrade-card {
+      background: #121720;
+      border: 1px solid #283344;
+      border-radius: 8px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .upg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .upg-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .upg-pips {
+      display: flex;
+      gap: 3px;
+    }
+
+    .pip {
+      width: 12px;
+      height: 6px;
+      border-radius: 2px;
+      background: #252f3f;
+    }
+    .pip.filled {
+      background: var(--accent-orange);
+      box-shadow: 0 0 5px rgba(240, 136, 62, 0.6);
+    }
+
+    .upg-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .upg-btn {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #3c4d63;
+      background: #1d2736;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .upg-btn:hover:not(:disabled) {
+      background: #27364b;
+      border-color: var(--accent-orange);
+    }
+    .upg-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Campaign & Modes */
+    .campaign-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+    }
+
+    .mission-card {
+      background: linear-gradient(180deg, #18202c 0%, #11161f 100%);
+      border: 1px solid var(--border-metal);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      position: relative;
+    }
+    .mission-card.boss {
+      border-color: var(--accent-red);
+      background: linear-gradient(180deg, #2b161b 0%, #140d10 100%);
+    }
+    .mission-card.completed {
+      border-color: var(--accent-green);
+    }
+    .mission-card.locked {
+      opacity: 0.55;
+    }
+
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .mode-card {
+      background: #151c26;
+      border: 2px solid #283344;
+      border-radius: 9px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-card.selected {
+      border-color: var(--accent-orange);
+      background: #1f242e;
+    }
+
+    /* Economy / Crates / Missions */
+    .crates-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .crate-card {
+      background: linear-gradient(135deg, #1b2432 0%, #10151d 100%);
+      border: 1px solid var(--border-bright);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .crate-icon {
+      font-size: 38px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+    }
+
+    /* BATTLE SCREEN & CANVAS */
+    #battleScreen {
+      position: fixed;
+      inset: 0;
+      background: #070a0d;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+    }
+    #battleScreen.active {
+      display: flex;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Battle HUD */
+    .battle-hud-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 110;
+      gap: 8px;
+    }
+
+    .hud-box {
+      background: rgba(13, 18, 25, 0.84);
+      border: 1px solid rgba(73, 90, 115, 0.65);
+      border-radius: 8px;
+      padding: 6px 10px;
+      backdrop-filter: blur(4px);
+      pointer-events: auto;
+    }
+
+    .hud-score-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 150px;
+    }
+
+    .score-numbers {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .hp-bar-wrap {
+      width: 150px;
+      height: 12px;
+      background: #1b222c;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #394659;
+      margin-top: 4px;
+    }
+
+    .hp-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #2ea043, #56d364);
+      width: 100%;
+      transition: width 0.12s;
+    }
+
+    #minimapCanvas {
+      width: 96px;
+      height: 96px;
+      border-radius: 6px;
+      border: 1px solid #495a73;
+      background: rgba(10, 14, 20, 0.9);
+      display: block;
+    }
+
+    /* Boss HP Bar */
+    .boss-hud-bar {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(360px, 85vw);
+      background: rgba(25, 10, 12, 0.9);
+      border: 1px solid var(--accent-red);
+      border-radius: 8px;
+      padding: 5px 10px;
+      z-index: 110;
+      display: none;
+      pointer-events: none;
+    }
+
+    /* TOUCH CONTROLS (ANDROID MULTI-TOUCH) */
+    .touch-controls-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 115;
+    }
+
+    /* Left D-Pad */
+    .dpad-container {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      width: 168px;
+      height: 168px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .dpad-btn {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      background: rgba(24, 32, 44, 0.68);
+      border: 2px solid rgba(139, 148, 158, 0.55);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      touch-action: none;
+    }
+
+    .dpad-btn.pressed {
+      background: rgba(63, 185, 80, 0.75);
+      border-color: #7ee787;
+      transform: scale(0.94);
+    }
+
+    #btnUp    { top: 0; left: 56px; }
+    #btnDown  { bottom: 0; left: 56px; }
+    #btnLeft  { top: 56px; left: 0; }
+    #btnRight { top: 56px; right: 0; }
+
+    .dpad-center-deco {
+      position: absolute;
+      top: 62px;
+      left: 62px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 20, 28, 0.6);
+      border: 1px solid rgba(139, 148, 158, 0.3);
+      pointer-events: none;
+    }
+
+    /* Right Combat Buttons */
+    .combat-actions-container {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      width: 185px;
+      height: 175px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .action-btn {
+      position: absolute;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+      touch-action: none;
+      text-align: center;
+    }
+
+    #btnFire {
+      bottom: 6px;
+      right: 6px;
+      width: 86px;
+      height: 86px;
+      background: radial-gradient(circle, rgba(240, 136, 62, 0.88) 0%, rgba(189, 86, 29, 0.9) 100%);
+      border: 3px solid #ffb37b;
+      font-size: 14px;
+    }
+    #btnFire.pressed {
+      transform: scale(0.92);
+      filter: brightness(1.2);
+    }
+    #btnFire.reloading {
+      background: rgba(45, 55, 70, 0.78);
+      border-color: #6e7681;
+    }
+
+    #btnTarget {
+      bottom: 102px;
+      right: 14px;
+      width: 62px;
+      height: 62px;
+      background: rgba(31, 44, 62, 0.82);
+      border: 2px solid #58a6ff;
+      font-size: 11px;
+    }
+    #btnTarget.pressed {
+      background: rgba(88, 166, 255, 0.7);
+      transform: scale(0.92);
+    }
+
+    #btnSpecial {
+      bottom: 16px;
+      right: 104px;
+      width: 64px;
+      height: 64px;
+      background: rgba(30, 56, 40, 0.84);
+      border: 2px solid #3fb950;
+      font-size: 10px;
+    }
+    #btnSpecial.pressed {
+      background: rgba(63, 185, 80, 0.8);
+      transform: scale(0.92);
+    }
+    #btnSpecial.cooldown {
+      opacity: 0.55;
+      border-color: #6e7681;
+    }
+
+    #btnAmmo {
+      bottom: 92px;
+      right: 92px;
+      width: 52px;
+      height: 52px;
+      background: rgba(38, 34, 22, 0.85);
+      border: 2px solid var(--accent-gold);
+      font-size: 10px;
+      color: var(--accent-gold);
+    }
+
+    /* Modals & Notifications */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #1a222f 0%, #10151d 100%);
+      border: 2px solid var(--border-bright);
+      border-radius: 12px;
+      max-width: 460px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .toast-msg {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c2635;
+      border: 1px solid var(--accent-green);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 300;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast-msg.show {
+      opacity: 1;
+    }
+
+    .hint-footer {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 4px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP HEADER -->
+  <header class="top-navbar">
+    <div class="game-logo">
+      <span class="logo-badge">WW-III</span>
+      <div>
+        <div class="game-title">TANK COMMANDER – TOTAL WAR</div>
+        <div style="font-size: 10px; color: var(--text-muted);">DOWÓDCA PANCERNY • EDYCJA MOBILNA</div>
+      </div>
+    </div>
+
+    <div class="currency-bar">
+      <div class="res-pill res-credits" title="Kredyty">💰 <span id="uiCredits">0</span></div>
+      <div class="res-pill res-xp" title="Wolne Doświadczenie">⭐ <span id="uiFreeXp">0</span> XP</div>
+      <button class="icon-btn" id="btnSoundToggle" title="Dźwięk">🔊</button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="garage">🛡️ Garaż</button>
+    <button class="tab-btn" data-tab="campaign">🗺️ Kampania</button>
+    <button class="tab-btn" data-tab="modes">⚔️ Tryby Bitwy</button>
+    <button class="tab-btn" data-tab="supply" id="tabSupply">📦 Zaopatrzenie <span class="badge-dot" id="supplyDot" style="display:none;"></span></button>
+  </nav>
+
+  <!-- TAB 1: GARAGE & UPGRADES -->
+  <section id="screen-garage" class="screen active">
+    <div class="garage-grid">
+      <!-- Left: Selected/Inspected Tank Showcase & Stats -->
+      <div class="garage-left">
+        <div class="tank-showcase">
+          <div class="tank-header-row">
+            <div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="tank-class-badge" id="gTankClass">LEKKI</span>
+                <span style="font-size:11px; font-weight:800; color:var(--accent-gold);" id="gTankTier">POZIOM I</span>
+                <span class="elite-banner" id="gEliteBadge" style="display:none;">★ ELITA MAX ★</span>
+              </div>
+              <h2 id="gTankName" style="font-size:19px; font-weight:900; margin-top:4px;">T-26 Recon</h2>
+              <p id="gTankDesc" style="font-size:11px; color:var(--text-muted); margin-top:2px;"></p>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px; color:var(--text-muted);">POZIOM MASZYNY</div>
+              <div style="font-size:16px; font-weight:900; color:var(--accent-green);" id="gTankLevel">Poz. 1 / 10</div>
+              <div style="font-size:11px; color:var(--accent-blue); font-weight:700;" id="gTankXpText">0 XP</div>
+            </div>
+          </div>
+
+          <canvas id="garagePreviewCanvas" width="320" height="160"></canvas>
+
+          <!-- Compare Toggle -->
+          <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+            <button class="btn-secondary" id="btnCompareToggle" style="font-size:11px; padding:5px 9px;">⚖️ Porównaj z wybranym do bitwy</button>
+            <span id="compareLabel" style="font-size:10px; color:var(--accent-orange); display:none;">Porównanie aktywne</span>
+          </div>
+
+          <!-- 6 Core Combat Stats -->
+          <div class="stats-grid" id="gStatsGrid"></div>
+
+          <!-- Primary Action Row (Select / Unlock / Quick Battle) -->
+          <div style="width:100%; display:flex; gap:8px; margin-top:10px;" id="gActionRow"></div>
+        </div>
+
+        <!-- 6 Upgradeable Modules -->
+        <div class="panel-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="font-size:13px; font-weight:900; text-transform:uppercase; color:var(--accent-orange);">🔧 Rozwój i Maksowanie Czołgu</h3>
+            <span style="font-size:11px; color:var(--text-muted);" id="gUpgProgress">0 / 30 ulepszeń</span>
+          </div>
+          <div class="upgrades-grid" id="gUpgradesGrid"></div>
+        </div>
+      </div>
+
+      <!-- Right: 12 Tanks Arsenal -->
+      <div class="garage-right">
+        <div class="panel-box" style="height:100%;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="font-size:13px; font-weight:900; text-transform:uppercase;">🚜 Park Maszyn (12 Czołgów)</h3>
+            <span style="font-size:11px; color:var(--accent-green);" id="gUnlockedCount">1 / 12 Odblokowane</span>
+          </div>
+
+          <div class="class-filter-bar" id="classFilterBar">
+            <button class="filter-chip active" data-class="ALL">Wszystkie (12)</button>
+            <button class="filter-chip" data-class="LIGHT">Lekkie (3)</button>
+            <button class="filter-chip" data-class="MEDIUM">Średnie (3)</button>
+            <button class="filter-chip" data-class="HEAVY">Ciężkie (3)</button>
+            <button class="filter-chip" data-class="TD">Niszczyciele (3)</button>
+          </div>
+
+          <div class="tank-roster-grid" id="tankRosterGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 20-LEVEL CAMPAIGN -->
+  <section id="screen-campaign" class="screen">
+    <div class="panel-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <h2 style="font-size:16px; font-weight:900; color:var(--accent-orange);">🗺️ KAMPANIA PANCERNA (20 POZIOMÓW)</h2>
+          <p style="font-size:12px; color:var(--text-muted);">Ukończ kolejne operacje, odblokuj nowe teatry działań i pokonaj Super-Bossy co 5 misji!</p>
+        </div>
+        <div class="res-pill" style="border-color:var(--accent-green); color:var(--accent-green);">
+          Postęp: <span id="campaignProgressText">0 / 20</span>
+        </div>
+      </div>
+      <div class="campaign-grid" id="campaignGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CUSTOM BATTLE MODES & MAPS -->
+  <section id="screen-modes" class="screen">
+    <div class="panel-box">
+      <h2 style="font-size:16px; font-weight:900; color:var(--accent-orange); margin-bottom:4px;">⚔️ BITWA NIESTANDARDOWA – WYBIERZ TRYB</h2>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Wybierz dowolny z 5 trybów taktycznych, mapę oraz poziom trudności AI.</p>
+
+      <div class="modes-grid" id="modesGrid"></div>
+
+      <div style="margin-top:14px; display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+        <div class="stat-item" style="padding:10px;">
+          <label style="font-size:11px; font-weight:800; color:var(--accent-blue); display:block; margin-bottom:6px;">🌍 WYBIERZ MAPĘ (5 LOKACJI)</label>
+          <select id="selectCustomMap" style="width:100%; padding:8px; background:#18202c; color:#fff; border:1px solid var(--border-bright); border-radius:6px; font-weight:700;">
+            <option value="city">1. Opuszczone Miasto</option>
+            <option value="base">2. Baza Wojskowa</option>
+            <option value="desert">3. Pustynia</option>
+            <option value="forest">4. Las</option>
+            <option value="ruins">5. Zniszczone Pole Bitwy</option>
+          </select>
+        </div>
+
+        <div class="stat-item" style="padding:10px;">
+          <label style="font-size:11px; font-weight:800; color:var(--accent-orange); display:block; margin-bottom:6px;">🧠 POZIOM TRUDNOŚCI AI</label>
+          <select id="selectCustomDiff" style="width:100%; padding:8px; background:#18202c; color:#fff; border:1px solid var(--border-bright); border-radius:6px; font-weight:700;">
+            <option value="1">Rekrut (Łatwy – +100% nagród)</option>
+            <option value="2" selected>Weteran (Średni – +135% nagród)</option>
+            <option value="3">As Pancerny (Trudny – +180% nagród)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnStartCustomBattle" style="width:100%; margin-top:14px; font-size:15px; padding:13px;">
+        🔥 ROZPOCZNIJ BITWĘ TAKTYCZNĄ
+      </button>
+    </div>
+  </section>
+
+  <!-- TAB 4: SUPPLY CRATES & DAILY CHALLENGES -->
+  <section id="screen-supply" class="screen">
+    <div class="panel-box">
+      <h2 style="font-size:16px; font-weight:900; color:var(--accent-gold); margin-bottom:8px;">📦 SKRZYNIE Z ZAOPATRZENIEM</h2>
+      <div class="crates-row" id="cratesRow"></div>
+    </div>
+
+    <div class="panel-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 style="font-size:16px; font-weight:900; color:var(--accent-green);">🎯 CODZIENNE WYZWANIA BOJOWE</h2>
+        <button class="btn-secondary" id="btnRefreshDaily" style="font-size:11px;">🔄 Nowe misje (500 💰)</button>
+      </div>
+      <div id="dailyChallengesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </section>
+
+  <div class="hint-footer">
+    Sterowanie mobilne: Wielodotykowy D-Pad (lewo) + Ogień / Cel / Akcja (prawo) • PC: WASD / Strzałki + Spacja / Q / E
+  </div>
+</div>
+
+<!-- FULLSCREEN BATTLE CANVAS & MULTI-TOUCH HUD -->
+<div id="battleScreen">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- TOP HUD -->
+  <div class="battle-hud-top">
+    <!-- Player Tank Status -->
+    <div class="hud-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span id="hudTankName" style="font-size:12px; font-weight:900; color:#fff;">T-26 Recon</span>
+        <span id="hudHpText" style="font-size:11px; font-weight:800; color:var(--accent-green);">320 / 320</span>
+      </div>
+      <div class="hp-bar-wrap">
+        <div class="hp-bar-inner" id="hudHpBar"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-top:4px; gap:8px;">
+        <span id="hudAmmoStatus">Pocisk: AP (∞)</span>
+        <span id="hudReloadStatus" style="color:var(--accent-green); font-weight:800;">GOTOWY</span>
+      </div>
+    </div>
+
+    <!-- Mode Objective & Score -->
+    <div class="hud-box hud-score-center">
+      <div id="hudModeTitle" style="font-size:10px; font-weight:800; color:var(--accent-orange); text-transform:uppercase;">DEATHMATCH</div>
+      <div class="score-numbers" id="hudScoreNumbers">
+        <span style="color:var(--accent-green);">0</span>
+        <span style="font-size:11px; color:var(--text-muted);">/ 6</span>
+      </div>
+      <div id="hudObjectiveSub" style="font-size:10px; color:var(--text-muted); margin-top:2px;">Zniszcz wrogie czołgi</div>
+    </div>
+
+    <!-- Minimap & Pause -->
+    <div style="display:flex; gap:6px; align-items:flex-start;">
+      <div class="hud-box" style="padding:3px;">
+        <canvas id="minimapCanvas" width="110" height="110"></canvas>
+      </div>
+      <button class="hud-box icon-btn" id="btnBattlePause" style="font-size:16px; padding:8px 10px;">⏸️</button>
+    </div>
+  </div>
+
+  <!-- BOSS HP BAR -->
+  <div class="boss-hud-bar" id="bossHudBar">
+    <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:900; color:#ff7b72; margin-bottom:3px;">
+      <span id="bossHudName">☠️ SUPER-HEAVY BOSS: P.1000 RATTE</span>
+      <span id="bossHudHp">3000 / 3000</span>
+    </div>
+    <div class="bar-bg" style="height:8px; background:#2b1114;">
+      <div class="bar-fill" id="bossHudFill" style="background:linear-gradient(90deg, #b62324, #ff7b72); width:100%;"></div>
+    </div>
+  </div>
+
+  <!-- MULTI-TOUCH CONTROLS OVERLAY -->
+  <div class="touch-controls-layer" id="touchControlsLayer">
+    <!-- Left D-Pad (supports diagonal slide & multi-touch) -->
+    <div class="dpad-container" id="dpadZone">
+      <div class="dpad-center-deco"></div>
+      <div class="dpad-btn" id="btnUp" data-dir="up">▲</div>
+      <div class="dpad-btn" id="btnDown" data-dir="down">▼</div>
+      <div class="dpad-btn" id="btnLeft" data-dir="left">◀</div>
+      <div class="dpad-btn" id="btnRight" data-dir="right">▶</div>
+    </div>
+
+    <!-- Right Combat Actions -->
+    <div class="combat-actions-container">
+      <div class="action-btn" id="btnTarget">
+        <span style="font-size:16px;">🎯</span>
+        <span>CEL</span>
+      </div>
+      <div class="action-btn" id="btnAmmo">
+        <span id="btnAmmoLabel">AP</span>
+        <span style="font-size:8px;" id="btnAmmoCount">∞</span>
+      </div>
+      <div class="action-btn" id="btnSpecial">
+        <span style="font-size:15px;">🛠️</span>
+        <span id="btnSpecialText">NAPRAWA</span>
+      </div>
+      <div class="action-btn" id="btnFire">
+        <span style="font-size:20px;">🔥</span>
+        <span id="btnFireText">OGIEŃ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POST-BATTLE / PAUSE / CRATE MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-card" id="modalContent"></div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast-msg" id="toastMsg"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. AUDIO ENGINE (PROCEDURAL WEB AUDIO API - OFFLINE READY)
+     ========================================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    playTone(freq, endFreq, duration, type = 'sawtooth', vol = 0.15) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    playNoise(duration, filterFreq = 800, vol = 0.25) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const bufferSize = this.ctx.sampleRate * duration;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = filterFreq;
+
+      const gain = this.ctx.createGain();
+      const now = this.ctx.currentTime;
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      noise.start(now);
+    }
+
+    cannon(caliber = 1) {
+      this.playNoise(0.28 + caliber * 0.08, 520 - caliber * 60, 0.32);
+      this.playTone(135 - caliber * 15, 28, 0.25, 'sawtooth', 0.22);
+    }
+
+    ricochet() {
+      this.playTone(1450, 2900, 0.16, 'sine', 0.14);
+    }
+
+    hit() {
+      this.playNoise(0.14, 1100, 0.22);
+      this.playTone(220, 65, 0.15, 'square', 0.15);
+    }
+
+    explosion() {
+      this.playNoise(0.65, 340, 0.4);
+      this.playTone(95, 18, 0.6, 'sawtooth', 0.28);
+    }
+
+    click() {
+      this.playTone(540, 720, 0.06, 'triangle', 0.1);
+    }
+
+    reward() {
+      this.playTone(523, 659, 0.12, 'triangle', 0.14);
+      setTimeout(() => this.playTone(659, 1046, 0.22, 'triangle', 0.16), 90);
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  /* =========================================================================
+     2. TANK ROSTER DATABASE (12 DISTINCT PLAYABLE TANKS ACROSS 4 CLASSES)
+     ========================================================================= */
+  const CLASS_LABELS = {
+    LIGHT: { name: 'Lekki', css: 'class-light' },
+    MEDIUM: { name: 'Średni', css: 'class-medium' },
+    HEAVY: { name: 'Ciężki', css: 'class-heavy' },
+    TD: { name: 'Niszczyciel', css: 'class-td' }
+  };
+
+  const TANKS_DB = [
+    // --- LIGHT TANKS (LEKKIE) ---
+    {
+      id: 't26',
+      name: 'T-26 Recon',
+      cls: 'LIGHT',
+      tier: 'I',
+      desc: 'Szybki czołg zwiadowczy. Świetna zwrotność i szybkostrzelne działko 45mm.',
+      unlockCredits: 0,
+      unlockFreeXp: 0,
+      baseStats: { dmg: 48, pen: 52, hp: 310, armor: 18, speed: 235, turn: 3.5, aim: 3.8, reload: 1.45 },
+      visual: { hullColor: '#4b6b43', trimColor: '#2f4529', turretColor: '#5c8052', hullW: 34, hullL: 46, barrelL: 24, barrelW: 4, turretless: false, stripe: '#d29922' }
+    },
+    {
+      id: 'vk16',
+      name: 'Leopard VK-16',
+      cls: 'LIGHT',
+      tier: 'II',
+      desc: 'Niemiecki zwiadowca o ekstremalnej prędkości maksymalnej do szybkich flank.',
+      unlockCredits: 1400,
+      unlockFreeXp: 150,
+      baseStats: { dmg: 64, pen: 72, hp: 390, armor: 28, speed: 278, turn: 4.1, aim: 4.2, reload: 1.35 },
+      visual: { hullColor: '#5c6670', trimColor: '#373e45', turretColor: '#6d7885', hullW: 36, hullL: 48, barrelL: 26, barrelW: 4.5, turretless: false, stripe: '#58a6ff' }
+    },
+    {
+      id: 'amx13',
+      name: 'AMX-13 ELC',
+      cls: 'LIGHT',
+      tier: 'III',
+      desc: 'Niskoprofilowy łowca z wieżą oscylacyjną i błyskawicznym przeładowaniem.',
+      unlockCredits: 4200,
+      unlockFreeXp: 550,
+      baseStats: { dmg: 92, pen: 105, hp: 460, armor: 32, speed: 295, turn: 4.4, aim: 4.6, reload: 1.25 },
+      visual: { hullColor: '#3e5c6e', trimColor: '#243845', turretColor: '#4e738a', hullW: 34, hullL: 47, barrelL: 31, barrelW: 4.5, turretless: false, stripe: '#f0883e' }
+    },
+
+    // --- MEDIUM TANKS (ŚREDNIE) ---
+    {
+      id: 'sherman',
+      name: 'M4 Sherman Fury',
+      cls: 'MEDIUM',
+      tier: 'I',
+      desc: 'Uniwersalny czołg średni. Dobry balans mobilności, pancerza i siły ognia.',
+      unlockCredits: 900,
+      unlockFreeXp: 80,
+      baseStats: { dmg: 82, pen: 86, hp: 490, armor: 46, speed: 198, turn: 2.9, aim: 3.3, reload: 1.95 },
+      visual: { hullColor: '#5a6944', trimColor: '#3b452c', turretColor: '#6b7d51', hullW: 38, hullL: 52, barrelL: 28, barrelW: 5, turretless: false, stripe: '#ffffff' }
+    },
+    {
+      id: 't3485',
+      name: 'T-34-85 Rudy',
+      cls: 'MEDIUM',
+      tier: 'II',
+      desc: 'Legendarna konstrukcja z pochylonym pancerzem i potężną armatą 85mm.',
+      unlockCredits: 3200,
+      unlockFreeXp: 400,
+      baseStats: { dmg: 118, pen: 118, hp: 620, armor: 62, speed: 215, turn: 3.2, aim: 3.5, reload: 2.1 },
+      visual: { hullColor: '#3d6338', trimColor: '#253d21', turretColor: '#4b7845', hullW: 39, hullL: 54, barrelL: 34, barrelW: 5.5, turretless: false, stripe: '#f85149' }
+    },
+    {
+      id: 'panther',
+      name: 'Panther Ausf. G',
+      cls: 'MEDIUM',
+      tier: 'III',
+      desc: 'Precyzyjny snajper średniego dystansu z długolufowym działem 75mm L/70.',
+      unlockCredits: 6800,
+      unlockFreeXp: 950,
+      baseStats: { dmg: 145, pen: 152, hp: 760, armor: 80, speed: 208, turn: 3.0, aim: 4.1, reload: 2.15 },
+      visual: { hullColor: '#8c7d5b', trimColor: '#594f38', turretColor: '#9e8e68', hullW: 41, hullL: 58, barrelL: 40, barrelW: 5, turretless: false, stripe: '#3fb950' }
+    },
+
+    // --- HEAVY TANKS (CIĘŻKIE) ---
+    {
+      id: 'kv1',
+      name: 'KV-1B Ironclad',
+      cls: 'HEAVY',
+      tier: 'II',
+      desc: 'Stalowa forteca pierwszej linii. Odbija pociski lekkich i średnich czołgów.',
+      unlockCredits: 2800,
+      unlockFreeXp: 350,
+      baseStats: { dmg: 125, pen: 110, hp: 860, armor: 95, speed: 148, turn: 2.1, aim: 2.6, reload: 2.55 },
+      visual: { hullColor: '#465443', trimColor: '#2b3329', turretColor: '#566652', hullW: 44, hullL: 58, barrelL: 30, barrelW: 6, turretless: false, stripe: '#e3b341' }
+    },
+    {
+      id: 'tiger1',
+      name: 'Tiger I H1',
+      cls: 'HEAVY',
+      tier: 'III',
+      desc: 'Ikona broni pancernej. Śmiercionośne działo 88mm i gruby pancerz pudełkowy.',
+      unlockCredits: 7500,
+      unlockFreeXp: 1100,
+      baseStats: { dmg: 185, pen: 168, hp: 1120, armor: 118, speed: 156, turn: 2.2, aim: 2.9, reload: 2.75 },
+      visual: { hullColor: '#686e73', trimColor: '#3f4347', turretColor: '#7a8187', hullW: 47, hullL: 62, barrelL: 38, barrelW: 6.5, turretless: false, stripe: '#f0883e' }
+    },
+    {
+      id: 'is3',
+      name: 'IS-3 Stalin',
+      cls: 'HEAVY',
+      tier: 'IV',
+      desc: 'Ciężki czołg szturmowy ze szczupaczym nosem i potężną armatą 122mm.',
+      unlockCredits: 13500,
+      unlockFreeXp: 2100,
+      baseStats: { dmg: 265, pen: 205, hp: 1380, armor: 145, speed: 168, turn: 2.4, aim: 2.7, reload: 3.3 },
+      visual: { hullColor: '#364d36', trimColor: '#1f2e1f', turretColor: '#456145', hullW: 48, hullL: 64, barrelL: 42, barrelW: 7.5, turretless: false, stripe: '#ff4d4d' }
+    },
+
+    // --- TANK DESTROYERS (NISZCZYCIELE CZOŁGÓW) ---
+    {
+      id: 'stug3',
+      name: 'StuG III Ausf. G',
+      cls: 'TD',
+      tier: 'II',
+      desc: 'Bezwieżowy niszczyciel zasadzkowy o niskiej sylwetce i celnym dziale.',
+      unlockCredits: 2400,
+      unlockFreeXp: 300,
+      baseStats: { dmg: 142, pen: 138, hp: 510, armor: 72, speed: 188, turn: 2.8, aim: 3.6, reload: 2.15 },
+      visual: { hullColor: '#7a7356', trimColor: '#4d4835', turretColor: '#8c8464', hullW: 39, hullL: 52, barrelL: 35, barrelW: 5.5, turretless: true, stripe: '#3fb950' }
+    },
+    {
+      id: 'su152',
+      name: 'SU-152 Łowca',
+      cls: 'TD',
+      tier: 'III',
+      desc: 'Ciężka haubica 152mm zdolna zmieść wroga jednym celnym trafieniem.',
+      unlockCredits: 7200,
+      unlockFreeXp: 1050,
+      baseStats: { dmg: 295, pen: 175, hp: 740, armor: 88, speed: 165, turn: 2.3, aim: 2.8, reload: 3.65 },
+      visual: { hullColor: '#4d5e41', trimColor: '#2e3827', turretColor: '#5d704f', hullW: 44, hullL: 58, barrelL: 34, barrelW: 8.5, turretless: true, stripe: '#f0883e' }
+    },
+    {
+      id: 'jagdtiger',
+      name: 'Jagdtiger 128',
+      cls: 'TD',
+      tier: 'IV',
+      desc: 'Najpotężniejszy niszczyciel w grze. Niewiarygodny pancerz czołowy i działo 128mm.',
+      unlockCredits: 15000,
+      unlockFreeXp: 2400,
+      baseStats: { dmg: 350, pen: 235, hp: 1180, armor: 168, speed: 142, turn: 2.0, aim: 3.0, reload: 3.85 },
+      visual: { hullColor: '#595f66', trimColor: '#34383d', turretColor: '#6c737c', hullW: 49, hullL: 66, barrelL: 46, barrelW: 8, turretless: true, stripe: '#e3b341' }
+    }
+  ];
+
+  const UPGRADE_MODULES = [
+    { key: 'cannon', name: 'Działo', icon: '💥', desc: '+9% obrażeń i +8% penetracji na poz.' },
+    { key: 'armor', name: 'Pancerz', icon: '🛡️', desc: '+10% wytrzymałości HP i +9% pancerza' },
+    { key: 'engine', name: 'Silnik', icon: '⚙️', desc: '+6% prędkości maksymalnej' },
+    { key: 'tracks', name: 'Gąsienice', icon: '⛓️', desc: '+8% zwrotności i obrotu kadłuba' },
+    { key: 'targeting', name: 'Celownik', icon: '🎯', desc: '+10% szybkości namierzania i celności' },
+    { key: 'reload', name: 'Przeładowanie', icon: '⏱️', desc: '-6% czasu przeładowania między strzałami' }
+  ];
+
+  /* =========================================================================
+     3. MAPS & GAME MODES & 20-LEVEL CAMPAIGN DATA
+     ========================================================================= */
+  const MAPS_DB = {
+    city: {
+      id: 'city',
+      name: 'Opuszczone Miasto',
+      groundColor: '#25292e',
+      gridColor: '#2f353d',
+      accentColor: '#48525e',
+      theme: 'city'
+    },
+    base: {
+      id: 'base',
+      name: 'Baza Wojskowa',
+      groundColor: '#273029',
+      gridColor: '#323e35',
+      accentColor: '#4e5d52',
+      theme: 'base'
+    },
+    desert: {
+      id: 'desert',
+      name: 'Pustynia',
+      groundColor: '#5c4b32',
+      gridColor: '#69563a',
+      accentColor: '#8c734b',
+      theme: 'desert'
+    },
+    forest: {
+      id: 'forest',
+      name: 'Las',
+      groundColor: '#1f3322',
+      gridColor: '#27402b',
+      accentColor: '#385c3e',
+      theme: 'forest'
+    },
+    ruins: {
+      id: 'ruins',
+      name: 'Zniszczone Pole Bitwy',
+      groundColor: '#2b2421',
+      gridColor: '#382f2b',
+      accentColor: '#544640',
+      theme: 'ruins'
+    }
+  };
+
+  const MODES_DB = [
+    { id: 'deathmatch', name: 'Deathmatch', icon: '💀', desc: 'Każdy walczy przeciwko każdemu! Zdobądź 6 fragów jako pierwszy.' },
+    { id: 'teambattle', name: 'Team Battle', icon: '🚩', desc: 'Bitwa drużynowa 4 vs 4. Wyeliminuj wszystkie czołgi wrogiej drużyny.' },
+    { id: 'survival', name: 'Survival', icon: '🛡️', desc: 'Przetrwaj 4 coraz silniejsze fale przeciwników. Zestawy naprawcze między falami!' },
+    { id: 'capture', name: 'Capture the Base', icon: '🏴', desc: 'Przejmij wrogą bazę (100%) utrzymując pozycję w okręgu lub zniszcz obrońców.' },
+    { id: 'boss', name: 'Boss Battle', icon: '☠️', desc: 'Starcie z gigantycznym super-czołgiem P.1000 RATTE oraz jego eskortą!' }
+  ];
+
+  // Generate 20 Campaign Levels
+  const CAMPAIGN_LEVELS = (() => {
+    const mapKeys = ['city', 'base', 'desert', 'forest', 'ruins'];
+    const modeCycle = ['deathmatch', 'teambattle', 'capture', 'survival', 'boss'];
+    const titles = [
+      'Chrzest Bojowy', 'Oczyszczenie Sektora', 'Pustynna Burza', 'Zasadzka w Lesie', 'BOSS: Żelazny Kolos',
+      'Kontratak Pancerny', 'Obrona Bazy Alfa', 'Piaski Ognia', 'Cień Tygrysa', 'BOSS: Stalowy Lewiatan',
+      'Kocioł Miejski', 'Przełamanie Frontu', 'Fatamorgana', 'Leśna Twierdza', 'BOSS: Niszczyciel Światów',
+      'Ostatni Bastion', 'Bitwa o Rafinerię', 'Burza Piaskowa II', 'Zgliszcza Imperium', 'FINAŁ: TOTAL WAR'
+    ];
+    const list = [];
+    for (let i = 1; i <= 20; i++) {
+      const isBoss = (i % 5 === 0);
+      const mode = isBoss ? 'boss' : modeCycle[(i - 1) % 4];
+      const map = mapKeys[(i - 1) % mapKeys.length];
+      const diff = i <= 6 ? 1 : (i <= 14 ? 2 : 3);
+      list.push({
+        level: i,
+        title: titles[i - 1],
+        mode,
+        map,
+        diff,
+        isBoss,
+        rewardCredits: 350 + i * 165 + (isBoss ? 800 : 0),
+        rewardFreeXp: 60 + i * 28 + (isBoss ? 180 : 0)
+      });
+    }
+    return list;
+  })();
+
+  /* =========================================================================
+     4. PERSISTENT PLAYER STATE (LOCALSTORAGE)
+     ========================================================================= */
+  const STORAGE_KEY = 'tank_commander_total_war_v1';
+
+  function createDefaultState() {
+    const tanksProgress = {};
+    TANKS_DB.forEach((t, idx) => {
+      tanksProgress[t.id] = {
+        unlocked: idx === 0, // T-26 unlocked by default
+        xp: 0,
+        level: 1,
+        upgrades: {
+          cannon: 0,
+          armor: 0,
+          engine: 0,
+          tracks: 0,
+          targeting: 0,
+          reload: 0
+        }
+      };
+    });
+
+    return {
+      credits: 1200,
+      freeXp: 150,
+      selectedTankId: 't26',
+      inspectedTankId: 't26',
+      campaignCompleted: 0, // highest completed level (0..20)
+      selectedCustomMode: 'deathmatch',
+      lastFreeCrateTime: 0,
+      tanks: tanksProgress,
+      dailyChallenges: generateDailyChallenges(),
+      stats: {
+        totalKills: 0,
+        totalWins: 0,
+        totalDamage: 0
+      }
+    };
+  }
+
+  function generateDailyChallenges() {
+    return [
+      { id: 'c_kills', title: 'Łowca Stali: Zniszcz 5 czołgów', target: 5, progress: 0, rewardCredits: 750, rewardXp: 120, claimed: false },
+      { id: 'c_wins', title: 'Taktyk: Wygraj 2 bitwy', target: 2, progress: 0, rewardCredits: 900, rewardXp: 150, claimed: false },
+      { id: 'c_dmg', title: 'Nawałnica Ognia: Zadaj 1800 obrażeń', target: 1800, progress: 0, rewardCredits: 1100, rewardXp: 200, claimed: false }
+    ];
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      const def = createDefaultState();
+      // Merge safely in case of schema updates
+      const merged = { ...def, ...parsed };
+      merged.tanks = { ...def.tanks, ...(parsed.tanks || {}) };
+      TANKS_DB.forEach(t => {
+        if (!merged.tanks[t.id]) {
+          merged.tanks[t.id] = def.tanks[t.id];
+        }
+      });
+      if (!merged.dailyChallenges || merged.dailyChallenges.length < 3) {
+        merged.dailyChallenges = generateDailyChallenges();
+      }
+      return merged;
+    } catch (e) {
+      return createDefaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore storage quota errors
+    }
+  }
+
+  /* =========================================================================
+     5. STAT CALCULATION & PROGRESSION HELPERS
+     ========================================================================= */
+  function getTankComputedStats(tankId) {
+    const baseObj = TANKS_DB.find(t => t.id === tankId) || TANKS_DB[0];
+    const prog = state.tanks[tankId];
+    const u = prog.upgrades;
+    const lvlBonus = 1 + (prog.level - 1) * 0.025; // +2.5% per tank level
+
+    const dmg = Math.round(baseObj.baseStats.dmg * (1 + u.cannon * 0.09) * lvlBonus);
+    const pen = Math.round(baseObj.baseStats.pen * (1 + u.cannon * 0.08) * lvlBonus);
+    const hp = Math.round(baseObj.baseStats.hp * (1 + u.armor * 0.10) * lvlBonus);
+    const armor = Math.round(baseObj.baseStats.armor * (1 + u.armor * 0.09) * lvlBonus);
+    const speed = Math.round(baseObj.baseStats.speed * (1 + u.engine * 0.06));
+    const turn = +(baseObj.baseStats.turn * (1 + u.tracks * 0.08)).toFixed(2);
+    const aim = +(baseObj.baseStats.aim * (1 + u.targeting * 0.10)).toFixed(2);
+    const reload = +(baseObj.baseStats.reload * Math.pow(0.94, u.reload)).toFixed(2);
+
+    const totalUpgrades = u.cannon + u.armor + u.engine + u.tracks + u.targeting + u.reload;
+    const isElite = totalUpgrades >= 30; // 6 modules * 5 max level
+
+    return {
+      dmg, pen, hp, armor, speed, turn, aim, reload,
+      totalUpgrades,
+      isElite
+    };
+  }
+
+  function addTankXp(tankId, amount) {
+    const prog = state.tanks[tankId];
+    if (!prog) return;
+    prog.xp += amount;
+    // Tank level 1..10 based on cumulative XP
+    const newLevel = Math.min(10, 1 + Math.floor(Math.sqrt(prog.xp / 140)));
+    if (newLevel > prog.level) {
+      prog.level = newLevel;
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  /* =========================================================================
+     6. PROCEDURAL TANK RENDERER (USED IN GARAGE & BATTLE CANVAS)
+     ========================================================================= */
+  function drawTankTopDown(ctx, tankDef, x, y, hullAngle, turretAngle, scale = 1, options = {}) {
+    const v = tankDef.visual;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Optional Selection / Target Ring
+    if (options.targetLock) {
+      ctx.save();
+      ctx.strokeStyle = '#ff4d4d';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(v.hullL, v.hullW) * 0.78, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else if (options.isPlayer) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(63, 185, 80, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(v.hullL, v.hullW) * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Rotate Hull
+    ctx.save();
+    ctx.rotate(hullAngle);
+
+    const w = v.hullW;
+    const l = v.hullL;
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fillRect(-l / 2 + 3, -w / 2 + 4, l, w);
+
+    // Tracks (Left & Right)
+    const trackW = Math.max(6, w * 0.2);
+    ctx.fillStyle = '#1b1f24';
+    ctx.fillRect(-l / 2 - 1, -w / 2 - 2, l + 2, trackW);
+    ctx.fillRect(-l / 2 - 1, w / 2 - trackW + 2, l + 2, trackW);
+
+    // Track treads detail
+    ctx.fillStyle = '#333b45';
+    const treadOffset = (options.trackPhase || 0) % 8;
+    for (let tx = -l / 2 + treadOffset; tx < l / 2 - 2; tx += 8) {
+      ctx.fillRect(tx, -w / 2 - 2, 3, trackW);
+      ctx.fillRect(tx, w / 2 - trackW + 2, 3, trackW);
+    }
+
+    // Main Hull Body
+    ctx.fillStyle = options.destroyed ? '#26292e' : v.hullColor;
+    ctx.strokeStyle = '#11151a';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    if (tankDef.id === 'is3') {
+      // Pike nose hull
+      ctx.moveTo(l / 2 + 4, 0);
+      ctx.lineTo(l / 2 - 8, -w / 2 + 3);
+      ctx.lineTo(-l / 2, -w / 2 + 3);
+      ctx.lineTo(-l / 2, w / 2 - 3);
+      ctx.lineTo(l / 2 - 8, w / 2 - 3);
+      ctx.closePath();
+    } else {
+      ctx.roundRect(-l / 2, -w / 2 + 3, l, w - 6, 4);
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    // Hull Armor Plates / Engine Deck
+    ctx.fillStyle = options.destroyed ? '#1c1e22' : v.trimColor;
+    ctx.fillRect(-l / 2 + 4, -w / 2 + 7, l * 0.34, w - 14);
+
+    // Tactical Stripe / National Decal
+    if (!options.destroyed && v.stripe) {
+      ctx.fillStyle = v.stripe;
+      ctx.fillRect(l / 2 - 10, -w / 2 + 6, 4, w - 12);
+    }
+
+    // Team Indicator Chevron on Rear
+    if (options.teamColor && !options.destroyed) {
+      ctx.fillStyle = options.teamColor;
+      ctx.beginPath();
+      ctx.arc(-l / 2 + 8, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore(); // End Hull Rotation
+
+    // Rotate Turret (or Casemate for Tank Destroyers)
+    ctx.save();
+    ctx.rotate(turretAngle);
+
+    const recoilOffset = options.recoil || 0;
+
+    // Cannon Barrel
+    ctx.fillStyle = options.destroyed ? '#1f2226' : '#2d343d';
+    ctx.strokeStyle = '#0f1318';
+    ctx.lineWidth = 1.4;
+    const barrelStart = v.turretless ? 6 : 4;
+    ctx.fillRect(barrelStart - recoilOffset, -v.barrelW / 2, v.barrelL, v.barrelW);
+    ctx.strokeRect(barrelStart - recoilOffset, -v.barrelW / 2, v.barrelL, v.barrelW);
+
+    // Muzzle brake on heavy / TD guns
+    if (v.barrelW >= 5.5) {
+      ctx.fillStyle = options.destroyed ? '#191b1f' : '#1e242b';
+      ctx.fillRect(barrelStart + v.barrelL - 5 - recoilOffset, -v.barrelW / 2 - 1.5, 6, v.barrelW + 3);
+    }
+
+    // Dual barrel for Boss Ratte
+    if (options.isBoss) {
+      ctx.fillRect(barrelStart - recoilOffset, -v.barrelW - 5, v.barrelL, v.barrelW);
+      ctx.strokeRect(barrelStart - recoilOffset, -v.barrelW - 5, v.barrelL, v.barrelW);
+      ctx.fillRect(barrelStart - recoilOffset, 5, v.barrelL, v.barrelW);
+      ctx.strokeRect(barrelStart - recoilOffset, 5, v.barrelL, v.barrelW);
+    }
+
+    // Turret / Superstructure
+    ctx.fillStyle = options.destroyed ? '#2c3036' : v.turretColor;
+    ctx.strokeStyle = '#11151a';
+    ctx.lineWidth = 1.8;
+
+    if (v.turretless) {
+      // Casemate superstructure
+      const cw = w * 0.68;
+      const cl = l * 0.56;
+      ctx.beginPath();
+      ctx.roundRect(-cl / 2 + 2, -cw / 2, cl, cw, 4);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Rotating Turret
+      const tr = Math.min(w, l) * 0.34;
+      ctx.beginPath();
+      if (tankDef.cls === 'HEAVY') {
+        ctx.roundRect(-tr * 1.1, -tr * 0.95, tr * 2.1, tr * 1.9, 6);
+      } else {
+        ctx.arc(0, 0, tr, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Commander Cupola Hatch
+      ctx.fillStyle = options.destroyed ? '#1d2024' : v.trimColor;
+      ctx.beginPath();
+      ctx.arc(-tr * 0.25, -tr * 0.3, tr * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore(); // End Turret
+    ctx.restore(); // End Tank
+  }
+
+  /* =========================================================================
+     7. UI RENDERING (GARAGE, CAMPAIGN, MODES, SUPPLY)
+     ========================================================================= */
+  let currentClassFilter = 'ALL';
+  let compareModeActive = false;
+  let garageAnimAngle = 0;
+
+  function updateCurrencyUI() {
+    document.getElementById('uiCredits').textContent = state.credits.toLocaleString('pl-PL');
+    document.getElementById('uiFreeXp').textContent = state.freeXp.toLocaleString('pl-PL');
+
+    // Check if any crate or daily challenge is ready
+    const now = Date.now();
+    const freeCrateReady = (now - state.lastFreeCrateTime) >= 180000; // 3 min cooldown
+    const dailyReady = state.dailyChallenges.some(c => c.progress >= c.target && !c.claimed);
+    document.getElementById('supplyDot').style.display = (freeCrateReady || dailyReady) ? 'block' : 'none';
+  }
+
+  function renderGarage() {
+    updateCurrencyUI();
+    const tankId = state.inspectedTankId;
+    const tankDef = TANKS_DB.find(t => t.id === tankId) || TANKS_DB[0];
+    const prog = state.tanks[tankId];
+    const stats = getTankComputedStats(tankId);
+    const selectedStats = getTankComputedStats(state.selectedTankId);
+
+    // Header info
+    const clsInfo = CLASS_LABELS[tankDef.cls];
+    const clsEl = document.getElementById('gTankClass');
+    clsEl.textContent = clsInfo.name;
+    clsEl.className = `tank-class-badge ${clsInfo.css}`;
+
+    document.getElementById('gTankTier').textContent = `POZIOM ${tankDef.tier}`;
+    document.getElementById('gTankName').textContent = tankDef.name;
+    document.getElementById('gTankDesc').textContent = tankDef.desc;
+    document.getElementById('gTankLevel').textContent = `Poz. ${prog.level} / 10`;
+    document.getElementById('gTankXpText').textContent = `${prog.xp} XP czołgu`;
+    document.getElementById('gEliteBadge').style.display = stats.isElite ? 'inline-block' : 'none';
+
+    // Compare label
+    const showCompare = compareModeActive && (tankId !== state.selectedTankId);
+    const selDef = TANKS_DB.find(t => t.id === state.selectedTankId);
+    const cmpLabel = document.getElementById('compareLabel');
+    if (showCompare && selDef) {
+      cmpLabel.style.display = 'inline';
+      cmpLabel.textContent = `vs ${selDef.name}`;
+    } else {
+      cmpLabel.style.display = 'none';
+    }
+
+    // 6 Stats Grid
+    const statItems = [
+      { label: '💥 Obrażenia', val: stats.dmg, cmp: selectedStats.dmg, max: 480, unit: '' },
+      { label: '🗡️ Penetracja', val: stats.pen, cmp: selectedStats.pen, max: 320, unit: 'mm' },
+      { label: '❤️ Wytrzymałość', val: stats.hp, cmp: selectedStats.hp, max: 2100, unit: 'HP' },
+      { label: '🛡️ Pancerz', val: stats.armor, cmp: selectedStats.armor, max: 250, unit: 'mm' },
+      { label: '⚡ Prędkość', val: Math.round(stats.speed / 4.2), cmp: Math.round(selectedStats.speed / 4.2), max: 75, unit: 'km/h' },
+      { label: '⏱️ Przeładowanie', val: stats.reload, cmp: selectedStats.reload, max: 4.5, unit: 's', invert: true }
+    ];
+
+    const statsGrid = document.getElementById('gStatsGrid');
+    statsGrid.innerHTML = statItems.map(s => {
+      const pct = Math.min(100, Math.max(10, (s.val / s.max) * 100));
+      let diffHtml = '';
+      if (showCompare && s.val !== s.cmp) {
+        const diff = +(s.val - s.cmp).toFixed(2);
+        const isBetter = s.invert ? diff < 0 : diff > 0;
+        const sign = diff > 0 ? '+' : '';
+        diffHtml = `<span class="${isBetter ? 'stat-diff-pos' : 'stat-diff-neg'}">(${sign}${diff})</span>`;
+      }
+      return `
+        <div class="stat-item">
+          <div class="stat-label-row">
+            <span>${s.label}</span>
+            <span class="stat-val">${s.val}${s.unit}${diffHtml}</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+
+    // Action Row (Select / Battle / Unlock)
+    const actionRow = document.getElementById('gActionRow');
+    if (prog.unlocked) {
+      const isSelected = state.selectedTankId === tankId;
+      actionRow.innerHTML = `
+        <button class="btn-secondary" id="btnSelectTank" style="flex:1; ${isSelected ? 'border-color:var(--accent-green); color:var(--accent-green);' : ''}">
+          ${isSelected ? '✅ WYBRANY DO BITWY' : '🎯 WYBIERZ DO BITWY'}
+        </button>
+        <button class="btn-primary" id="btnQuickPlayGarage" style="flex:1.2;">
+          ⚔️ DO BOJU!
+        </button>
+      `;
+      document.getElementById('btnSelectTank').onclick = () => {
+        sfx.click();
+        state.selectedTankId = tankId;
+        saveState();
+        renderGarage();
+        showToast(`Wybrano czołg: ${tankDef.name}`);
+      };
+      document.getElementById('btnQuickPlayGarage').onclick = () => {
+        sfx.click();
+        state.selectedTankId = tankId;
+        saveState();
+        // Start quick battle with current custom mode or next campaign mission
+        startBattle({
+          mode: state.selectedCustomMode || 'deathmatch',
+          map: document.getElementById('selectCustomMap').value || 'city',
+          diff: parseInt(document.getElementById('selectCustomDiff').value || '2', 10),
+          campaignLevel: null
+        });
+      };
+    } else {
+      const canAffordCredits = state.credits >= tankDef.unlockCredits;
+      const canAffordXp = state.freeXp >= tankDef.unlockFreeXp;
+      const canUnlock = canAffordCredits && canAffordXp;
+      actionRow.innerHTML = `
+        <button class="btn-orange" id="btnUnlockTank" style="width:100%;" ${canUnlock ? '' : 'disabled'}>
+          🔓 ODBLOKUJ CZOŁG (${tankDef.unlockCredits} 💰 + ${tankDef.unlockFreeXp} ⭐ XP)
+        </button>
+      `;
+      document.getElementById('btnUnlockTank').onclick = () => {
+        if (!canUnlock) return;
+        state.credits -= tankDef.unlockCredits;
+        state.freeXp -= tankDef.unlockFreeXp;
+        prog.unlocked = true;
+        state.selectedTankId = tankId;
+        sfx.reward();
+        saveState();
+        renderGarage();
+        showToast(`Odblokowano maszynę: ${tankDef.name}!`);
+      };
+    }
+
+    // Upgrades Grid
+    document.getElementById('gUpgProgress').textContent = `${stats.totalUpgrades} / 30 ulepszeń`;
+    const upgGrid = document.getElementById('gUpgradesGrid');
+    upgGrid.innerHTML = UPGRADE_MODULES.map(mod => {
+      const lvl = prog.upgrades[mod.key];
+      const maxed = lvl >= 5;
+      const tierMult = TANKS_DB.findIndex(t => t.id === tankId) * 0.22 + 1;
+      const costCredits = Math.round((180 + lvl * 210) * tierMult);
+      const costXp = Math.round((25 + lvl * 35) * tierMult);
+      const availXp = prog.xp + state.freeXp;
+      const canBuy = prog.unlocked && !maxed && state.credits >= costCredits && availXp >= costXp;
+
+      let pips = '';
+      for (let i = 1; i <= 5; i++) {
+        pips += `<span class="pip ${i <= lvl ? 'filled' : ''}"></span>`;
+      }
+
+      return `
+        <div class="upgrade-card">
+          <div>
+            <div class="upg-top">
+              <span class="upg-title">${mod.icon} ${mod.name}</span>
+              <div class="upg-pips">${pips}</div>
+            </div>
+            <div class="upg-desc">${mod.desc}</div>
+          </div>
+          <button class="upg-btn" data-upg="${mod.key}" ${canBuy ? '' : 'disabled'}>
+            <span>${maxed ? 'MAKSYMALNY POZIOM' : `Ulepsz (Poz. ${lvl + 1}/5)`}</span>
+            <span>${maxed ? '★' : `${costCredits}💰 + ${costXp}XP`}</span>
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    upgGrid.querySelectorAll('.upg-btn').forEach(btn => {
+      btn.onclick = () => {
+        const key = btn.dataset.upg;
+        const lvl = prog.upgrades[key];
+        if (!prog.unlocked || lvl >= 5) return;
+        const tierMult = TANKS_DB.findIndex(t => t.id === tankId) * 0.22 + 1;
+        const costCredits = Math.round((180 + lvl * 210) * tierMult);
+        const costXp = Math.round((25 + lvl * 35) * tierMult);
+        if (state.credits < costCredits || (prog.xp + state.freeXp) < costXp) return;
+
+        state.credits -= costCredits;
+        // Spend tank XP first, then Free XP
+        if (prog.xp >= costXp) {
+          prog.xp -= costXp;
+        } else {
+          const rem = costXp - prog.xp;
+          prog.xp = 0;
+          state.freeXp -= rem;
+        }
+        prog.upgrades[key] = lvl + 1;
+        sfx.reward();
+        saveState();
+        renderGarage();
+        showToast(`Ulepszono: ${UPGRADE_MODULES.find(m => m.key === key).name} -> Poz. ${lvl + 1}`);
+      };
+    });
+
+    // Tank Roster Grid
+    const unlockedCount = Object.values(state.tanks).filter(t => t.unlocked).length;
+    document.getElementById('gUnlockedCount').textContent = `${unlockedCount} / 12 Odblokowane`;
+
+    const rosterGrid = document.getElementById('tankRosterGrid');
+    const filtered = TANKS_DB.filter(t => currentClassFilter === 'ALL' || t.cls === currentClassFilter);
+    rosterGrid.innerHTML = filtered.map(t => {
+      const p = state.tanks[t.id];
+      const isInspected = t.id === state.inspectedTankId;
+      const isBattleSel = t.id === state.selectedTankId;
+      const st = getTankComputedStats(t.id);
+      return `
+        <div class="tank-card ${isInspected ? 'selected' : ''} ${p.unlocked ? '' : 'locked'}" data-tankid="${t.id}">
+          <span class="tank-card-tier">${t.tier}</span>
+          <span class="tank-card-lvl">${st.isElite ? '★MAX' : `Poz.${p.level}`}</span>
+          <canvas class="mini-tank-canvas" data-tid="${t.id}" width="90" height="58"></canvas>
+          <div class="tank-card-name">${t.name}</div>
+          <div class="tank-card-status" style="color:${p.unlocked ? (isBattleSel ? 'var(--accent-green)' : 'var(--text-muted)') : 'var(--accent-gold)'}">
+            ${p.unlocked ? (isBattleSel ? '● W GOTOWOŚCI' : 'Odblokowany') : `🔒 ${t.unlockCredits}💰`}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    rosterGrid.querySelectorAll('.tank-card').forEach(card => {
+      card.onclick = () => {
+        sfx.click();
+        state.inspectedTankId = card.dataset.tankid;
+        saveState();
+        renderGarage();
+      };
+    });
+
+    // Draw thumbnails on each tank card
+    rosterGrid.querySelectorAll('.mini-tank-canvas').forEach(cv => {
+      const tDef = TANKS_DB.find(x => x.id === cv.dataset.tid);
+      const c = cv.getContext('2d');
+      c.clearRect(0, 0, cv.width, cv.height);
+      drawTankTopDown(c, tDef, cv.width / 2, cv.height / 2, -0.35, -0.15, 0.72);
+    });
+  }
+
+  function renderCampaign() {
+    document.getElementById('campaignProgressText').textContent = `${state.campaignCompleted} / 20`;
+    const grid = document.getElementById('campaignGrid');
+    grid.innerHTML = CAMPAIGN_LEVELS.map(m => {
+      const unlocked = m.level <= state.campaignCompleted + 1;
+      const completed = m.level <= state.campaignCompleted;
+      const modeInfo = MODES_DB.find(x => x.id === m.mode);
+      const mapInfo = MAPS_DB[m.map];
+
+      return `
+        <div class="mission-card ${m.isBoss ? 'boss' : ''} ${completed ? 'completed' : ''} ${unlocked ? '' : 'locked'}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11px; font-weight:900; color:${m.isBoss ? 'var(--accent-red)' : 'var(--accent-orange)'};">
+                MISJA ${m.level} ${m.isBoss ? '• BOSS' : ''}
+              </span>
+              <span>${completed ? '✅' : (unlocked ? '⚔️' : '🔒')}</span>
+            </div>
+            <div style="font-size:13px; font-weight:800; margin-top:3px;">${m.title}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+              ${modeInfo.icon} ${modeInfo.name}<br/>
+              🌍 ${mapInfo.name}
+            </div>
+          </div>
+          <div style="margin-top:6px;">
+            <div style="font-size:10px; color:var(--accent-gold); font-weight:700; margin-bottom:5px;">
+              Nagroda: ${m.rewardCredits}💰 + ${m.rewardFreeXp}⭐
+            </div>
+            <button class="${m.isBoss ? 'btn-orange' : 'btn-primary'}" style="width:100%; padding:7px; font-size:11px;" data-lvl="${m.level}" ${unlocked ? '' : 'disabled'}>
+              ${unlocked ? (completed ? 'POWTÓRZ MISJĘ' : 'ATAKUJ') : 'ZABLOKOWANA'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('button[data-lvl]').forEach(btn => {
+      btn.onclick = () => {
+        const lvl = parseInt(btn.dataset.lvl, 10);
+        const m = CAMPAIGN_LEVELS.find(x => x.level === lvl);
+        if (!m) return;
+        sfx.click();
+        startBattle({
+          mode: m.mode,
+          map: m.map,
+          diff: m.diff,
+          campaignLevel: m
+        });
+      };
+    });
+  }
+
+  function renderModes() {
+    const grid = document.getElementById('modesGrid');
+    grid.innerHTML = MODES_DB.map(m => {
+      const sel = state.selectedCustomMode === m.id;
+      return `
+        <div class="mode-card ${sel ? 'selected' : ''}" data-mode="${m.id}">
+          <div style="font-size:15px; font-weight:900; margin-bottom:4px;">${m.icon} ${m.name}</div>
+          <div style="font-size:12px; color:var(--text-muted);">${m.desc}</div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.mode-card').forEach(c => {
+      c.onclick = () => {
+        sfx.click();
+        state.selectedCustomMode = c.dataset.mode;
+        saveState();
+        renderModes();
+      };
+    });
+  }
+
+  function renderSupply() {
+    updateCurrencyUI();
+    const now = Date.now();
+    const elapsed = now - state.lastFreeCrateTime;
+    const cooldown = 180000; // 3 mins
+    const freeReady = elapsed >= cooldown;
+    const remSec = Math.max(0, Math.ceil((cooldown - elapsed) / 1000));
+
+    const cratesRow = document.getElementById('cratesRow');
+    cratesRow.innerHTML = `
+      <div class="crate-card">
+        <div class="crate-icon">📦</div>
+        <div style="font-size:14px; font-weight:900;">Skrzynia Zaopatrzenia</div>
+        <div style="font-size:11px; color:var(--text-muted);">Zawiera 350–700 Kredytów oraz 50–120 Wolnego XP.</div>
+        <button class="btn-primary" id="btnOpenFreeCrate" style="width:100%;" ${freeReady ? '' : 'disabled'}>
+          ${freeReady ? '🎁 OTWÓRZ ZA DARMO' : `⏳ Dostępna za ${remSec}s`}
+        </button>
+      </div>
+      <div class="crate-card" style="border-color:var(--accent-gold);">
+        <div class="crate-icon">🧰</div>
+        <div style="font-size:14px; font-weight:900; color:var(--accent-gold);">Elitarna Skrzynia Dowódcy</div>
+        <div style="font-size:11px; color:var(--text-muted);">Duża paczka XP czołgu, Wolnego XP i szansa na premię kredytów!</div>
+        <button class="btn-orange" id="btnOpenEliteCrate" style="width:100%;" ${state.credits >= 1000 ? '' : 'disabled'}>
+          🔓 KUP I OTWÓRZ (1000 💰)
+        </button>
+      </div>
+    `;
+
+    document.getElementById('btnOpenFreeCrate').onclick = () => {
+      if ((Date.now() - state.lastFreeCrateTime) < cooldown) return;
+      state.lastFreeCrateTime = Date.now();
+      const cr = 350 + Math.floor(Math.random() * 350);
+      const xp = 50 + Math.floor(Math.random() * 70);
+      state.credits += cr;
+      state.freeXp += xp;
+      sfx.reward();
+      saveState();
+      renderSupply();
+      openModal(`
+        <div style="text-align:center;">
+          <div style="font-size:44px; margin-bottom:6px;">🎁</div>
+          <h3 style="font-size:18px; font-weight:900; color:var(--accent-green);">OTWARTO SKRZYNIĘ!</h3>
+          <p style="font-size:13px; color:var(--text-muted); margin:8px 0;">Otrzymane zaopatrzenie wojenne:</p>
+          <div class="res-pill res-credits" style="justify-content:center; margin-bottom:6px; font-size:15px;">+${cr} Kredytów 💰</div>
+          <div class="res-pill res-xp" style="justify-content:center; margin-bottom:14px; font-size:15px;">+${xp} Wolnego XP ⭐</div>
+          <button class="btn-primary" style="width:100%;" onclick="closeModal()">ODBIERZ</button>
+        </div>
+      `);
+    };
+
+    document.getElementById('btnOpenEliteCrate').onclick = () => {
+      if (state.credits < 1000) return;
+      state.credits -= 1000;
+      const cr = 600 + Math.floor(Math.random() * 900);
+      const fxp = 180 + Math.floor(Math.random() * 220);
+      const txp = 220 + Math.floor(Math.random() * 250);
+      state.credits += cr;
+      state.freeXp += fxp;
+      addTankXp(state.selectedTankId, txp);
+      const selTank = TANKS_DB.find(t => t.id === state.selectedTankId);
+      sfx.reward();
+      saveState();
+      renderSupply();
+      openModal(`
+        <div style="text-align:center;">
+          <div style="font-size:44px; margin-bottom:6px;">🧰</div>
+          <h3 style="font-size:18px; font-weight:900; color:var(--accent-gold);">ELITARNA SKRZYNIA DOWÓDCY!</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin:8px 0;">Zrzut logistyczny dla Twojej armii:</p>
+          <div class="res-pill res-credits" style="justify-content:center; margin-bottom:6px;">+${cr} Kredytów 💰</div>
+          <div class="res-pill res-xp" style="justify-content:center; margin-bottom:6px;">+${fxp} Wolnego XP ⭐</div>
+          <div class="res-pill res-tankxp" style="justify-content:center; margin-bottom:14px;">+${txp} XP dla ${selTank.name} 🛡️</div>
+          <button class="btn-orange" style="width:100%;" onclick="closeModal()">ŚWIETNIE!</button>
+        </div>
+      `);
+    };
+
+    // Daily Challenges
+    const list = document.getElementById('dailyChallengesList');
+    list.innerHTML = state.dailyChallenges.map((c, idx) => {
+      const done = c.progress >= c.target;
+      const pct = Math.min(100, (c.progress / c.target) * 100);
+      return `
+        <div class="stat-item" style="padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:190px;">
+            <div style="font-size:13px; font-weight:800;">${c.title}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin:3px 0;">Postęp: ${Math.min(c.progress, c.target)} / ${c.target} • Nagroda: ${c.rewardCredits}💰 + ${c.rewardXp}⭐</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div>
+            ${c.claimed
+              ? `<span style="font-size:11px; color:var(--accent-green); font-weight:800;">✅ ODEBRANO</span>`
+              : `<button class="btn-primary" style="padding:7px 12px; font-size:11px;" data-claim="${idx}" ${done ? '' : 'disabled'}>${done ? 'ODBIERZ NAGRODĘ' : 'W TOKU'}</button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    list.querySelectorAll('button[data-claim]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.dataset.claim, 10);
+        const ch = state.dailyChallenges[idx];
+        if (!ch || ch.claimed || ch.progress < ch.target) return;
+        ch.claimed = true;
+        state.credits += ch.rewardCredits;
+        state.freeXp += ch.rewardXp;
+        sfx.reward();
+        saveState();
+        renderSupply();
+        showToast(`Odebrano nagrodę: +${ch.rewardCredits}💰 i +${ch.rewardXp}⭐!`);
+      };
+    });
+  }
+
+  function openModal(html) {
+    const bd = document.getElementById('modalBackdrop');
+    document.getElementById('modalContent').innerHTML = html;
+    bd.classList.add('active');
+  }
+
+  window.closeModal = function() {
+    document.getElementById('modalBackdrop').classList.remove('active');
+  };
+
+  /* =========================================================================
+     8. MULTI-TOUCH POINTER CONTROLS & KEYBOARD FALLBACK
+     ========================================================================= */
+  const inputState = {
+    up: false,
+    down: false,
+    left: false,
+    right: false,
+    fire: false
+  };
+
+  const activeDpadPointers = new Map(); // pointerId -> direction
+
+  function updateDpadFromPoint(pointerId, clientX, clientY) {
+    const dpadEl = document.getElementById('dpadZone');
+    const rect = dpadEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < 12) {
+      activeDpadPointers.set(pointerId, []);
+    } else {
+      // Allow smooth 8-way diagonal movement!
+      const angle = Math.atan2(dy, dx); // -PI to PI
+      const dirs = [];
+      if (Math.sin(angle) < -0.35) dirs.push('up');
+      if (Math.sin(angle) > 0.35) dirs.push('down');
+      if (Math.cos(angle) < -0.35) dirs.push('left');
+      if (Math.cos(angle) > 0.35) dirs.push('right');
+      activeDpadPointers.set(pointerId, dirs);
+    }
+    syncDpadVisuals();
+  }
+
+  function syncDpadVisuals() {
+    inputState.up = false;
+    inputState.down = false;
+    inputState.left = false;
+    inputState.right = false;
+
+    for (const dirs of activeDpadPointers.values()) {
+      for (const d of dirs) {
+        inputState[d] = true;
+      }
+    }
+
+    document.getElementById('btnUp').classList.toggle('pressed', inputState.up);
+    document.getElementById('btnDown').classList.toggle('pressed', inputState.down);
+    document.getElementById('btnLeft').classList.toggle('pressed', inputState.left);
+    document.getElementById('btnRight').classList.toggle('pressed', inputState.right);
+  }
+
+  function setupTouchControls() {
+    const dpadZone = document.getElementById('dpadZone');
+
+    dpadZone.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      dpadZone.setPointerCapture(e.pointerId);
+      updateDpadFromPoint(e.pointerId, e.clientX, e.clientY);
+    });
+
+    dpadZone.addEventListener('pointermove', (e) => {
+      if (!activeDpadPointers.has(e.pointerId)) return;
+      e.preventDefault();
+      updateDpadFromPoint(e.pointerId, e.clientX, e.clientY);
+    });
+
+    const releaseDpad = (e) => {
+      if (activeDpadPointers.has(e.pointerId)) {
+        activeDpadPointers.delete(e.pointerId);
+        syncDpadVisuals();
+      }
+    };
+    dpadZone.addEventListener('pointerup', releaseDpad);
+    dpadZone.addEventListener('pointercancel', releaseDpad);
+
+    // Fire Button (Hold to auto-fire when reloaded)
+    const btnFire = document.getElementById('btnFire');
+    const firePointers = new Set();
+    btnFire.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      btnFire.setPointerCapture(e.pointerId);
+      firePointers.add(e.pointerId);
+      inputState.fire = true;
+      btnFire.classList.add('pressed');
+      if (battle) battle.tryPlayerFire();
+    });
+    const releaseFire = (e) => {
+      firePointers.delete(e.pointerId);
+      if (firePointers.size === 0) {
+        inputState.fire = false;
+        btnFire.classList.remove('pressed');
+      }
+    };
+    btnFire.addEventListener('pointerup', releaseFire);
+    btnFire.addEventListener('pointercancel', releaseFire);
+
+    // Target Switch Button
+    const btnTarget = document.getElementById('btnTarget');
+    btnTarget.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      btnTarget.classList.add('pressed');
+      if (battle) battle.cyclePlayerTarget();
+    });
+    btnTarget.addEventListener('pointerup', () => btnTarget.classList.remove('pressed'));
+    btnTarget.addEventListener('pointercancel', () => btnTarget.classList.remove('pressed'));
+
+    // Special Action Button (Field Repair + Speed Surge)
+    const btnSpecial = document.getElementById('btnSpecial');
+    btnSpecial.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      btnSpecial.classList.add('pressed');
+      if (battle) battle.triggerPlayerSpecial();
+    });
+    btnSpecial.addEventListener('pointerup', () => btnSpecial.classList.remove('pressed'));
+    btnSpecial.addEventListener('pointercancel', () => btnSpecial.classList.remove('pressed'));
+
+    // Ammo Toggle Button (AP vs HE)
+    const btnAmmo = document.getElementById('btnAmmo');
+    btnAmmo.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (battle) battle.toggleAmmoType();
+    });
+
+    // Keyboard support for Desktop/Hybrid devices
+    window.addEventListener('keydown', (e) => {
+      if (!battle || battle.paused || battle.ended) return;
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') inputState.up = true;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') inputState.down = true;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') inputState.left = true;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') inputState.right = true;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        inputState.fire = true;
+        battle.tryPlayerFire();
+      }
+      if (e.code === 'KeyQ' || e.code === 'Tab') {
+        e.preventDefault();
+        battle.cyclePlayerTarget();
+      }
+      if (e.code === 'KeyE') battle.triggerPlayerSpecial();
+      if (e.code === 'KeyR') battle.toggleAmmoType();
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') inputState.up = false;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') inputState.down = false;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') inputState.left = false;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') inputState.right = false;
+      if (e.code === 'Space') inputState.fire = false;
+    });
+  }
+
+  /* =========================================================================
+     9. TOP-DOWN COMBAT ENGINE & SMART AI
+     ========================================================================= */
+  let battle = null;
+
+  class BattleEngine {
+    constructor(config) {
+      this.config = config; // { mode, map, diff, campaignLevel }
+      this.mapDef = MAPS_DB[config.map] || MAPS_DB.city;
+      this.worldW = 2200;
+      this.worldH = 2200;
+
+      this.canvas = document.getElementById('gameCanvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.minimap = document.getElementById('minimapCanvas');
+      this.mctx = this.minimap.getContext('2d');
+
+      this.tanks = [];
+      this.shells = [];
+      this.particles = [];
+      this.floatingTexts = [];
+      this.obstacles = [];
+      this.pickups = [];
+
+      this.paused = false;
+      this.ended = false;
+      this.shakeTime = 0;
+      this.shakeMag = 0;
+
+      // Mode tracking
+      this.playerKills = 0;
+      this.playerDamageDealt = 0;
+      this.targetKills = 6;
+      this.wave = 1;
+      this.maxWaves = 4;
+      this.captureProgress = 0; // 0..100
+      this.baseZone = { x: this.worldW - 340, y: 340, r: 155 };
+
+      this.camera = { x: 0, y: 0 };
+      this.lastFrameTime = performance.now();
+
+      this.generateMapObstacles();
+      this.spawnInitialEntities();
+      this.resizeCanvas();
+    }
+
+    resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = window.innerWidth * dpr;
+      this.canvas.height = window.innerHeight * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    generateMapObstacles() {
+      this.obstacles = [];
+      const theme = this.mapDef.theme;
+
+      // Perimeter border walls (implicit via clamp, plus visual corner bunkers)
+      const count = 34;
+      let attempts = 0;
+      while (this.obstacles.length < count && attempts < 400) {
+        attempts++;
+        const w = 65 + Math.random() * 85;
+        const h = 65 + Math.random() * 85;
+        const x = 180 + Math.random() * (this.worldW - 360 - w);
+        const y = 180 + Math.random() * (this.worldH - 360 - h);
+
+        // Keep spawn corners clear
+        if (Math.hypot(x - 280, y - (this.worldH - 280)) < 260) continue;
+        if (Math.hypot(x - (this.worldW - 340), y - 340) < 280) continue;
+
+        // Avoid overlapping existing obstacles too tightly
+        const overlaps = this.obstacles.some(o =>
+          x < o.x + o.w + 48 && x + w + 48 > o.x &&
+          y < o.y + o.h + 48 && y + h + 48 > o.y
+        );
+        if (overlaps) continue;
+
+        const destructible = Math.random() < 0.35;
+        let kind = 'building';
+        if (theme === 'desert') kind = destructible ? 'crates' : 'rock';
+        else if (theme === 'forest') kind = destructible ? 'cabin' : 'trees';
+        else if (theme === 'base') kind = destructible ? 'barricade' : 'bunker';
+        else if (theme === 'ruins') kind = destructible ? 'wreck' : 'ruin';
+        else kind = destructible ? 'wreck' : 'building';
+
+        this.obstacles.push({
+          x, y, w, h,
+          destructible,
+          hp: destructible ? 140 : 99999,
+          maxHp: 140,
+          kind
+        });
+      }
+    }
+
+    createTankEntity(tankDef, x, y, team, isPlayer = false, scaleMult = 1, statMult = 1) {
+      const stats = isPlayer
+        ? getTankComputedStats(tankDef.id)
+        : {
+            dmg: Math.round(tankDef.baseStats.dmg * statMult),
+            pen: Math.round(tankDef.baseStats.pen * statMult),
+            hp: Math.round(tankDef.baseStats.hp * statMult),
+            armor: Math.round(tankDef.baseStats.armor * statMult),
+            speed: Math.round(tankDef.baseStats.speed * (0.88 + this.config.diff * 0.08)),
+            turn: tankDef.baseStats.turn,
+            aim: tankDef.baseStats.aim,
+            reload: +(tankDef.baseStats.reload * (1.28 - this.config.diff * 0.1)).toFixed(2)
+          };
+
+      return {
+        id: Math.random().toString(36).slice(2),
+        def: tankDef,
+        isPlayer,
+        isBoss: scaleMult > 1.4,
+        team, // 'player' (green) | 'enemy' (red) | 'ffa_X'
+        x, y,
+        vx: 0, vy: 0,
+        hullAngle: isPlayer ? -Math.PI / 4 : Math.PI * 0.75,
+        turretAngle: isPlayer ? -Math.PI / 4 : Math.PI * 0.75,
+        radius: Math.max(tankDef.visual.hullW, tankDef.visual.hullL) * 0.46 * scaleMult,
+        scale: scaleMult,
+        stats,
+        hp: stats.hp,
+        maxHp: stats.hp,
+        reloadTimer: 0,
+        recoil: 0,
+        trackPhase: 0,
+        alive: true,
+        // Player specifics
+        lockedTargetId: null,
+        ammoType: 'AP', // 'AP' or 'HE'
+        heAmmo: 8,
+        specialCooldown: 0,
+        specialBoostTimer: 0,
+        // AI state
+        aiTimer: Math.random() * 1.5,
+        aiMoveDir: 1,
+        aiTurnDir: 0,
+        aiStrafeAngle: Math.random() * Math.PI * 2
+      };
+    }
+
+    pickAiTankDef(minIdx = 0, maxIdx = 11) {
+      const idx = Math.max(0, Math.min(TANKS_DB.length - 1, minIdx + Math.floor(Math.random() * (maxIdx - minIdx + 1))));
+      return TANKS_DB[idx];
+    }
+
+    spawnInitialEntities() {
+      const pDef = TANKS_DB.find(t => t.id === state.selectedTankId) || TANKS_DB[0];
+      const player = this.createTankEntity(pDef, 260, this.worldH - 260, 'player', true, 1, 1);
+      this.tanks.push(player);
+      this.player = player;
+
+      const diff = this.config.diff;
+      const lvl = this.config.campaignLevel ? this.config.campaignLevel.level : (diff * 5);
+      const minPool = Math.min(8, Math.floor(lvl / 3));
+      const maxPool = Math.min(11, 2 + Math.floor(lvl * 0.55));
+      const statMult = 0.75 + diff * 0.22 + (lvl * 0.025);
+
+      const mode = this.config.mode;
+      if (mode === 'deathmatch') {
+        this.targetKills = 6;
+        for (let i = 0; i < 6; i++) {
+          const pos = this.getSafeSpawnPos();
+          const aiDef = this.pickAiTankDef(minPool, maxPool);
+          this.tanks.push(this.createTankEntity(aiDef, pos.x, pos.y, `ffa_${i}`, false, 1, statMult));
+        }
+      } else if (mode === 'teambattle') {
+        // 3 Allied AI + 4 Enemy AI
+        for (let i = 0; i < 3; i++) {
+          const aiDef = this.pickAiTankDef(minPool, maxPool);
+          this.tanks.push(this.createTankEntity(aiDef, 220 + i * 110, this.worldH - 420, 'player', false, 1, statMult * 0.95));
+        }
+        for (let i = 0; i < 4; i++) {
+          const aiDef = this.pickAiTankDef(minPool, maxPool);
+          this.tanks.push(this.createTankEntity(aiDef, this.worldW - 260 - i * 110, 260 + (i % 2) * 120, 'enemy', false, 1, statMult));
+        }
+      } else if (mode === 'survival') {
+        this.wave = 1;
+        this.spawnSurvivalWave();
+      } else if (mode === 'capture') {
+        // 2 Allied escorts + 4 Base Defenders
+        for (let i = 0; i < 2; i++) {
+          const aiDef = this.pickAiTankDef(minPool, maxPool);
+          this.tanks.push(this.createTankEntity(aiDef, 240 + i * 130, this.worldH - 420, 'player', false, 1, statMult * 0.95));
+        }
+        for (let i = 0; i < 4; i++) {
+          const aiDef = this.pickAiTankDef(minPool, maxPool);
+          const ang = (i / 4) * Math.PI * 2;
+          this.tanks.push(this.createTankEntity(
+            aiDef,
+            this.baseZone.x + Math.cos(ang) * 190,
+            this.baseZone.y + Math.sin(ang) * 190,
+            'enemy', false, 1, statMult
+          ));
+        }
+      } else if (mode === 'boss') {
+        // Giant Super-Heavy Boss + 2 Escorts
+        const bossBase = TANKS_DB.find(t => t.id === 'is3');
+        const boss = this.createTankEntity(bossBase, this.worldW - 380, 380, 'enemy', false, 1.75, statMult * 2.5);
+        boss.isBoss = true;
+        boss.stats.dmg = Math.round(boss.stats.dmg * 0.72); // balanced dual-cannon burst
+        this.tanks.push(boss);
+        this.bossTank = boss;
+
+        for (let i = 0; i < 2; i++) {
+          const escDef = this.pickAiTankDef(minPool, maxPool);
+          this.tanks.push(this.createTankEntity(escDef, this.worldW - 520 + i * 240, 560, 'enemy', false, 1, statMult * 0.9));
+        }
+        document.getElementById('bossHudBar').style.display = 'block';
+      }
+
+      // Lock onto nearest enemy initially
+      this.cyclePlayerTarget();
+    }
+
+    spawnSurvivalWave() {
+      const count = 2 + this.wave;
+      const diff = this.config.diff;
+      const statMult = (0.72 + diff * 0.2) * (1 + (this.wave - 1) * 0.16);
+      for (let i = 0; i < count; i++) {
+        const pos = this.getSafeSpawnPos();
+        const aiDef = this.pickAiTankDef(Math.min(7, this.wave), Math.min(11, 3 + this.wave * 2));
+        this.tanks.push(this.createTankEntity(aiDef, pos.x, pos.y, 'enemy', false, 1, statMult));
+      }
+      showToast(`⚠️ FALA ${this.wave} / ${this.maxWaves} NADCIĄGA!`);
+    }
+
+    getSafeSpawnPos() {
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const x = 180 + Math.random() * (this.worldW - 360);
+        const y = 180 + Math.random() * (this.worldH - 360);
+        if (this.player && Math.hypot(x - this.player.x, y - this.player.y) < 520) continue;
+        const hitObs = this.obstacles.some(o => x > o.x - 55 && x < o.x + o.w + 55 && y > o.y - 55 && y < o.y + o.h + 55);
+        if (!hitObs) return { x, y };
+      }
+      return { x: this.worldW - 240, y: 240 };
+    }
+
+    isEnemy(tankA, tankB) {
+      if (tankA.id === tankB.id) return false;
+      if (this.config.mode === 'deathmatch') return true;
+      return tankA.team !== tankB.team;
+    }
+
+    cyclePlayerTarget() {
+      const enemies = this.tanks.filter(t => t.alive && this.isEnemy(this.player, t));
+      if (enemies.length === 0) {
+        this.player.lockedTargetId = null;
+        return;
+      }
+      enemies.sort((a, b) => Math.hypot(a.x - this.player.x, a.y - this.player.y) - Math.hypot(b.x - this.player.x, b.y - this.player.y));
+      const curIdx = enemies.findIndex(e => e.id === this.player.lockedTargetId);
+      const next = enemies[(curIdx + 1) % enemies.length];
+      this.player.lockedTargetId = next.id;
+      sfx.click();
+    }
+
+    toggleAmmoType() {
+      if (this.player.ammoType === 'AP') {
+        if (this.player.heAmmo > 0) {
+          this.player.ammoType = 'HE';
+          sfx.click();
+          showToast('Pociski Odłamkowo-Burzące (HE): +35% obrażeń i eksplozja!');
+        } else {
+          showToast('Brak pocisków HE!');
+        }
+      } else {
+        this.player.ammoType = 'AP';
+        sfx.click();
+        showToast('Pociski Przeciwpancerne (AP): Wysoka penetracja!');
+      }
+    }
+
+    triggerPlayerSpecial() {
+      if (this.player.specialCooldown > 0) return;
+      this.player.specialCooldown = 14; // 14s cooldown
+      this.player.specialBoostTimer = 4.5;
+      const healAmt = Math.round(this.player.maxHp * 0.28);
+      this.player.hp = Math.min(this.player.maxHp, this.player.hp + healAmt);
+      sfx.reward();
+      this.addFloatingText(this.player.x, this.player.y - 30, `+${healAmt} HP & TURBO!`, '#56d364');
+    }
+
+    tryPlayerFire() {
+      if (!this.player.alive || this.player.reloadTimer > 0) return;
+      this.fireCannon(this.player);
+    }
+
+    fireCannon(tank) {
+      tank.reloadTimer = tank.stats.reload;
+      tank.recoil = 7;
+
+      const isHE = tank.isPlayer && tank.ammoType === 'HE' && tank.heAmmo > 0;
+      if (isHE) {
+        tank.heAmmo--;
+        if (tank.heAmmo === 0) tank.ammoType = 'AP';
+      }
+
+      const muzzleDist = (tank.def.visual.barrelL + 10) * tank.scale;
+      const spread = (Math.random() - 0.5) * (0.14 / (tank.stats.aim / 3));
+      const ang = tank.turretAngle + spread;
+
+      const spawnShell = (offsetAngle, lateralOffset = 0) => {
+        const perpX = -Math.sin(ang) * lateralOffset;
+        const perpY = Math.cos(ang) * lateralOffset;
+        const sx = tank.x + Math.cos(ang) * muzzleDist + perpX;
+        const sy = tank.y + Math.sin(ang) * muzzleDist + perpY;
+
+        this.shells.push({
+          ownerId: tank.id,
+          team: tank.team,
+          x: sx,
+          y: sy,
+          vx: Math.cos(ang + offsetAngle) * 760,
+          vy: Math.sin(ang + offsetAngle) * 760,
+          dmg: isHE ? Math.round(tank.stats.dmg * 1.35) : tank.stats.dmg,
+          pen: isHE ? Math.round(tank.stats.pen * 0.72) : tank.stats.pen,
+          isHE,
+          life: 1.45,
+          color: isHE ? '#ff7b72' : (tank.team === 'player' ? '#7ee787' : '#ffa657')
+        });
+
+        // Muzzle flash particles
+        for (let i = 0; i < 6; i++) {
+          const pAng = ang + (Math.random() - 0.5) * 0.7;
+          const pSpd = 60 + Math.random() * 140;
+          this.particles.push({
+            x: sx, y: sy,
+            vx: Math.cos(pAng) * pSpd,
+            vy: Math.sin(pAng) * pSpd,
+            size: 4 + Math.random() * 5,
+            alpha: 1,
+            color: i % 2 === 0 ? '#ffd700' : '#f0883e',
+            life: 0.22
+          });
+        }
+      };
+
+      if (tank.isBoss) {
+        spawnShell(0, -10);
+        spawnShell(0, 10);
+      } else {
+        spawnShell(0, 0);
+      }
+
+      if (tank.isPlayer) {
+        sfx.cannon(tank.def.visual.barrelW / 4);
+        this.triggerShake(0.14, 4.5);
+      } else if (Math.hypot(tank.x - this.player.x, tank.y - this.player.y) < 750) {
+        sfx.cannon(0.8);
+      }
+    }
+
+    triggerShake(duration, mag) {
+      this.shakeTime = Math.max(this.shakeTime, duration);
+      this.shakeMag = Math.max(this.shakeMag, mag);
+    }
+
+    addFloatingText(x, y, text, color) {
+      this.floatingTexts.push({ x, y, text, color, life: 1.05 });
+    }
+
+    spawnExplosion(x, y, radius = 38) {
+      for (let i = 0; i < 20; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 30 + Math.random() * (radius * 4.5);
+        this.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 5 + Math.random() * (radius * 0.28),
+          alpha: 1,
+          color: i % 3 === 0 ? '#ff4d4d' : (i % 3 === 1 ? '#f0883e' : '#30363d'),
+          life: 0.45 + Math.random() * 0.35
+        });
+      }
+    }
+
+    update(dt) {
+      if (this.paused || this.ended) return;
+
+      if (this.shakeTime > 0) this.shakeTime -= dt;
+
+      // Update Player Input
+      if (this.player && this.player.alive) {
+        this.updatePlayerTank(dt);
+      }
+
+      // Update AI Tanks
+      for (const t of this.tanks) {
+        if (!t.alive) continue;
+        if (t.reloadTimer > 0) t.reloadTimer = Math.max(0, t.reloadTimer - dt);
+        if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt * 28);
+        if (t.specialCooldown > 0) t.specialCooldown = Math.max(0, t.specialCooldown - dt);
+        if (t.specialBoostTimer > 0) t.specialBoostTimer = Math.max(0, t.specialBoostTimer - dt);
+
+        if (!t.isPlayer) {
+          this.updateAiTank(t, dt);
+        }
+
+        // Damaged smoke trail
+        if (t.hp < t.maxHp * 0.42 && Math.random() < 0.25) {
+          this.particles.push({
+            x: t.x + (Math.random() - 0.5) * 14,
+            y: t.y + (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * 25,
+            vy: -25 - Math.random() * 25,
+            size: 6 + Math.random() * 6,
+            alpha: 0.65,
+            color: '#484f58',
+            life: 0.75
+          });
+        }
+      }
+
+      // Update Shells & Ballistics
+      this.updateShells(dt);
+
+      // Update Pickups (Survival repair crates)
+      for (let i = this.pickups.length - 1; i >= 0; i--) {
+        const pk = this.pickups[i];
+        if (this.player.alive && Math.hypot(this.player.x - pk.x, this.player.y - pk.y) < this.player.radius + 24) {
+          const heal = Math.round(this.player.maxHp * 0.35);
+          this.player.hp = Math.min(this.player.maxHp, this.player.hp + heal);
+          this.player.heAmmo = Math.min(12, this.player.heAmmo + 3);
+          sfx.reward();
+          this.addFloatingText(this.player.x, this.player.y - 25, `+${heal} HP & +3 HE`, '#56d364');
+          this.pickups.splice(i, 1);
+        }
+      }
+
+      // Update Particles & Floating Texts
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        p.alpha = Math.max(0, p.life * 1.5);
+        if (p.life <= 0) this.particles.splice(i, 1);
+      }
+
+      for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatingTexts[i];
+        ft.y -= 32 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+      }
+
+      // Smooth Camera Follow
+      const viewW = window.innerWidth;
+      const viewH = window.innerHeight;
+      const targetCamX = Math.max(0, Math.min(this.worldW - viewW, this.player.x - viewW / 2));
+      const targetCamY = Math.max(0, Math.min(this.worldH - viewH, this.player.y - viewH / 2));
+      this.camera.x += (targetCamX - this.camera.x) * Math.min(1, dt * 8);
+      this.camera.y += (targetCamY - this.camera.y) * Math.min(1, dt * 8);
+
+      // Mode Rules & Victory/Defeat Conditions
+      this.checkModeConditions(dt);
+      this.updateBattleHUD();
+    }
+
+    updatePlayerTank(dt) {
+      const p = this.player;
+      const boost = p.specialBoostTimer > 0 ? 1.38 : 1.0;
+
+      // D-Pad Movement: Intuitive directional steering toward D-Pad vector
+      let dx = 0, dy = 0;
+      if (inputState.up) dy -= 1;
+      if (inputState.down) dy += 1;
+      if (inputState.left) dx -= 1;
+      if (inputState.right) dx += 1;
+
+      if (dx !== 0 || dy !== 0) {
+        const desiredAngle = Math.atan2(dy, dx);
+        let diff = normalizeAngle(desiredAngle - p.hullAngle);
+
+        // If desired direction is roughly behind the tank (> 115 deg), reverse smoothly!
+        if (Math.abs(diff) > Math.PI * 0.68) {
+          const revDesired = normalizeAngle(desiredAngle + Math.PI);
+          const revDiff = normalizeAngle(revDesired - p.hullAngle);
+          p.hullAngle = normalizeAngle(p.hullAngle + Math.sign(revDiff) * Math.min(Math.abs(revDiff), p.stats.turn * 1.25 * dt));
+          const revSpeed = p.stats.speed * 0.72 * boost;
+          this.moveTankWithCollision(p, -Math.cos(p.hullAngle) * revSpeed * dt, -Math.sin(p.hullAngle) * revSpeed * dt);
+          p.trackPhase -= revSpeed * dt * 0.15;
+        } else {
+          p.hullAngle = normalizeAngle(p.hullAngle + Math.sign(diff) * Math.min(Math.abs(diff), p.stats.turn * 1.35 * dt));
+          const fwdSpeed = p.stats.speed * boost;
+          this.moveTankWithCollision(p, Math.cos(p.hullAngle) * fwdSpeed * dt, Math.sin(p.hullAngle) * fwdSpeed * dt);
+          p.trackPhase += fwdSpeed * dt * 0.15;
+        }
+      }
+
+      // Auto-aim turret toward locked target (or align with hull)
+      let target = this.tanks.find(t => t.id === p.lockedTargetId && t.alive && this.isEnemy(p, t));
+      if (!target) {
+        this.cyclePlayerTarget();
+        target = this.tanks.find(t => t.id === p.lockedTargetId && t.alive);
+      }
+
+      let desiredTurret = p.hullAngle;
+      if (target) {
+        // Slight velocity lead prediction
+        const dist = Math.hypot(target.x - p.x, target.y - p.y);
+        const travelT = dist / 760;
+        const aimX = target.x + (target.vx || 0) * travelT * 0.55;
+        const aimY = target.y + (target.vy || 0) * travelT * 0.55;
+        desiredTurret = Math.atan2(aimY - p.y, aimX - p.x);
+      }
+
+      // Casemate Tank Destroyers rotate hull toward target if stationary and firing
+      if (p.def.visual.turretless) {
+        if (dx === 0 && dy === 0 && target) {
+          const hDiff = normalizeAngle(desiredTurret - p.hullAngle);
+          p.hullAngle = normalizeAngle(p.hullAngle + Math.sign(hDiff) * Math.min(Math.abs(hDiff), p.stats.turn * dt));
+        }
+        // Limited gun traverse arc (+/- 22 deg) for casemate TDs
+        const rel = normalizeAngle(desiredTurret - p.hullAngle);
+        const clampedRel = Math.max(-0.38, Math.min(0.38, rel));
+        p.turretAngle = normalizeAngle(p.hullAngle + clampedRel);
+      } else {
+        const tDiff = normalizeAngle(desiredTurret - p.turretAngle);
+        p.turretAngle = normalizeAngle(p.turretAngle + Math.sign(tDiff) * Math.min(Math.abs(tDiff), p.stats.aim * 1.2 * dt));
+      }
+
+      if (inputState.fire && p.reloadTimer <= 0) {
+        this.tryPlayerFire();
+      }
+    }
+
+    updateAiTank(ai, dt) {
+      // Find nearest enemy
+      let nearest = null;
+      let minDist = Infinity;
+      for (const other of this.tanks) {
+        if (!other.alive || !this.isEnemy(ai, other)) continue;
+        const d = Math.hypot(other.x - ai.x, other.y - ai.y);
+        if (d < minDist) {
+          minDist = d;
+          nearest = other;
+        }
+      }
+
+      ai.aiTimer -= dt;
+      if (ai.aiTimer <= 0) {
+        ai.aiTimer = 0.9 + Math.random() * 1.4;
+        ai.aiStrafeAngle = (Math.random() - 0.5) * 1.8;
+      }
+
+      if (!nearest) return;
+
+      const angleToEnemy = Math.atan2(nearest.y - ai.y, nearest.x - ai.x);
+      const preferredRange = ai.def.cls === 'TD' ? 430 : (ai.def.cls === 'HEAVY' ? 270 : 320);
+
+      // Tactical Movement: approach, flank, or retreat when low HP
+      let moveAngle = angleToEnemy + ai.aiStrafeAngle * 0.45;
+      if (ai.hp < ai.maxHp * 0.28 && !ai.isBoss) {
+        moveAngle = angleToEnemy + Math.PI + ai.aiStrafeAngle * 0.4; // Retreat to cover
+      } else if (minDist < preferredRange * 0.7) {
+        moveAngle = angleToEnemy + Math.PI * 0.65; // Circle-strafe / kite
+      }
+
+      const hDiff = normalizeAngle(moveAngle - ai.hullAngle);
+      ai.hullAngle = normalizeAngle(ai.hullAngle + Math.sign(hDiff) * Math.min(Math.abs(hDiff), ai.stats.turn * dt));
+
+      const spd = ai.stats.speed * 0.85;
+      const mx = Math.cos(ai.hullAngle) * spd * dt;
+      const my = Math.sin(ai.hullAngle) * spd * dt;
+      ai.vx = Math.cos(ai.hullAngle) * spd;
+      ai.vy = Math.sin(ai.hullAngle) * spd;
+      this.moveTankWithCollision(ai, mx, my);
+      ai.trackPhase += spd * dt * 0.14;
+
+      // Aim Turret
+      if (ai.def.visual.turretless) {
+        const rel = normalizeAngle(angleToEnemy - ai.hullAngle);
+        ai.turretAngle = normalizeAngle(ai.hullAngle + Math.max(-0.35, Math.min(0.35, rel)));
+      } else {
+        const tDiff = normalizeAngle(angleToEnemy - ai.turretAngle);
+        ai.turretAngle = normalizeAngle(ai.turretAngle + Math.sign(tDiff) * Math.min(Math.abs(tDiff), ai.stats.aim * 0.95 * dt));
+      }
+
+      // Fire when aligned and within sight range
+      const aimError = Math.abs(normalizeAngle(angleToEnemy - ai.turretAngle));
+      if (minDist < 680 && aimError < 0.22 && ai.reloadTimer <= 0) {
+        if (!this.lineBlockedByObstacle(ai.x, ai.y, nearest.x, nearest.y)) {
+          this.fireCannon(ai);
+        }
+      }
+    }
+
+    lineBlockedByObstacle(x1, y1, x2, y2) {
+      const steps = 8;
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        for (const o of this.obstacles) {
+          if (px > o.x && px < o.x + o.w && py > o.y && py < o.y + o.h) return true;
+        }
+      }
+      return false;
+    }
+
+    moveTankWithCollision(tank, dx, dy) {
+      const r = tank.radius;
+      let nx = Math.max(r + 12, Math.min(this.worldW - r - 12, tank.x + dx));
+      let ny = Math.max(r + 12, Math.min(this.worldH - r - 12, tank.y + dy));
+
+      // Obstacle AABB vs Circle resolution
+      for (const o of this.obstacles) {
+        const closestX = Math.max(o.x, Math.min(nx, o.x + o.w));
+        const closestY = Math.max(o.y, Math.min(ny, o.y + o.h));
+        const distX = nx - closestX;
+        const distY = ny - closestY;
+        const distSq = distX * distX + distY * distY;
+        if (distSq < r * r) {
+          const dist = Math.sqrt(distSq) || 0.01;
+          const overlap = r - dist;
+          nx += (distX / dist) * overlap;
+          ny += (distY / dist) * overlap;
+        }
+      }
+
+      // Tank-to-Tank soft collision
+      for (const other of this.tanks) {
+        if (!other.alive || other.id === tank.id) continue;
+        const d = Math.hypot(nx - other.x, ny - other.y);
+        const minD = r + other.radius;
+        if (d < minD && d > 0.01) {
+          const push = (minD - d) * 0.5;
+          nx += ((nx - other.x) / d) * push;
+          ny += ((ny - other.y) / d) * push;
+        }
+      }
+
+      tank.x = nx;
+      tank.y = ny;
+    }
+
+    updateShells(dt) {
+      for (let i = this.shells.length - 1; i >= 0; i--) {
+        const s = this.shells[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.life -= dt;
+
+        if (s.life <= 0 || s.x < 0 || s.x > this.worldW || s.y < 0 || s.y > this.worldH) {
+          this.shells.splice(i, 1);
+          continue;
+        }
+
+        // Check Obstacle Hit
+        let hitSomething = false;
+        for (let oi = this.obstacles.length - 1; oi >= 0; oi--) {
+          const o = this.obstacles[oi];
+          if (s.x > o.x && s.x < o.x + o.w && s.y > o.y && s.y < o.y + o.h) {
+            hitSomething = true;
+            if (o.destructible) {
+              o.hp -= s.dmg;
+              if (o.hp <= 0) {
+                this.spawnExplosion(o.x + o.w / 2, o.y + o.h / 2, 30);
+                this.obstacles.splice(oi, 1);
+              }
+            }
+            this.spawnExplosion(s.x, s.y, s.isHE ? 28 : 14);
+            break;
+          }
+        }
+        if (hitSomething) {
+          this.shells.splice(i, 1);
+          continue;
+        }
+
+        // Check Tank Hit
+        for (const t of this.tanks) {
+          if (!t.alive || t.id === s.ownerId) continue;
+          if (this.config.mode !== 'deathmatch' && t.team === s.team) continue;
+
+          if (Math.hypot(s.x - t.x, s.y - t.y) < t.radius + 4) {
+            this.applyShellDamage(s, t);
+            this.shells.splice(i, 1);
+            break;
+          }
+        }
+      }
+    }
+
+    applyShellDamage(shell, target) {
+      const shooter = this.tanks.find(t => t.id === shell.ownerId);
+      // Armor mitigation & Ricochet check
+      const effArmor = target.stats.armor * (0.85 + Math.random() * 0.35);
+      const isRicochet = !shell.isHE && (shell.pen < effArmor * 0.62) && (Math.random() < 0.45);
+
+      if (isRicochet) {
+        if (target.isPlayer || (shooter && shooter.isPlayer)) sfx.ricochet();
+        this.addFloatingText(target.x, target.y - 24, 'RYKOSZET!', '#58a6ff');
+        for (let k = 0; k < 6; k++) {
+          this.particles.push({
+            x: shell.x, y: shell.y,
+            vx: (Math.random() - 0.5) * 260,
+            vy: (Math.random() - 0.5) * 260,
+            size: 3, alpha: 1, color: '#79c0ff', life: 0.25
+          });
+        }
+        return;
+      }
+
+      const armorReduction = Math.min(0.55, (target.stats.armor / (shell.pen + target.stats.armor)) * 0.65);
+      const finalDmg = Math.max(12, Math.round(shell.dmg * (1 - armorReduction) * (0.92 + Math.random() * 0.16)));
+
+      target.hp -= finalDmg;
+      this.spawnExplosion(shell.x, shell.y, shell.isHE ? 34 : 18);
+
+      if (shooter && shooter.isPlayer) {
+        sfx.hit();
+        this.playerDamageDealt += finalDmg;
+        this.addFloatingText(target.x, target.y - 24, `-${finalDmg}`, shell.isHE ? '#ff7b72' : '#ffd700');
+      } else if (target.isPlayer) {
+        sfx.hit();
+        this.triggerShake(0.16, 5);
+        this.addFloatingText(target.x, target.y - 24, `-${finalDmg}`, '#f85149');
+      }
+
+      if (target.hp <= 0) {
+        target.hp = 0;
+        target.alive = false;
+        this.spawnExplosion(target.x, target.y, target.isBoss ? 85 : 46);
+        sfx.explosion();
+        if (target.isPlayer || (shooter && shooter.isPlayer)) {
+          this.triggerShake(0.32, 9);
+        }
+
+        if (shooter && shooter.isPlayer) {
+          this.playerKills++;
+          this.addFloatingText(target.x, target.y - 42, 'ZNISZCZONY! +1 FRAG', '#3fb950');
+        }
+
+        // In Deathmatch, AI respawns until targetKills is reached
+        if (this.config.mode === 'deathmatch' && !target.isPlayer && this.playerKills < this.targetKills) {
+          setTimeout(() => {
+            if (!this.ended) {
+              const pos = this.getSafeSpawnPos();
+              target.x = pos.x;
+              target.y = pos.y;
+              target.hp = target.maxHp;
+              target.alive = true;
+            }
+          }, 2600);
+        }
+      }
+    }
+
+    checkModeConditions(dt) {
+      if (!this.player.alive) {
+        this.finishBattle(false, 'Twój czołg został zniszczony!');
+        return;
+      }
+
+      const mode = this.config.mode;
+      const aliveEnemies = this.tanks.filter(t => t.alive && this.isEnemy(this.player, t));
+
+      if (mode === 'deathmatch') {
+        if (this.playerKills >= this.targetKills) {
+          this.finishBattle(true, `Osiągnięto cel: ${this.targetKills} zniszczonych wrogów!`);
+        }
+      } else if (mode === 'teambattle') {
+        if (aliveEnemies.length === 0) {
+          this.finishBattle(true, 'Wszystkie czołgi wrogiej drużyny zostały wyeliminowane!');
+        }
+      } else if (mode === 'survival') {
+        if (aliveEnemies.length === 0) {
+          if (this.wave >= this.maxWaves) {
+            this.finishBattle(true, `Przetrwano wszystkie ${this.maxWaves} fale szturmu!`);
+          } else {
+            this.wave++;
+            // Drop repair crate near player
+            this.pickups.push({
+              x: Math.min(this.worldW - 120, this.player.x + 90),
+              y: Math.max(120, this.player.y - 90)
+            });
+            this.spawnSurvivalWave();
+          }
+        }
+      } else if (mode === 'capture') {
+        const playerInBase = Math.hypot(this.player.x - this.baseZone.x, this.player.y - this.baseZone.y) < this.baseZone.r;
+        const enemyInBase = aliveEnemies.some(e => Math.hypot(e.x - this.baseZone.x, e.y - this.baseZone.y) < this.baseZone.r);
+        if (playerInBase && !enemyInBase) {
+          this.captureProgress = Math.min(100, this.captureProgress + dt * 11.5);
+        }
+        if (this.captureProgress >= 100 || aliveEnemies.length === 0) {
+          this.finishBattle(true, this.captureProgress >= 100 ? 'Baza przeciwnika została przejęta (100%)!' : 'Wszyscy obrońcy bazy wyeliminowani!');
+        }
+      } else if (mode === 'boss') {
+        if (this.bossTank && !this.bossTank.alive && aliveEnemies.length === 0) {
+          this.finishBattle(true, 'SUPER-HEAVY BOSS P.1000 RATTE POKONANY!');
+        }
+      }
+    }
+
+    updateBattleHUD() {
+      const p = this.player;
+      document.getElementById('hudTankName').textContent = p.def.name;
+      document.getElementById('hudHpText').textContent = `${Math.max(0, p.hp)} / ${p.maxHp}`;
+      const hpPct = Math.max(0, (p.hp / p.maxHp) * 100);
+      const hpBar = document.getElementById('hudHpBar');
+      hpBar.style.width = `${hpPct}%`;
+      hpBar.style.background = hpPct < 35 ? '#f85149' : (hpPct < 65 ? '#e3b341' : '#3fb950');
+
+      document.getElementById('hudAmmoStatus').textContent = p.ammoType === 'HE' ? `Pocisk: HE (${p.heAmmo})` : 'Pocisk: AP (∞)';
+      document.getElementById('btnAmmoLabel').textContent = p.ammoType;
+      document.getElementById('btnAmmoCount').textContent = p.ammoType === 'HE' ? p.heAmmo : '∞';
+
+      const relEl = document.getElementById('hudReloadStatus');
+      const fireBtn = document.getElementById('btnFire');
+      if (p.reloadTimer > 0) {
+        relEl.textContent = `${p.reloadTimer.toFixed(1)}s`;
+        relEl.style.color = '#f0883e';
+        fireBtn.classList.add('reloading');
+        document.getElementById('btnFireText').textContent = `${p.reloadTimer.toFixed(1)}s`;
+      } else {
+        relEl.textContent = 'GOTOWY';
+        relEl.style.color = '#3fb950';
+        fireBtn.classList.remove('reloading');
+        document.getElementById('btnFireText').textContent = 'OGIEŃ';
+      }
+
+      const specBtn = document.getElementById('btnSpecial');
+      if (p.specialCooldown > 0) {
+        specBtn.classList.add('cooldown');
+        document.getElementById('btnSpecialText').textContent = `${Math.ceil(p.specialCooldown)}s`;
+      } else {
+        specBtn.classList.remove('cooldown');
+        document.getElementById('btnSpecialText').textContent = 'NAPRAWA';
+      }
+
+      // Mode HUD
+      const modeObj = MODES_DB.find(m => m.id === this.config.mode);
+      document.getElementById('hudModeTitle').textContent = modeObj ? modeObj.name : this.config.mode;
+      const aliveEnemies = this.tanks.filter(t => t.alive && this.isEnemy(this.player, t)).length;
+
+      if (this.config.mode === 'deathmatch') {
+        document.getElementById('hudScoreNumbers').innerHTML = `<span style="color:var(--accent-green);">${this.playerKills}</span> <span style="font-size:11px; color:var(--text-muted);">/ ${this.targetKills} FRAGÓW</span>`;
+        document.getElementById('hudObjectiveSub').textContent = `Obrażenia: ${this.playerDamageDealt}`;
+      } else if (this.config.mode === 'survival') {
+        document.getElementById('hudScoreNumbers').innerHTML = `<span style="color:var(--accent-orange);">FALA ${this.wave}/${this.maxWaves}</span>`;
+        document.getElementById('hudObjectiveSub').textContent = `Pozostało wrogów: ${aliveEnemies}`;
+      } else if (this.config.mode === 'capture') {
+        document.getElementById('hudScoreNumbers').innerHTML = `<span style="color:var(--accent-blue);">${Math.floor(this.captureProgress)}%</span> <span style="font-size:11px;">BAZY</span>`;
+        document.getElementById('hudObjectiveSub').textContent = `Obrońcy: ${aliveEnemies}`;
+      } else {
+        document.getElementById('hudScoreNumbers').innerHTML = `<span style="color:var(--accent-green);">${this.playerKills} FRAGÓW</span> <span style="font-size:11px; color:var(--accent-red);">(${aliveEnemies} WROGÓW)</span>`;
+        document.getElementById('hudObjectiveSub').textContent = `Obrażenia: ${this.playerDamageDealt}`;
+      }
+
+      if (this.bossTank && document.getElementById('bossHudBar').style.display === 'block') {
+        document.getElementById('bossHudHp').textContent = `${Math.max(0, this.bossTank.hp)} / ${this.bossTank.maxHp}`;
+        document.getElementById('bossHudFill').style.width = `${Math.max(0, (this.bossTank.hp / this.bossTank.maxHp) * 100)}%`;
+      }
+    }
+
+    render() {
+      const ctx = this.ctx;
+      const viewW = window.innerWidth;
+      const viewH = window.innerHeight;
+
+      ctx.save();
+      // Screen shake
+      let sx = 0, sy = 0;
+      if (this.shakeTime > 0) {
+        sx = (Math.random() - 0.5) * this.shakeMag * 2;
+        sy = (Math.random() - 0.5) * this.shakeMag * 2;
+      }
+      ctx.translate(-this.camera.x + sx, -this.camera.y + sy);
+
+      // Terrain Ground
+      ctx.fillStyle = this.mapDef.groundColor;
+      ctx.fillRect(0, 0, this.worldW, this.worldH);
+
+      // Tactical Grid Lines
+      ctx.strokeStyle = this.mapDef.gridColor;
+      ctx.lineWidth = 1;
+      const gridStep = 100;
+      const startX = Math.floor(this.camera.x / gridStep) * gridStep;
+      const startY = Math.floor(this.camera.y / gridStep) * gridStep;
+      for (let gx = startX; gx < this.camera.x + viewW + gridStep; gx += gridStep) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, this.worldH); ctx.stroke();
+      }
+      for (let gy = startY; gy < this.camera.y + viewH + gridStep; gy += gridStep) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(this.worldW, gy); ctx.stroke();
+      }
+
+      // World Outer Steel Border
+      ctx.strokeStyle = '#f0883e';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, this.worldW - 8, this.worldH - 8);
+
+      // Capture Base Circle (if Capture mode)
+      if (this.config.mode === 'capture') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(88, 166, 255, 0.14)';
+        ctx.strokeStyle = '#58a6ff';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 6]);
+        ctx.beginPath();
+        ctx.arc(this.baseZone.x, this.baseZone.y, this.baseZone.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`BAZA WROGA (${Math.floor(this.captureProgress)}%)`, this.baseZone.x, this.baseZone.y);
+        ctx.restore();
+      }
+
+      // Pickups
+      for (const pk of this.pickups) {
+        ctx.fillStyle = '#238636';
+        ctx.strokeStyle = '#7ee787';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pk.x, pk.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✚', pk.x, pk.y + 5);
+      }
+
+      // Obstacles (Buildings, Rocks, Bunkers, Wrecks)
+      for (const o of this.obstacles) {
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(o.x + 6, o.y + 7, o.w, o.h);
+
+        if (o.kind === 'trees') {
+          ctx.fillStyle = '#18361c';
+          ctx.strokeStyle = '#2e6335';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(o.x, o.y, o.w, o.h, 18);
+          ctx.fill();
+          ctx.stroke();
+        } else if (o.kind === 'rock') {
+          ctx.fillStyle = '#6e5a3c';
+          ctx.strokeStyle = '#473925';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(o.x, o.y, o.w, o.h, 14);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = o.destructible ? '#5c4433' : this.mapDef.accentColor;
+          ctx.strokeStyle = o.destructible ? '#d29922' : '#161b22';
+          ctx.lineWidth = 2;
+          ctx.fillRect(o.x, o.y, o.w, o.h);
+          ctx.strokeRect(o.x, o.y, o.w, o.h);
+
+          // Roof detail
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.strokeRect(o.x + 6, o.y + 6, o.w - 12, o.h - 12);
+        }
+      }
+
+      // Dead Tank Wrecks first, then Alive Tanks
+      const sortedTanks = [...this.tanks].sort((a, b) => (a.alive === b.alive ? 0 : (a.alive ? 1 : -1)));
+      for (const t of sortedTanks) {
+        const isLocked = this.player && this.player.lockedTargetId === t.id && t.alive;
+        drawTankTopDown(ctx, t.def, t.x, t.y, t.hullAngle, t.turretAngle, t.scale, {
+          destroyed: !t.alive,
+          isPlayer: t.isPlayer,
+          isBoss: t.isBoss,
+          targetLock: isLocked,
+          recoil: t.recoil,
+          trackPhase: t.trackPhase,
+          teamColor: t.team === 'player' ? '#3fb950' : '#f85149'
+        });
+
+        // Floating Mini Health Bar & Name above Tanks
+        if (t.alive && !t.isPlayer) {
+          const bw = 46 * t.scale;
+          const by = t.y - t.radius - 14;
+          ctx.fillStyle = 'rgba(0,0,0,0.7)';
+          ctx.fillRect(t.x - bw / 2, by, bw, 5);
+          ctx.fillStyle = this.isEnemy(this.player, t) ? '#f85149' : '#3fb950';
+          ctx.fillRect(t.x - bw / 2, by, bw * Math.max(0, t.hp / t.maxHp), 5);
+
+          ctx.fillStyle = '#e6edf3';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(t.isBoss ? 'P.1000 RATTE' : t.def.name, t.x, by - 3);
+        }
+      }
+
+      // Aiming Sight Line for Player
+      if (this.player && this.player.alive) {
+        const p = this.player;
+        const aimLen = 280;
+        ctx.save();
+        ctx.strokeStyle = p.reloadTimer > 0 ? 'rgba(240, 136, 62, 0.25)' : 'rgba(63, 185, 80, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(p.x + Math.cos(p.turretAngle) * 28, p.y + Math.sin(p.turretAngle) * 28);
+        ctx.lineTo(p.x + Math.cos(p.turretAngle) * aimLen, p.y + Math.sin(p.turretAngle) * aimLen);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Shells & Tracers
+      for (const s of this.shells) {
+        ctx.save();
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.isHE ? 4.5 : 3;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - s.vx * 0.032, s.y - s.vy * 0.032);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.isHE ? 3.5 : 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Particles
+      for (const pt of this.particles) {
+        ctx.save();
+        ctx.globalAlpha = pt.alpha;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Floating Damage / Status Numbers
+      for (const ft of this.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+        ctx.font = '900 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#000';
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      this.renderMinimap();
+    }
+
+    renderMinimap() {
+      const m = this.mctx;
+      const mw = this.minimap.width;
+      const mh = this.minimap.height;
+      const sx = mw / this.worldW;
+      const sy = mh / this.worldH;
+
+      m.fillStyle = '#0b1017';
+      m.fillRect(0, 0, mw, mh);
+
+      // Obstacles
+      m.fillStyle = '#364152';
+      for (const o of this.obstacles) {
+        m.fillRect(o.x * sx, o.y * sy, Math.max(2, o.w * sx), Math.max(2, o.h * sy));
+      }
+
+      // Base zone
+      if (this.config.mode === 'capture') {
+        m.strokeStyle = '#58a6ff';
+        m.beginPath();
+        m.arc(this.baseZone.x * sx, this.baseZone.y * sy, this.baseZone.r * sx, 0, Math.PI * 2);
+        m.stroke();
+      }
+
+      // Tanks
+      for (const t of this.tanks) {
+        if (!t.alive) continue;
+        m.fillStyle = t.isPlayer ? '#ffffff' : (this.isEnemy(this.player, t) ? '#f85149' : '#3fb950');
+        m.beginPath();
+        m.arc(t.x * sx, t.y * sy, t.isPlayer ? 3.5 : (t.isBoss ? 4.5 : 2.6), 0, Math.PI * 2);
+        m.fill();
+      }
+    }
+
+    finishBattle(victory, reasonText) {
+      if (this.ended) return;
+      this.ended = true;
+
+      // Calculate Rewards
+      const diffMult = 0.85 + this.config.diff * 0.25;
+      let earnedCredits = Math.round((this.playerKills * 110 + this.playerDamageDealt * 0.14) * diffMult);
+      let earnedTankXp = Math.round((this.playerKills * 35 + this.playerDamageDealt * 0.05) * diffMult);
+      let earnedFreeXp = Math.round(earnedTankXp * 0.25);
+
+      if (victory) {
+        earnedCredits += Math.round(320 * diffMult);
+        earnedTankXp += Math.round(95 * diffMult);
+        earnedFreeXp += Math.round(35 * diffMult);
+
+        if (this.config.campaignLevel) {
+          const cLvl = this.config.campaignLevel;
+          earnedCredits += cLvl.rewardCredits;
+          earnedFreeXp += cLvl.rewardFreeXp;
+          if (cLvl.level > state.campaignCompleted) {
+            state.campaignCompleted = cLvl.level;
+          }
+        }
+        sfx.reward();
+      } else {
+        earnedCredits = Math.max(60, Math.round(earnedCredits * 0.5));
+        earnedTankXp = Math.max(20, Math.round(earnedTankXp * 0.5));
+      }
+
+      state.credits += earnedCredits;
+      state.freeXp += earnedFreeXp;
+      addTankXp(this.player.def.id, earnedTankXp);
+
+      // Update Daily Challenges
+      state.dailyChallenges.forEach(c => {
+        if (c.id === 'c_kills') c.progress += this.playerKills;
+        if (c.id === 'c_wins' && victory) c.progress += 1;
+        if (c.id === 'c_dmg') c.progress += this.playerDamageDealt;
+      });
+
+      saveState();
+
+      openModal(`
+        <div style="text-align:center;">
+          <div style="font-size:42px; margin-bottom:4px;">${victory ? '🏆' : '💥'}</div>
+          <h2 style="font-size:22px; font-weight:900; color:${victory ? 'var(--accent-green)' : 'var(--accent-red)'};">
+            ${victory ? 'ZWYCIĘSTWO!' : 'PORAŻKA'}
+          </h2>
+          <p style="font-size:12px; color:var(--text-muted); margin:6px 0 12px;">${reasonText}</p>
+
+          <div class="stats-grid" style="margin-bottom:12px; text-align:left;">
+            <div class="stat-item">
+              <div class="stat-label-row"><span>Zniszczone czołgi</span><span class="stat-val">${this.playerKills}</span></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label-row"><span>Zadane obrażenia</span><span class="stat-val">${this.playerDamageDealt}</span></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label-row"><span>Zdobyte Kredyty</span><span class="stat-val" style="color:var(--accent-gold);">+${earnedCredits} 💰</span></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label-row"><span>XP Czołgu / Wolne</span><span class="stat-val" style="color:var(--accent-blue);">+${earnedTankXp} / +${earnedFreeXp} ⭐</span></div>
+            </div>
+          </div>
+
+          <button class="btn-primary" style="width:100%;" id="btnReturnToGarage">POWRÓT DO GARAŻU</button>
+        </div>
+      `);
+
+      document.getElementById('btnReturnToGarage').onclick = () => {
+        closeModal();
+        exitBattleToGarage();
+      };
+    }
+  }
+
+  function normalizeAngle(a) {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  }
+
+  function startBattle(config) {
+    document.getElementById('bossHudBar').style.display = 'none';
+    document.getElementById('battleScreen').classList.add('active');
+    battle = new BattleEngine(config);
+  }
+
+  function exitBattleToGarage() {
+    battle = null;
+    document.getElementById('battleScreen').classList.remove('active');
+    document.getElementById('bossHudBar').style.display = 'none';
+    renderGarage();
+    renderCampaign();
+    renderSupply();
+  }
+
+  /* =========================================================================
+     10. MAIN ANIMATION LOOP & EVENT WIRING
+     ========================================================================= */
+  function mainLoop(now) {
+    if (battle) {
+      const dt = Math.min(0.05, (now - battle.lastFrameTime) / 1000);
+      battle.lastFrameTime = now;
+      battle.update(dt);
+      battle.render();
+    } else {
+      // Animate Garage Tank Showcase gently
+      const gCanvas = document.getElementById('garagePreviewCanvas');
+      if (gCanvas && document.getElementById('screen-garage').classList.contains('active')) {
+        const gCtx = gCanvas.getContext('2d');
+        gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+
+        // Turntable platform ring
+        gCtx.save();
+        gCtx.strokeStyle = 'rgba(240, 136, 62, 0.25)';
+        gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        gCtx.ellipse(gCanvas.width / 2, gCanvas.height / 2 + 6, 86, 48, 0, 0, Math.PI * 2);
+        gCtx.stroke();
+        gCtx.restore();
+
+        garageAnimAngle += 0.008;
+        const tankDef = TANKS_DB.find(t => t.id === state.inspectedTankId) || TANKS_DB[0];
+        const turretOsc = garageAnimAngle + Math.sin(garageAnimAngle * 1.7) * 0.35;
+        drawTankTopDown(gCtx, tankDef, gCanvas.width / 2, gCanvas.height / 2, garageAnimAngle, turretOsc, 1.35);
+      }
+    }
+    requestAnimationFrame(mainLoop);
+  }
+
+  window.addEventListener('resize', () => {
+    if (battle) battle.resizeCanvas();
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setupTouchControls();
+
+    // Navigation Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        sfx.click();
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.getElementById(`screen-${tab}`).classList.add('active');
+        if (tab === 'garage') renderGarage();
+        if (tab === 'campaign') renderCampaign();
+        if (tab === 'modes') renderModes();
+        if (tab === 'supply') renderSupply();
+      };
+    });
+
+    // Class Filter Chips
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.onclick = () => {
+        sfx.click();
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentClassFilter = chip.dataset.class;
+        renderGarage();
+      };
+    });
+
+    // Compare Toggle
+    document.getElementById('btnCompareToggle').onclick = () => {
+      sfx.click();
+      compareModeActive = !compareModeActive;
+      renderGarage();
+    };
+
+    // Custom Battle Launch
+    document.getElementById('btnStartCustomBattle').onclick = () => {
+      sfx.click();
+      startBattle({
+        mode: state.selectedCustomMode || 'deathmatch',
+        map: document.getElementById('selectCustomMap').value,
+        diff: parseInt(document.getElementById('selectCustomDiff').value, 10),
+        campaignLevel: null
+      });
+    };
+
+    // Refresh Daily Challenges
+    document.getElementById('btnRefreshDaily').onclick = () => {
+      if (state.credits < 500) {
+        showToast('Potrzebujesz 500 Kredytów!');
+        return;
+      }
+      state.credits -= 500;
+      state.dailyChallenges = generateDailyChallenges();
+      sfx.click();
+      saveState();
+      renderSupply();
+      showToast('Wylosowano nowe codzienne wyzwania!');
+    };
+
+    // Sound Toggle
+    document.getElementById('btnSoundToggle').onclick = (e) => {
+      sfx.muted = !sfx.muted;
+      e.target.textContent = sfx.muted ? '🔇' : '🔊';
+      if (!sfx.muted) sfx.click();
+    };
+
+    // Battle Pause Button
+    document.getElementById('btnBattlePause').onclick = () => {
+      if (!battle || battle.ended) return;
+      battle.paused = true;
+      sfx.click();
+      openModal(`
+        <div style="text-align:center;">
+          <h3 style="font-size:18px; font-weight:900; margin-bottom:12px;">⏸️ PAUZA TAKTYCZNA</h3>
+          <button class="btn-primary" style="width:100%; margin-bottom:8px;" id="btnResumeBattle">WZNÓW BITWĘ</button>
+          <button class="btn-orange" style="width:100%;" id="btnAbandonBattle">OPUŚĆ BITWĘ (DO GARAŻU)</button>
+        </div>
+      `);
+      document.getElementById('btnResumeBattle').onclick = () => {
+        closeModal();
+        if (battle) {
+          battle.paused = false;
+          battle.lastFrameTime = performance.now();
+        }
+      };
+      document.getElementById('btnAbandonBattle').onclick = () => {
+        closeModal();
+        exitBattleToGarage();
+      };
+    };
+
+    // Initial UI Render
+    renderGarage();
+    renderCampaign();
+    renderModes();
+    renderSupply();
+    requestAnimationFrame(mainLoop);
+  });
+})();
+</script>
+</body>
+</html>
+```
