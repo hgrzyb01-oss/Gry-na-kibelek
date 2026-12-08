@@ -9,7 +9,7 @@
     html, body { width: 100%; height: 100%; min-height: 100vh; background: #0b0d13; color: #f3f5f8; overflow: hidden; }
     body { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; padding: 10px; }
     header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #222836; }
-    .back-btn { text-decoration: none; color: #fff; background: #1f2533; padding: 6px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
+    .back-btn, .mute-btn { text-decoration: none; color: #fff; background: #1f2533; padding: 6px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; border: none; cursor: pointer; }
     header h1 { font-size: 1rem; color: #2ed573; font-weight: 800; }
     .hud { display: flex; justify-content: space-between; background: #151922; padding: 8px 12px; border-radius: 10px; margin: 8px 0; font-size: 0.85rem; font-weight: 700; }
     .hud span { color: #2ed573; }
@@ -26,7 +26,10 @@
   <header>
     <a href="index.html" class="back-btn">⬅ Menu</a>
     <h1>🐸 ŻABKA NA PASACH</h1>
-    <div style="font-size:0.8rem;color:#ff7b00;font-weight:700;">Poziom <span id="lvlEl">1</span></div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:0.8rem;color:#ff7b00;font-weight:700;">Poz. <span id="lvlEl">1</span></span>
+      <button class="mute-btn" id="muteBtn" title="Dźwięk">🔊</button>
+    </div>
   </header>
 
   <div class="hud">
@@ -50,6 +53,134 @@
   </div>
 
   <script>
+    // === GENERATOR DŹWIĘKÓW (WEB AUDIO API) ===
+    let audioCtx = null;
+    let muted = false;
+
+    document.getElementById('muteBtn').onclick = function() {
+      muted = !muted;
+      this.textContent = muted ? '🔇' : '🔊';
+    };
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Dźwięk kumkania żaby przy skoku ("rib-bit!")
+    function playRibbit() {
+      if (muted) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+
+      // Pierwsza sylaba ("rib") - niski gardłowy rezonans
+      const osc1 = audioCtx.createOscillator();
+      const gain1 = audioCtx.createGain();
+      const filter1 = audioCtx.createBiquadFilter();
+
+      osc1.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(140, now);
+      osc1.frequency.exponentialRampToValueAtTime(240, now + 0.06);
+
+      filter1.type = 'bandpass';
+      filter1.frequency.setValueAtTime(520, now);
+      filter1.Q.value = 3.5;
+
+      gain1.gain.setValueAtTime(0.001, now);
+      gain1.gain.linearRampToValueAtTime(0.22, now + 0.015);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+      osc1.connect(filter1);
+      filter1.connect(gain1);
+      gain1.connect(audioCtx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.075);
+
+      // Druga sylaba ("bit") - wyższe krótkie kumknięcie
+      const osc2 = audioCtx.createOscillator();
+      const gain2 = audioCtx.createGain();
+      const filter2 = audioCtx.createBiquadFilter();
+
+      osc2.type = 'sawtooth';
+      osc2.frequency.setValueAtTime(210, now + 0.075);
+      osc2.frequency.exponentialRampToValueAtTime(420, now + 0.16);
+
+      filter2.type = 'bandpass';
+      filter2.frequency.setValueAtTime(780, now + 0.075);
+      filter2.Q.value = 4;
+
+      gain2.gain.setValueAtTime(0.001, now + 0.075);
+      gain2.gain.linearRampToValueAtTime(0.25, now + 0.095);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+      osc2.connect(filter2);
+      filter2.connect(gain2);
+      gain2.connect(audioCtx.destination);
+      osc2.start(now + 0.075);
+      osc2.stop(now + 0.19);
+    }
+
+    // Dźwięk złapania muchy
+    function playFlySound() {
+      if (muted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.12);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+
+    // Dźwięk przejścia poziomu
+    function playWinSound() {
+      if (muted || !audioCtx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const now = audioCtx.currentTime + i * 0.08;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      });
+    }
+
+    // Dźwięk zderzenia z autem
+    function playCrashSound() {
+      if (muted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.32);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    }
+
+    // === SILNIK GRY ===
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
     const wrap = document.getElementById('wrap');
@@ -74,7 +205,6 @@
     const frog = { c: 4, r: ROWS - 1 };
     let lanes = [], fly = null;
 
-    // Definicja wierszy (0 = meta, 11 = start)
     const ROW_TYPES = [
       'goal', 'road', 'road', 'road', 'road', 'safe',
       'road', 'road', 'road', 'road', 'road', 'safe'
@@ -139,6 +269,8 @@
       frog.c = nc;
       frog.r = nr;
 
+      playRibbit();
+
       if (nr < maxRowReached) {
         score += 10;
         maxRowReached = nr;
@@ -148,12 +280,14 @@
       if (fly && frog.c === fly.c && frog.r === fly.r) {
         score += 50;
         fly = null;
+        playFlySound();
         hud();
       }
 
       if (frog.r === 0) {
         score += 100 * lvl;
         lvl++;
+        playWinSound();
         hud();
         resetFrog();
         buildLevel();
@@ -161,6 +295,7 @@
     }
 
     function crash() {
+      playCrashSound();
       lives--;
       hud();
       if (lives <= 0) {
@@ -172,7 +307,6 @@
       }
     }
 
-    // Sterowanie gestami (swipe + tap)
     let sx = 0, sy = 0;
     canvas.addEventListener('pointerdown', e => {
       sx = e.clientX;
@@ -183,14 +317,13 @@
       const dx = e.clientX - sx;
       const dy = e.clientY - sy;
       if (Math.hypot(dx, dy) < 18) {
-        move(0, -1); // Pojedyncze stuknięcie = skok do przodu
+        move(0, -1);
         return;
       }
       if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0);
       else move(0, dy > 0 ? 1 : -1);
     });
 
-    // Sterowanie klawiaturą
     window.addEventListener('keydown', e => {
       if (e.code === 'ArrowUp' || e.code === 'KeyW') move(0, -1);
       if (e.code === 'ArrowDown' || e.code === 'KeyS') move(0, 1);
@@ -199,6 +332,7 @@
     });
 
     function start() {
+      initAudio();
       resize();
       score = 0; lvl = 1; lives = 3;
       resetFrog();
@@ -222,7 +356,6 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // Rysowanie pasów i chodników
       for (let r = 0; r < ROWS; r++) {
         const type = ROW_TYPES[r];
         if (type === 'goal') {
@@ -244,7 +377,6 @@
         }
       }
 
-      // Bonusowa mucha
       if (fly) {
         ctx.font = `${Math.floor(ch * 0.65)}px sans-serif`;
         ctx.textAlign = 'center';
@@ -252,7 +384,6 @@
         ctx.fillText('🪰', (fly.c + 0.5) * cw, (fly.r + 0.5) * ch);
       }
 
-      // Ruch i kolizje aut
       for (const lane of lanes) {
         if (!lane) continue;
         for (const car of lane.cars) {
@@ -265,18 +396,15 @@
           const carW = car.len * cw;
           const carH = ch * 0.72;
 
-          // Nadwozie
           ctx.fillStyle = car.col;
           ctx.beginPath();
           ctx.roundRect(cx, cy, carW, carH, 7);
           ctx.fill();
 
-          // Szyba i światła
           ctx.fillStyle = 'rgba(10, 15, 25, 0.55)';
           const winX = lane.dir === 1 ? cx + carW * 0.62 : cx + carW * 0.14;
           ctx.fillRect(winX, cy + 4, carW * 0.24, carH - 8);
 
-          // Sprawdzanie zderzenia z żabką
           if (frog.r === lane.r) {
             const frogLeft = frog.c + 0.22;
             const frogRight = frog.c + 0.78;
@@ -288,7 +416,6 @@
         }
       }
 
-      // Rysowanie żabki
       const fx = (frog.c + 0.5) * cw;
       const fy = (frog.r + 0.5) * ch;
       const fr = Math.min(cw, ch) * 0.36;
@@ -298,7 +425,6 @@
       ctx.arc(fx, fy, fr, 0, Math.PI * 2);
       ctx.fill();
 
-      // Oczy żabki
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(fx - fr * 0.45, fy - fr * 0.55, fr * 0.28, 0, Math.PI * 2);
