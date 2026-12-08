@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Żabka na Pasach – GryNaKibelek</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; min-height: 100vh; background: #0b0d13; color: #f3f5f8; overflow: hidden; }
+    body { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; padding: 10px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #222836; }
+    .back-btn { text-decoration: none; color: #fff; background: #1f2533; padding: 6px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
+    header h1 { font-size: 1rem; color: #2ed573; font-weight: 800; }
+    .hud { display: flex; justify-content: space-between; background: #151922; padding: 8px 12px; border-radius: 10px; margin: 8px 0; font-size: 0.85rem; font-weight: 700; }
+    .hud span { color: #2ed573; }
+    .wrap { position: relative; flex: 1; width: 100%; min-height: 380px; background: #12161f; border-radius: 14px; border: 1px solid #252c3d; overflow: hidden; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .overlay { position: absolute; inset: 0; background: rgba(8, 10, 16, 0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 10; }
+    .hidden { display: none !important; }
+    .overlay h2 { font-size: 1.5rem; color: #2ed573; margin-bottom: 10px; }
+    .overlay p { color: #8f98a8; font-size: 0.9rem; margin-bottom: 18px; line-height: 1.4; }
+    .btn { background: #2ed573; color: #06180d; border: none; padding: 14px 28px; border-radius: 12px; font-size: 1rem; font-weight: 900; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="back-btn">⬅ Menu</a>
+    <h1>🐸 ŻABKA NA PASACH</h1>
+    <div style="font-size:0.8rem;color:#ff7b00;font-weight:700;">Poziom <span id="lvlEl">1</span></div>
+  </header>
+
+  <div class="hud">
+    <div>Wynik: <span id="scoreEl">0</span></div>
+    <div>Rekord: <span id="bestEl">0</span></div>
+    <div id="livesEl">❤️❤️❤️</div>
+  </div>
+
+  <div class="wrap" id="wrap">
+    <canvas id="c"></canvas>
+    <div class="overlay" id="startBox">
+      <h2>🐸 ŻABKA NA PASACH</h2>
+      <p>Przesuwaj palcem (lub użyj strzałek), aby przeprowadzić żabkę na drugą stronę ulicy i nie wpaść pod auto!</p>
+      <button class="btn" id="startBtn">START GRY</button>
+    </div>
+    <div class="overlay hidden" id="overBox">
+      <h2 style="color:#ff4757;">ROZJECHANA! 💥</h2>
+      <p id="finalStats" style="color:#fff;font-weight:700;"></p>
+      <button class="btn" id="restartBtn">🔄 ZAGRAJ PONOWNIE</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    const COLS = 9;
+    const ROWS = 12;
+    let W = 360, H = 480, cw = 40, ch = 40;
+
+    function resize() {
+      W = canvas.width = wrap.clientWidth || 360;
+      H = canvas.height = wrap.clientHeight || 480;
+      cw = W / COLS;
+      ch = H / ROWS;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let best = parseInt(localStorage.getItem('gnk_frog_best') || '0', 10);
+    document.getElementById('bestEl').textContent = best;
+
+    let run = false, score = 0, lvl = 1, lives = 3, maxRowReached = ROWS - 1, raf;
+    const frog = { c: 4, r: ROWS - 1 };
+    let lanes = [], fly = null;
+
+    // Definicja wierszy (0 = meta, 11 = start)
+    const ROW_TYPES = [
+      'goal', 'road', 'road', 'road', 'road', 'safe',
+      'road', 'road', 'road', 'road', 'road', 'safe'
+    ];
+
+    function buildLevel() {
+      lanes = [];
+      const mult = 1 + (lvl - 1) * 0.16;
+      const configs = [
+        null,
+        { dir: 1, spd: 2.3 * mult, count: 2, len: 1.8, col: '#ff4757', truck: false },
+        { dir: -1, spd: 1.5 * mult, count: 2, len: 2.8, col: '#ffa502', truck: true },
+        { dir: 1, spd: 3.0 * mult, count: 2, len: 1.4, col: '#a55eea', truck: false },
+        { dir: -1, spd: 1.9 * mult, count: 3, len: 1.7, col: '#00d2ff', truck: false },
+        null,
+        { dir: 1, spd: 1.4 * mult, count: 2, len: 2.7, col: '#ff6b81', truck: true },
+        { dir: -1, spd: 2.6 * mult, count: 2, len: 1.5, col: '#eccc68', truck: false },
+        { dir: 1, spd: 2.0 * mult, count: 3, len: 1.6, col: '#1e90ff', truck: false },
+        { dir: -1, spd: 2.8 * mult, count: 2, len: 1.4, col: '#ff7f50', truck: false },
+        { dir: 1, spd: 1.6 * mult, count: 3, len: 1.8, col: '#ff4757', truck: false },
+        null
+      ];
+
+      for (let r = 0; r < ROWS; r++) {
+        const cfg = configs[r];
+        if (!cfg) { lanes.push(null); continue; }
+        const cars = [];
+        const gap = COLS / cfg.count;
+        for (let i = 0; i < cfg.count; i++) {
+          cars.push({ x: i * gap + Math.random() * 1.2, len: cfg.len, col: cfg.col, truck: cfg.truck });
+        }
+        lanes.push({ r, dir: cfg.dir, spd: cfg.spd, cars });
+      }
+      spawnFly();
+    }
+
+    function spawnFly() {
+      const safeRows = [5, 2, 8];
+      const rr = safeRows[Math.floor(Math.random() * safeRows.length)];
+      fly = { c: 1 + Math.floor(Math.random() * (COLS - 2)), r: rr };
+    }
+
+    function hud() {
+      document.getElementById('scoreEl').textContent = score;
+      document.getElementById('lvlEl').textContent = lvl;
+      if (score > best) { best = score; localStorage.setItem('gnk_frog_best', best); }
+      document.getElementById('bestEl').textContent = best;
+      document.getElementById('livesEl').textContent = '❤️'.repeat(Math.max(0, lives));
+    }
+
+    function resetFrog() {
+      frog.c = 4;
+      frog.r = ROWS - 1;
+      maxRowReached = ROWS - 1;
+    }
+
+    function move(dc, dr) {
+      if (!run) return;
+      const nc = frog.c + dc;
+      const nr = frog.r + dr;
+      if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) return;
+      frog.c = nc;
+      frog.r = nr;
+
+      if (nr < maxRowReached) {
+        score += 10;
+        maxRowReached = nr;
+        hud();
+      }
+
+      if (fly && frog.c === fly.c && frog.r === fly.r) {
+        score += 50;
+        fly = null;
+        hud();
+      }
+
+      if (frog.r === 0) {
+        score += 100 * lvl;
+        lvl++;
+        hud();
+        resetFrog();
+        buildLevel();
+      }
+    }
+
+    function crash() {
+      lives--;
+      hud();
+      if (lives <= 0) {
+        run = false;
+        document.getElementById('finalStats').textContent = `Wynik: ${score} pkt • Rekord: ${best} pkt`;
+        document.getElementById('overBox').classList.remove('hidden');
+      } else {
+        resetFrog();
+      }
+    }
+
+    // Sterowanie gestami (swipe + tap)
+    let sx = 0, sy = 0;
+    canvas.addEventListener('pointerdown', e => {
+      sx = e.clientX;
+      sy = e.clientY;
+    });
+    canvas.addEventListener('pointerup', e => {
+      if (!run) return;
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      if (Math.hypot(dx, dy) < 18) {
+        move(0, -1); // Pojedyncze stuknięcie = skok do przodu
+        return;
+      }
+      if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0);
+      else move(0, dy > 0 ? 1 : -1);
+    });
+
+    // Sterowanie klawiaturą
+    window.addEventListener('keydown', e => {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') move(0, -1);
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') move(0, 1);
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') move(-1, 0);
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') move(1, 0);
+    });
+
+    function start() {
+      resize();
+      score = 0; lvl = 1; lives = 3;
+      resetFrog();
+      buildLevel();
+      hud();
+      document.getElementById('startBox').classList.add('hidden');
+      document.getElementById('overBox').classList.add('hidden');
+      run = true;
+      cancelAnimationFrame(raf);
+      loop();
+    }
+
+    document.getElementById('startBtn').onclick = start;
+    document.getElementById('restartBtn').onclick = start;
+
+    let lastTime = 0;
+    function loop(ts = 0) {
+      if (!run) return;
+      const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+      lastTime = ts;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Rysowanie pasów i chodników
+      for (let r = 0; r < ROWS; r++) {
+        const type = ROW_TYPES[r];
+        if (type === 'goal') {
+          ctx.fillStyle = '#1e8449';
+          ctx.fillRect(0, r * ch, W, ch);
+        } else if (type === 'safe') {
+          ctx.fillStyle = '#232936';
+          ctx.fillRect(0, r * ch, W, ch);
+        } else {
+          ctx.fillStyle = '#141821';
+          ctx.fillRect(0, r * ch, W, ch);
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.setLineDash([12, 12]);
+          ctx.beginPath();
+          ctx.moveTo(0, r * ch);
+          ctx.lineTo(W, r * ch);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      // Bonusowa mucha
+      if (fly) {
+        ctx.font = `${Math.floor(ch * 0.65)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🪰', (fly.c + 0.5) * cw, (fly.r + 0.5) * ch);
+      }
+
+      // Ruch i kolizje aut
+      for (const lane of lanes) {
+        if (!lane) continue;
+        for (const car of lane.cars) {
+          car.x += lane.dir * lane.spd * dt;
+          if (lane.dir === 1 && car.x > COLS + 0.5) car.x = -car.len - 0.5;
+          if (lane.dir === -1 && car.x < -car.len - 0.5) car.x = COLS + 0.5;
+
+          const cx = car.x * cw;
+          const cy = lane.r * ch + ch * 0.14;
+          const carW = car.len * cw;
+          const carH = ch * 0.72;
+
+          // Nadwozie
+          ctx.fillStyle = car.col;
+          ctx.beginPath();
+          ctx.roundRect(cx, cy, carW, carH, 7);
+          ctx.fill();
+
+          // Szyba i światła
+          ctx.fillStyle = 'rgba(10, 15, 25, 0.55)';
+          const winX = lane.dir === 1 ? cx + carW * 0.62 : cx + carW * 0.14;
+          ctx.fillRect(winX, cy + 4, carW * 0.24, carH - 8);
+
+          // Sprawdzanie zderzenia z żabką
+          if (frog.r === lane.r) {
+            const frogLeft = frog.c + 0.22;
+            const frogRight = frog.c + 0.78;
+            if (frogRight > car.x && frogLeft < car.x + car.len) {
+              crash();
+              break;
+            }
+          }
+        }
+      }
+
+      // Rysowanie żabki
+      const fx = (frog.c + 0.5) * cw;
+      const fy = (frog.r + 0.5) * ch;
+      const fr = Math.min(cw, ch) * 0.36;
+
+      ctx.fillStyle = '#2ed573';
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Oczy żabki
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(fx - fr * 0.45, fy - fr * 0.55, fr * 0.28, 0, Math.PI * 2);
+      ctx.arc(fx + fr * 0.45, fy - fr * 0.55, fr * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0b0d13';
+      ctx.beginPath();
+      ctx.arc(fx - fr * 0.45, fy - fr * 0.6, fr * 0.13, 0, Math.PI * 2);
+      ctx.arc(fx + fr * 0.45, fy - fr * 0.6, fr * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+
+      raf = requestAnimationFrame(loop);
+    }
+  </script>
+</body>
+</html>
