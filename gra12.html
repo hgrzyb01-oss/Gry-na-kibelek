@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE LAST KNIGHT – SMOCZA KLĄTWA (3D RPG)</title>
+  <style>
+    :root {
+      --bg: #07080d;
+      --panel: rgba(12, 15, 24, 0.92);
+      --surface: rgba(24, 30, 46, 0.9);
+      --border: rgba(212, 175, 55, 0.38);
+      --gold: #f5c542;
+      --red: #ff3b4e;
+      --green: #2ecc71;
+      --blue: #38bdf8;
+      --purple: #c084fc;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* HUD GÓRNY */
+    .hud-top {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .player-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      width: 215px;
+      pointer-events: auto;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .pp-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: #111622;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 5px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .bar-hp { height: 100%; width: 100%; background: linear-gradient(90deg, #b91c1c, #ff3b4e); transition: width 0.15s; }
+    .bar-st { height: 100%; width: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.1s; }
+    .bar-xp { height: 100%; width: 0%; background: linear-gradient(90deg, #d97706, #f5c542); transition: width 0.2s; }
+
+    .pp-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* QUEST & REGION BOX */
+    .quest-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      max-width: 250px;
+      flex: 1;
+      pointer-events: auto;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .region-tag {
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--blue);
+      letter-spacing: 0.5px;
+    }
+
+    .quest-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .quest-desc {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    /* MINIMAPA I MENU */
+    .right-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .top-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .hud-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    canvas#minimap {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(8, 12, 20, 0.88);
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.7);
+    }
+
+    /* PASEK BOSSA */
+    .boss-bar-box {
+      position: fixed;
+      top: 112px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 420px);
+      background: rgba(15, 8, 12, 0.92);
+      border: 1px solid var(--red);
+      border-radius: 10px;
+      padding: 6px 10px;
+      z-index: 9;
+      display: none;
+      text-align: center;
+    }
+
+    .boss-name {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #ff6b7a;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    /* POWIADOMIENIE ŚRODKOWE */
+    .toast-msg {
+      position: fixed;
+      top: 155px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 15, 24, 0.92);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* STEROWANIE DOTYKOWE */
+    .touch-zone-left {
+      position: fixed;
+      left: 14px;
+      bottom: 16px;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(245, 197, 66, 0.28);
+      z-index: 11;
+      touch-action: none;
+    }
+
+    .joystick-knob {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 197, 66, 0.85), rgba(180, 120, 20, 0.75));
+      border: 2px solid #fff;
+      left: 36px;
+      top: 36px;
+      pointer-events: none;
+    }
+
+    .action-cluster {
+      position: fixed;
+      right: 12px;
+      bottom: 14px;
+      width: 196px;
+      height: 185px;
+      z-index: 11;
+      pointer-events: none;
+    }
+
+    .act-btn {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(16, 20, 32, 0.86);
+      border: 2px solid rgba(245, 197, 66, 0.55);
+      color: #fff;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      touch-action: none;
+    }
+
+    .act-btn:active, .act-btn.pressed {
+      transform: scale(0.92);
+      background: rgba(245, 197, 66, 0.35);
+    }
+
+    .act-btn small { font-size: 0.56rem; color: var(--gold); }
+
+    .btn-attack { width: 68px; height: 68px; right: 4px; bottom: 8px; border-color: var(--red); font-size: 1.25rem; }
+    .btn-heavy  { width: 52px; height: 52px; right: 78px; bottom: 6px; border-color: #ff9100; font-size: 1rem; }
+    .btn-block  { width: 52px; height: 52px; right: 136px; bottom: 26px; border-color: var(--blue); font-size: 1rem; }
+    .btn-dodge  { width: 52px; height: 52px; right: 6px; bottom: 84px; border-color: var(--green); font-size: 1rem; }
+    .btn-bow    { width: 50px; height: 50px; right: 68px; bottom: 68px; border-color: #eab308; font-size: 0.95rem; }
+    .btn-spec   { width: 50px; height: 50px; right: 124px; bottom: 88px; border-color: var(--purple); font-size: 0.95rem; }
+    .btn-use    { width: 48px; height: 48px; right: 14px; bottom: 142px; border-color: var(--gold); font-size: 0.9rem; background: rgba(245, 197, 66, 0.22); }
+
+    /* MODALE (MENU, EKWIPUNEK, SKLEP, PAUZA, KONIEC) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.92);
+      backdrop-filter: blur(5px);
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-card {
+      background: #0e131f;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 8px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.15rem;
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .item-box {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .item-box h4 { font-size: 0.85rem; color: #fff; }
+    .item-box p { font-size: 0.72rem; color: var(--muted); line-height: 1.3; }
+
+    .cta-btn {
+      background: linear-gradient(135deg, #d97706, #f5c542);
+      color: #090b10;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .cta-btn:disabled {
+      background: #262c3a;
+      color: #6b7280;
+      cursor: not-allowed;
+    }
+
+    .sec-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD GÓRNY -->
+  <div class="hud-top">
+    <div class="player-panel">
+      <div class="pp-head">
+        <span>🛡️ OSTATNI RYCERZ</span>
+        <span id="hudLvl">Poz. 1</span>
+      </div>
+      <div class="bar-wrap"><div class="bar-hp" id="barHp"></div></div>
+      <div class="bar-wrap"><div class="bar-st" id="barSt"></div></div>
+      <div class="bar-wrap" style="height:5px;"><div class="bar-xp" id="barXp"></div></div>
+      <div class="pp-stats">
+        <span>❤️ <span id="txtHp">120/120</span></span>
+        <span>🧪 <span id="txtPot">3</span></span>
+        <span style="color:var(--gold);">🪙 <span id="txtGold">25</span></span>
+      </div>
+    </div>
+
+    <div class="quest-panel">
+      <div class="region-tag" id="hudRegion">📍 Płonąca Wioska</div>
+      <div class="quest-title" id="hudQuestTitle">1. Ucieczka z płonącej wioski</div>
+      <div class="quest-desc" id="hudQuestDesc">Zdobądź broń ze skrzyni i pokonaj zwiadowcę goblinów.</div>
+    </div>
+
+    <div class="right-top">
+      <div class="top-btns">
+        <button class="hud-btn" onclick="usePotion()">🧪 Leczenie</button>
+        <button class="hud-btn" onclick="openCharacterModal()">🎒 Ekwipunek</button>
+        <button class="hud-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+        <button class="hud-btn" onclick="togglePause()">⏸</button>
+      </div>
+      <canvas id="minimap" width="96" height="96"></canvas>
+    </div>
+  </div>
+
+  <!-- PASEK BOSSA -->
+  <div class="boss-bar-box" id="bossBarBox">
+    <div class="boss-name" id="bossName">🐉 MALDRAKOR – WŁADCA SMOKÓW</div>
+    <div class="bar-wrap" style="margin:0; height:10px;"><div class="bar-hp" id="bossHpBar"></div></div>
+  </div>
+
+  <!-- POWIADOMIENIE -->
+  <div class="toast-msg" id="toastMsg">Zdobyto przedmiot!</div>
+
+  <!-- STEROWANIE DOTYKOWE -->
+  <div class="touch-zone-left" id="joyZone">
+    <div class="joystick-knob" id="joyKnob"></div>
+  </div>
+
+  <div class="action-cluster">
+    <button class="act-btn btn-use" id="btnUse">✋<small>Użyj</small></button>
+    <button class="act-btn btn-dodge" id="btnDodge">💨<small>Unik</small></button>
+    <button class="act-btn btn-bow" id="btnBow">🏹<small>Łuk</small></button>
+    <button class="act-btn btn-spec" id="btnSpec">⚡<small>Moc</small></button>
+    <button class="act-btn btn-block" id="btnBlock">🛡️<small>Blok</small></button>
+    <button class="act-btn btn-heavy" id="btnHeavy">🔥<small>Silny</small></button>
+    <button class="act-btn btn-attack" id="btnAttack">⚔️<small>Atak</small></button>
+  </div>
+
+  <!-- MODAL STARTOWY -->
+  <div class="modal-overlay show" id="startModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🐉 THE LAST KNIGHT – SMOCZA KLĄTWA</h2>
+        <a href="index.html" class="sec-btn">⬅ Portal</a>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); line-height:1.45;">
+        Mroczny smok <b>Maldrakor</b> spalił królestwo i uwięził <b>księżniczkę Elenę</b> w Smoczej Twierdzy. Jako ostatni ocalały rycerz przemierz 9 krain, pokonaj pięć potężnych smoków i zdejmij smoczą klątwę!
+      </p>
+      <div class="item-box">
+        <h4>📱 Sterowanie na telefonie i PC:</h4>
+        <p>
+          • <b>Lewy kciuk:</b> Wirtualny joystick ruchu (PC: WSAD / Strzałki)<br>
+          • <b>Przesunięcie palcem po ekranie:</b> Obrót kamery 360°<br>
+          • <b>Przyciski po prawej:</b> Atak mieczem (kombinacje), Silny cios, Blok tarczą, Łuk, Unik, Specjalna Moc oraz Użyj (skrzynie / NPC / teleporty).
+        </p>
+      </div>
+      <button class="cta-btn" onclick="startNewGame()">⚔️ NOWA PRZYGODA</button>
+      <button class="sec-btn" id="loadBtn" style="display:none;" onclick="loadGame()">📂 Wczytaj zapisaną grę</button>
+    </div>
+  </div>
+
+  <!-- MODAL EKWIPUNKU, ROZWOJU I HANDLU -->
+  <div class="modal-overlay" id="charModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🛡️ BOHATER, EKWIPUNEK I KUŹNIA</h2>
+        <button class="sec-btn" onclick="closeModals()">✕ Wróć</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800;">
+        <span style="color:var(--gold);">🪙 Złoto: <span id="mGold">0</span></span>
+        <span style="color:var(--blue);">✨ Punkty Umiejętności: <span id="mSp">0</span></span>
+        <span style="color:var(--green);">⚔️ Atak: <span id="mAtk">0</span> | 🛡️ Obrona: <span id="mDef">0</span></span>
+      </div>
+
+      <!-- ROZWÓJ STATYSTYK -->
+      <div class="grid-2">
+        <div class="item-box">
+          <h4>💪 Siła (Poz. <span id="statStr">1</span>)</h4>
+          <p>Zwiększa obrażenia miecza, łuku i ataku specjalnego (+6 obr.).</p>
+          <button class="cta-btn" id="btnUpStr" onclick="upgradeStat('str')">+1 Siła (1 PKT)</button>
+        </div>
+        <div class="item-box">
+          <h4>❤️ Wytrzymałość (Poz. <span id="statVit">1</span>)</h4>
+          <p>Zwiększa maksymalne zdrowie (+35 HP) i regenerację energii.</p>
+          <button class="cta-btn" id="btnUpVit" onclick="upgradeStat('vit')">+1 Wytrzymałość (1 PKT)</button>
+        </div>
+      </div>
+
+      <!-- AKTUALNY EKWIPUNEK I KOWAL -->
+      <div class="grid-2">
+        <div class="item-box">
+          <h4 id="eqSwordName">🗡️ Zardzewiały Miecz (Poz. 1)</h4>
+          <p>Wykuj lepsze ostrze u kowala polowego.</p>
+          <button class="cta-btn" id="btnUpgSword" onclick="buyUpgrade('sword')">Ulepsz Miecz (40 🪙)</button>
+        </div>
+        <div class="item-box">
+          <h4 id="eqArmorName">🛡️ Zbroja Giermka (Poz. 1)</h4>
+          <p>Wzmocnij pancerz, hełm i tarczę rycerza.</p>
+          <button class="cta-btn" id="btnUpgArmor" onclick="buyUpgrade('armor')">Ulepsz Zbroję (40 🪙)</button>
+        </div>
+      </div>
+
+      <!-- MIKSTURY I RELIKTY -->
+      <div class="grid-2">
+        <div class="item-box">
+          <h4>🧪 Mikstura Życia (Posiadasz: <span id="mPot">3</span>)</h4>
+          <p>Przywraca 65% maksymalnego zdrowia w trakcie walki.</p>
+          <button class="cta-btn" id="btnBuyPot" onclick="buyItem('potion')">Kup Miksturę (20 🪙)</button>
+        </div>
+        <div class="item-box">
+          <h4 id="eqRelicName">🔮 Smoczy Talizman (Brak)</h4>
+          <p>Magiczny relikt wzmacniający atak specjalny i odporność na ogień.</p>
+          <button class="cta-btn" id="btnBuyRelic" onclick="buyItem('relic')">Kup Relikt (90 🪙)</button>
+        </div>
+      </div>
+
+      <!-- ZADANIE POBOCZNE -->
+      <div class="item-box" style="border-color: var(--purple);">
+        <h4 style="color:var(--purple);">📜 Zadanie Poboczne: Łowca Skarbów i Bestii</h4>
+        <p id="sideQuestText">Otwarte skrzynie: 0/6 • Pokonani wrogowie: 0/15 (Nagroda: +120 Złota i +2 PKT)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PAUZY -->
+  <div class="modal-overlay" id="pauseModal">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-head">
+        <h2>⏸ GRA WSTRZYMANA</h2>
+        <button class="sec-btn" onclick="togglePause()">▶ Wznów</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted);">Postęp jest automatycznie zapisywany w pamięci przeglądarki.</p>
+      <button class="cta-btn" onclick="saveGame(); showToast('Gra zapisana!');">💾 Zapisz stan gry</button>
+      <button class="sec-btn" onclick="startNewGame()">🔄 Zacznij od nowa</button>
+      <a href="index.html" class="sec-btn">🚪 Wyjdź do portalu gier</a>
+    </div>
+  </div>
+
+  <!-- MODAL KOŃCA GRY (ZWYCIĘSTWO / PORAŻKA) -->
+  <div class="modal-overlay" id="endModal">
+    <div class="modal-card" style="text-align:center;">
+      <h2 id="endTitle" style="font-size:1.5rem; color:var(--gold);">ZWYCIĘSTWO!</h2>
+      <p id="endDesc" style="font-size:0.86rem; color:var(--muted); line-height:1.45;"></p>
+      <button class="cta-btn" onclick="startNewGame()">⚔️ ZAGRAJ PONOWNIE</button>
+      <a href="index.html" class="sec-btn">⬅ Powrót do menu głównego</a>
+    </div>
+  </div>
+
+  <!-- THREE.JS CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // =========================================================================
+    // 1. SYSTEM DŹWIĘKÓW (WEB AUDIO API - BEZ ZEWNĘTRZNYCH PLIKÓW)
+    // =========================================================================
+    let audioCtx = null, isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteBtn').textContent = isMuted ? '🔇' : '🔊';
+    }
+
+    function playSfx(type) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'sword') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.14);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now); osc.stop(now + 0.16);
+      } else if (type === 'hit') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.start(now); osc.stop(now + 0.14);
+      } else if (type === 'block') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(780, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now); osc.stop(now + 0.16);
+      } else if (type === 'bow') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.1);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.start(now); osc.stop(now + 0.12);
+      } else if (type === 'magic') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.28);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now); osc.stop(now + 0.31);
+      } else if (type === 'dragon') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.45);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.start(now); osc.stop(now + 0.5);
+      } else if (type === 'loot') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now); osc.stop(now + 0.23);
+      }
+    }
+
+    // =========================================================================
+    // 2. DEFINICJA 9 KRAIN ŚWIATA, FABUŁY (10 MISJI) I PRZECIWNIKÓW
+    // =========================================================================
+    const REGIONS = [
+      { id: 0, name: 'Płonąca Wioska', cx: 0, cz: 0, rad: 38, color: 0x3b332b, fog: 0x261712, light: 0xffaa66 },
+      { id: 1, name: 'Zamek Królewski', cx: 0, cz: -75, rad: 40, color: 0x4b5563, fog: 0x1e293b, light: 0xe2e8f0 },
+      { id: 2, name: 'Mroczny Las', cx: 75, cz: -35, rad: 42, color: 0x182c1d, fog: 0x0b170e, light: 0x4ade80 },
+      { id: 3, name: 'Górska Przełęcz', cx: 75, cz: -115, rad: 40, color: 0x475569, fog: 0x1e293b, light: 0x93c5fd },
+      { id: 4, name: 'Jaskinie Smoków', cx: 0, cz: -155, rad: 42, color: 0x291d1e, fog: 0x1a0d0e, light: 0xf87171 },
+      { id: 5, name: 'Opuszczona Wioska', cx: -75, cz: -40, rad: 38, color: 0x36332a, fog: 0x1c1917, light: 0xfcd34d },
+      { id: 6, name: 'Zamek Wroga', cx: -75, cz: -120, rad: 42, color: 0x27272a, fog: 0x121215, light: 0xa855f7 },
+      { id: 7, name: 'Wulkaniczne Pustkowia', cx: 0, cz: -235, rad: 45, color: 0x2a1210, fog: 0x240a07, light: 0xf97316 },
+      { id: 8, name: 'Smocza Twierdza', cx: 0, cz: -315, rad: 48, color: 0x180c14, fog: 0x14060d, light: 0xff2e4c }
+    ];
+
+    const QUESTS = [
+      { title: '1. Ucieczka z płonącej wioski', desc: 'Podejdź do skrzyni w wiosce i naciśnij Użyj (✋), aby zdobyć oręż.' },
+      { title: '2. Zdobycie miecza i tarczy', desc: 'Ruszaj na północ do Zamku Królewskiego i pokonaj strażników.' },
+      { title: '3. Pokonanie grupy goblinów', desc: 'Oczyść trakt prowadzący do Mrocznego Lasu na wschodzie.' },
+      { title: '4. Odnalezienie Starego Maga', desc: 'Porozmawiaj ze Starym Magiem w Mrocznym Lesie (przycisk Użyj).' },
+      { title: '5. Przejście przez przeklęty las', desc: 'Przebij się przez wilki i szkielety na Górską Przełęcz.' },
+      { title: '6. Pokonanie pierwszego smoka', desc: 'Zgładź Czerwonego Smoka Ognia w Jaskiniach Smoków!' },
+      { title: '7. Zdobycie legendarnej zbroi', desc: 'Otwórz królewską skrzynię w Zamku Wroga na zachodzie.' },
+      { title: '8. Przedostanie się do twierdzy', desc: 'Przejdź przez Wulkaniczne Pustkowia do Smoczej Twierdzy.' },
+      { title: '9. Uwolnienie księżniczki Eleny', desc: 'Odnajdź klatkę księżniczki Eleny na dziedzińcu twierdzy!' },
+      { title: '10. Ostateczna walka z Maldrakorem', desc: 'Pokonaj finałowego smoczego władcę Maldrakora!' }
+    ];
+
+    const SWORD_NAMES = ['Zardzewiały Miecz', 'Stalowy Miecz Rycerski', 'Klinga Pogromcy', 'Ostrze Smoczego Ognia', 'Excalibur Światła'];
+    const ARMOR_NAMES = ['Zbroja Giermka', 'Kolczuga Królewska', 'Płytowa Zbroja Zakonu', 'Smocza Zbroja Łuskowa', 'Legendarna Zbroja Króla'];
+
+    // =========================================================================
+    // 3. INICJALIZACJA SILNIKA 3D THREE.JS
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.BasicShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x161b26);
+    scene.fog = new THREE.FogExp2(0x161b26, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.5, 220);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Oświetlenie i dynamiczne niebo
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.75);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff1d6, 1.15);
+    dirLight.position.set(35, 65, 30);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    const dShadow = 55;
+    dirLight.shadow.camera.left = -dShadow;
+    dirLight.shadow.camera.right = dShadow;
+    dirLight.shadow.camera.top = dShadow;
+    dirLight.shadow.camera.bottom = -dShadow;
+    scene.add(dirLight);
+    scene.add(dirLight.target);
+
+    const knightLight = new THREE.PointLight(0xffaa44, 0.9, 18);
+    scene.add(knightLight);
+
+    // =========================================================================
+    // 4. BUDOWA ŚWIATA 3D (TEREN, ZAMKI, DRZEWA, LAWY, SKRZYNIE, NPC)
+    // =========================================================================
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    const obstacles = []; // { x, z, r }
+    const foliageList = [];
+    const fireParticles = [];
+
+    function buildWorldGeometry() {
+      // Główna płaszczyzna świata
+      const groundGeo = new THREE.PlaneGeometry(420, 560, 32, 32);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x263028, roughness: 0.92 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.set(0, 0, -150);
+      ground.receiveShadow = true;
+      worldGroup.add(ground);
+
+      // Kamienny trakt łączący krainy
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.95 });
+      const mainRoad = new THREE.Mesh(new THREE.PlaneGeometry(8, 340), roadMat);
+      mainRoad.rotation.x = -Math.PI / 2;
+      mainRoad.position.set(0, 0.03, -160);
+      mainRoad.receiveShadow = true;
+      worldGroup.add(mainRoad);
+
+      const eastRoad = new THREE.Mesh(new THREE.PlaneGeometry(160, 7), roadMat);
+      eastRoad.rotation.x = -Math.PI / 2;
+      eastRoad.position.set(0, 0.03, -38);
+      worldGroup.add(eastRoad);
+
+      const northCross = new THREE.Mesh(new THREE.PlaneGeometry(160, 7), roadMat);
+      northCross.rotation.x = -Math.PI / 2;
+      northCross.position.set(0, 0.03, -118);
+      worldGroup.add(northCross);
+
+      // Kolorowe kręgi regionów
+      REGIONS.forEach(reg => {
+        const disc = new THREE.Mesh(
+          new THREE.CircleGeometry(reg.rad, 28),
+          new THREE.MeshStandardMaterial({ color: reg.color, roughness: 0.9 })
+        );
+        disc.rotation.x = -Math.PI / 2;
+        disc.position.set(reg.cx, 0.02, reg.cz);
+        disc.receiveShadow = true;
+        worldGroup.add(disc);
+      });
+
+      // Budowle: Płonąca Wioska i Opuszczona Wioska (domki)
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x785a40, roughness: 0.85 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.8 });
+      [
+        [-14, -8], [15, -6], [-16, 12], [14, 14],
+        [-88, -32], [-64, -48], [-86, -50]
+      ].forEach(([hx, hz], idx) => {
+        const house = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(5.5, 4, 5.5), wallMat);
+        body.position.y = 2;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.8, 4), roofMat);
+        roof.position.y = 5.3;
+        roof.rotation.y = Math.PI / 4;
+        roof.castShadow = true;
+        house.add(body, roof);
+        house.position.set(hx, 0, hz);
+        worldGroup.add(house);
+        obstacles.push({ x: hx, z: hz, r: 3.4 });
+
+        // Ogień w płonącej wiosce
+        if (idx < 4) {
+          addCampfire(hx + 2.5, hz + 2.5);
+        }
+      });
+
+      // Zamki: Zamek Królewski (0, -75), Zamek Wroga (-75, -120), Smocza Twierdza (0, -315)
+      buildCastle(0, -75, 0x64748b, 0x1d4ed8);
+      buildCastle(-75, -120, 0x3f3f46, 0x7e22ce);
+      buildCastle(0, -315, 0x1f1218, 0xdc2626);
+
+      // Drzewa w Mrocznym Lesie i Górskiej Przełęczy (animowana roślinność)
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3e2723 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x14532d });
+      for (let i = 0; i < 65; i++) {
+        const ang = (i * 2.399) % (Math.PI * 2);
+        const dist = 10 + (i % 28);
+        const tx = (i < 42 ? 75 : -25) + Math.cos(ang) * dist;
+        const tz = (i < 42 ? -45 : -90) + Math.sin(ang) * dist;
+        if (Math.abs(tx) < 7) continue;
+
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 3.2, 6), trunkMat);
+        trunk.position.y = 1.6;
+        trunk.castShadow = true;
+        const crown = new THREE.Mesh(new THREE.ConeGeometry(2.4, 5.2, 7), leafMat);
+        crown.position.y = 5.2;
+        crown.castShadow = true;
+        tree.add(trunk, crown);
+        tree.position.set(tx, 0, tz);
+        worldGroup.add(tree);
+        foliageList.push({ mesh: crown, phase: i * 0.7 });
+        obstacles.push({ x: tx, z: tz, r: 1.1 });
+      }
+
+      // Wulkaniczne pustkowia (jeziora lawy i skały)
+      const lavaMat = new THREE.MeshBasicMaterial({ color: 0xff4500 });
+      [[-18, -225], [20, -242], [-15, -260], [18, -215]].forEach(([lx, lz]) => {
+        const lava = new THREE.Mesh(new THREE.CircleGeometry(6.5, 16), lavaMat);
+        lava.rotation.x = -Math.PI / 2;
+        lava.position.set(lx, 0.06, lz);
+        worldGroup.add(lava);
+        addCampfire(lx, lz);
+      });
+    }
+
+    function buildCastle(cx, cz, stoneHex, bannerHex) {
+      const stoneMat = new THREE.MeshStandardMaterial({ color: stoneHex, roughness: 0.85 });
+      const bannerMat = new THREE.MeshStandardMaterial({ color: bannerHex, emissive: bannerHex, emissiveIntensity: 0.25 });
+
+      // 4 narożne wieże
+      [[-18, -16], [18, -16], [-18, 16], [18, 16]].forEach(([ox, oz]) => {
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 14, 10), stoneMat);
+        tower.position.set(cx + ox, 7, cz + oz);
+        tower.castShadow = true;
+        tower.receiveShadow = true;
+        worldGroup.add(tower);
+
+        const banner = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4, 2), bannerMat);
+        banner.position.set(cx + ox, 11, cz + oz + 3.5);
+        worldGroup.add(banner);
+
+        obstacles.push({ x: cx + ox, z: cz + oz, r: 3.5 });
+      });
+
+      // Mury boczne i tylny
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(2, 8, 32), stoneMat);
+      leftWall.position.set(cx - 18, 4, cz);
+      leftWall.castShadow = true;
+      worldGroup.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(2, 8, 32), stoneMat);
+      rightWall.position.set(cx + 18, 4, cz);
+      rightWall.castShadow = true;
+      worldGroup.add(rightWall);
+
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(36, 9, 2), stoneMat);
+      backWall.position.set(cx, 4.5, cz - 16);
+      backWall.castShadow = true;
+      worldGroup.add(backWall);
+    }
+
+    function addCampfire(fx, fz) {
+      const flameMat = new THREE.MeshBasicMaterial({ color: 0xff6b00 });
+      for (let i = 0; i < 4; i++) {
+        const p = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), flameMat);
+        p.position.set(fx + (Math.random() - 0.5), 0.5, fz + (Math.random() - 0.5));
+        worldGroup.add(p);
+        fireParticles.push({ mesh: p, bx: fx, bz: fz, offset: i * 1.5 });
+      }
+    }
+
+    buildWorldGeometry();
+
+    // =========================================================================
+    // 5. MODEL 3D RYCERZA (ZBROJA, HEŁM, MIECZ, TARCZA, ŁUK)
+    // =========================================================================
+    function createKnightModel() {
+      const group = new THREE.Group();
+      const armorMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.28 });
+      const goldTrim = new THREE.MeshStandardMaterial({ color: 0xf5c542, metalness: 0.85, roughness: 0.25 });
+      const capeMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 });
+
+      // Tułów
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.45, 0.65), armorMat);
+      torso.position.y = 1.65;
+      torso.castShadow = true;
+      group.add(torso);
+
+      // Peleryna
+      const cape = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.5, 0.1), capeMat);
+      cape.position.set(0, 1.55, 0.38);
+      cape.rotation.x = 0.14;
+      group.add(cape);
+
+      // Głowa i hełm z pióropuszem
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.68, 0.65), armorMat);
+      head.position.y = 2.75;
+      head.castShadow = true;
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.1), goldTrim);
+      visor.position.set(0, 2.76, -0.32);
+      const plume = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.45, 0.55), capeMat);
+      plume.position.set(0, 3.2, 0.05);
+      group.add(head, visor, plume);
+
+      // Nogi
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.95, 0.42), armorMat);
+      legL.position.set(-0.3, 0.48, 0);
+      legL.castShadow = true;
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.95, 0.42), armorMat);
+      legR.position.set(0.3, 0.48, 0);
+      legR.castShadow = true;
+      group.add(legL, legR);
+
+      // Prawa ręka + Miecz
+      const swordPivot = new THREE.Group();
+      swordPivot.position.set(0.75, 2.05, 0);
+      const armR = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.85, 0.34), armorMat);
+      armR.position.set(0, -0.35, 0);
+      const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.14), goldTrim);
+      hilt.position.set(0, -0.75, -0.2);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 1.85), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 }));
+      blade.position.set(0, -0.75, -1.15);
+      blade.castShadow = true;
+      swordPivot.add(armR, hilt, blade);
+      group.add(swordPivot);
+
+      // Lewa ręka + Tarcza
+      const shieldPivot = new THREE.Group();
+      shieldPivot.position.set(-0.75, 1.9, -0.15);
+      const shield = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.15, 0.85), goldTrim);
+      const shieldFace = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.95, 0.65), capeMat);
+      shieldPivot.add(shield, shieldFace);
+      group.add(shieldPivot);
+
+      scene.add(group);
+      return { group, legL, legR, swordPivot, shieldPivot, armorMat, blade };
+    }
+
+    const knightMesh = createKnightModel();
+
+    // =========================================================================
+    // 6. MODELE 3D PRZECIWNIKÓW I 5 RODZAJÓW SMOKÓW
+    // =========================================================================
+    function createEnemyMesh(type, isDragon = false) {
+      const g = new THREE.Group();
+
+      if (!isDragon) {
+        const colors = {
+          goblin: 0x4d7c0f,
+          skeleton: 0xe5e7eb,
+          wolf: 0x57534e,
+          orc: 0x15803d,
+          troll: 0x78350f,
+          darkknight: 0x1e1b4b
+        };
+        const scales = { goblin: 0.8, skeleton: 0.95, wolf: 0.75, orc: 1.2, troll: 1.55, darkknight: 1.15 };
+        const sc = scales[type] || 1.0;
+        const mat = new THREE.MeshStandardMaterial({ color: colors[type] || 0xef4444, roughness: 0.7 });
+
+        if (type === 'wolf') {
+          const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.75, 1.6), mat);
+          body.position.y = 0.65;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.6, 0.7), mat);
+          head.position.set(0, 0.95, -0.95);
+          g.add(body, head);
+        } else {
+          const body = new THREE.Mesh(new THREE.BoxGeometry(0.95 * sc, 1.4 * sc, 0.6 * sc), mat);
+          body.position.y = 1.2 * sc;
+          body.castShadow = true;
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.6 * sc, 0.6 * sc, 0.6 * sc), mat);
+          head.position.y = 2.2 * sc;
+          const club = new THREE.Mesh(new THREE.BoxGeometry(0.18 * sc, 0.18 * sc, 1.4 * sc), new THREE.MeshStandardMaterial({ color: 0x991b1b }));
+          club.position.set(0.65 * sc, 1.3 * sc, -0.6 * sc);
+          g.add(body, head, club);
+        }
+      } else {
+        // SMOK 3D (Skrzydła, szyja, ogon, rogaty łeb)
+        const dColors = {
+          red_dragon: 0xdc2626,
+          ice_dragon: 0x38bdf8,
+          shadow_dragon: 0x3b0764,
+          gold_dragon: 0xeab308,
+          maldrakor: 0x7f1d1d
+        };
+        const dScales = {
+          red_dragon: 1.15,
+          ice_dragon: 1.25,
+          shadow_dragon: 1.35,
+          gold_dragon: 1.45,
+          maldrakor: 1.85
+        };
+        const sc = dScales[type] || 1.2;
+        const dMat = new THREE.MeshStandardMaterial({
+          color: dColors[type] || 0xdc2626,
+          metalness: type === 'gold_dragon' ? 0.8 : 0.35,
+          roughness: 0.4
+        });
+        const wingMat = new THREE.MeshStandardMaterial({
+          color: type === 'maldrakor' ? 0xff4500 : dColors[type],
+          side: THREE.DoubleSide,
+          roughness: 0.6
+        });
+
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(2.1 * sc, 1.7 * sc, 3.6 * sc), dMat);
+        torso.position.y = 2.4 * sc;
+        torso.castShadow = true;
+
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.95 * sc, 2.1 * sc, 1.0 * sc), dMat);
+        neck.position.set(0, 3.6 * sc, -1.9 * sc);
+        neck.rotation.x = 0.35;
+
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.15 * sc, 0.95 * sc, 1.7 * sc), dMat);
+        head.position.set(0, 4.5 * sc, -2.7 * sc);
+
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.65 * sc, 3.5 * sc, 6), dMat);
+        tail.position.set(0, 2.1 * sc, 3.1 * sc);
+        tail.rotation.x = Math.PI / 2;
+
+        const wingL = new THREE.Mesh(new THREE.BoxGeometry(4.2 * sc, 0.14 * sc, 2.3 * sc), wingMat);
+        wingL.position.set(-2.6 * sc, 3.1 * sc, -0.2 * sc);
+
+        const wingR = new THREE.Mesh(new THREE.BoxGeometry(4.2 * sc, 0.14 * sc, 2.3 * sc), wingMat);
+        wingR.position.set(2.6 * sc, 3.1 * sc, -0.2 * sc);
+
+        g.add(torso, neck, head, tail, wingL, wingR);
+        g.userData.wingL = wingL;
+        g.userData.wingR = wingR;
+        g.userData.baseScale = sc;
+      }
+
+      // Pasek życia nad głową wroga
+      const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.22), new THREE.MeshBasicMaterial({ color: 0x111827, side: THREE.DoubleSide }));
+      hpBg.position.y = isDragon ? 7.2 : 3.2;
+      const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 0.16), new THREE.MeshBasicMaterial({ color: 0xff2e4c, side: THREE.DoubleSide }));
+      hpFill.position.z = 0.01;
+      hpBg.add(hpFill);
+      g.add(hpBg);
+      g.userData.hpBg = hpBg;
+      g.userData.hpFill = hpFill;
+
+      scene.add(g);
+      return g;
+    }
+
+    // =========================================================================
+    // 7. OBIEKTY INTERAKTYWNE (SKRZYNIE, STARY MAG, KSIĘŻNICZKA ELENA)
+    // =========================================================================
+    const interactables = [];
+
+    function spawnInteractables() {
+      interactables.forEach(obj => scene.remove(obj.mesh));
+      interactables.length = 0;
+
+      const itemsToPlace = [
+        { id: 'chest_start', type: 'chest', name: 'Skrzynia Straży', x: 6, z: -10, color: 0xf5c542, questReq: 0 },
+        { id: 'npc_mage', type: 'npc', name: 'Stary Mag Aldric', x: 68, z: -38, color: 0x38bdf8, questReq: 3 },
+        { id: 'chest_forest', type: 'chest', name: 'Skarb Leśny', x: 88, z: -55, color: 0xf5c542 },
+        { id: 'chest_pass', type: 'chest', name: 'Skrzynia Górska', x: 82, z: -125, color: 0xf5c542 },
+        { id: 'chest_enemy_castle', type: 'chest', name: 'Legendarna Zbroja Króla', x: -75, z: -128, color: 0xc084fc, questReq: 6 },
+        { id: 'chest_abandoned', type: 'chest', name: 'Ukryty Relikt Wioski', x: -82, z: -42, color: 0xf5c542 },
+        { id: 'chest_volcano', type: 'chest', name: 'Skarb Wulkaniczny', x: 14, z: -245, color: 0xf5c542 },
+        { id: 'npc_elena', type: 'princess', name: 'Księżniczka Elena', x: -8, z: -312, color: 0xf472b6, questReq: 8 }
+      ];
+
+      itemsToPlace.forEach(item => {
+        const g = new THREE.Group();
+        if (item.type === 'chest') {
+          const box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 1.1), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+          box.position.y = 0.5;
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.22, 1.16), new THREE.MeshStandardMaterial({ color: item.color, metalness: 0.8 }));
+          trim.position.y = 0.85;
+          g.add(box, trim);
+        } else {
+          const robe = new THREE.Mesh(new THREE.ConeGeometry(0.75, 2.3, 8), new THREE.MeshStandardMaterial({ color: item.color }));
+          robe.position.y = 1.15;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+          head.position.y = 2.55;
+          g.add(robe, head);
+        }
+        g.position.set(item.x, 0, item.z);
+        scene.add(g);
+        interactables.push({ ...item, mesh: g, opened: false });
+      });
+    }
+
+    // =========================================================================
+    // 8. STAN GRACZA, PRZECIWNIKÓW, POCISKÓW I ZAPISU
+    // =========================================================================
+    let player = null;
+    let enemies = [];
+    let projectiles = [];
+    let isPaused = false;
+    let gameOver = false;
+
+    function createInitialPlayer() {
+      return {
+        x: 0, z: 12, yaw: 0,
+        hp: 120, maxHp: 120,
+        stamina: 100, maxStamina: 100,
+        lvl: 1, xp: 0, nextXp: 100,
+        sp: 1, gold: 30, potions: 3,
+        str: 1, vit: 1,
+        swordLvl: 1, armorLvl: 1, hasRelic: false,
+        questIdx: 0,
+        chestsOpened: 0,
+        kills: 0,
+        sideQuestDone: false,
+        attackTimer: 0,
+        comboStep: 0,
+        heavyMode: false,
+        blocking: false,
+        dodgeTimer: 0,
+        invulnTimer: 0,
+        specCooldown: 0
+      };
+    }
+
+    function spawnWorldEnemies() {
+      enemies.forEach(e => scene.remove(e.mesh));
+      enemies = [];
+
+      const roster = [
+        // Wioska i Zamek Królewski
+        { type: 'goblin', name: 'Zwiadowca Goblinów', x: 0, z: -24, hp: 55, atk: 9, xp: 35, gold: 12 },
+        { type: 'goblin', name: 'Goblin Łupieżca', x: -8, z: -62, hp: 65, atk: 11, xp: 40, gold: 15 },
+        { type: 'skeleton', name: 'Upadły Strażnik', x: 8, z: -78, hp: 85, atk: 14, xp: 50, gold: 18 },
+        // Mroczny Las
+        { type: 'goblin', name: 'Leśny Goblin', x: 42, z: -38, hp: 70, atk: 12, xp: 45, gold: 15 },
+        { type: 'wolf', name: 'Czarny Wilk', x: 62, z: -32, hp: 80, atk: 15, xp: 55, gold: 16 },
+        { type: 'wolf', name: 'Basior Cienia', x: 82, z: -48, hp: 95, atk: 17, xp: 60, gold: 20 },
+        // Górska Przełęcz
+        { type: 'orc', name: 'Ork Wojownik', x: 75, z: -95, hp: 135, atk: 21, xp: 85, gold: 28 },
+        { type: 'troll', name: 'Górski Troll', x: 70, z: -120, hp: 195, atk: 27, xp: 120, gold: 38 },
+        // Jaskinie Smoków - Smok 1
+        { type: 'red_dragon', name: 'Ignis – Czerwony Smok Ognia', x: 0, z: -158, hp: 380, atk: 32, xp: 240, gold: 95, dragon: true, questTrigger: 5 },
+        // Opuszczona Wioska i Zamek Wroga
+        { type: 'skeleton', name: 'Przeklęty Szkielet', x: -55, z: -40, hp: 95, atk: 16, xp: 60, gold: 22 },
+        { type: 'darkknight', name: 'Rycerz Ciemności', x: -75, z: -108, hp: 180, atk: 26, xp: 130, gold: 45 },
+        { type: 'shadow_dragon', name: 'Umbra – Czarny Smok Cienia', x: -75, z: -135, hp: 440, atk: 36, xp: 280, gold: 110, dragon: true },
+        // Lodowy Smok na Przełęczy Północnej
+        { type: 'ice_dragon', name: 'Glacies – Lodowy Smok', x: 45, z: -148, hp: 410, atk: 34, xp: 260, gold: 105, dragon: true },
+        // Wulkaniczne Pustkowia - Złoty Smok Królewski
+        { type: 'orc', name: 'Wulkaniczny Berserker', x: -10, z: -215, hp: 175, atk: 28, xp: 115, gold: 36 },
+        { type: 'gold_dragon', name: 'Aurelius – Złoty Smok Królewski', x: 0, z: -248, hp: 520, atk: 40, xp: 340, gold: 140, dragon: true },
+        // Finałowa Twierdza - Maldrakor
+        { type: 'darkknight', name: 'Gwardzista Maldrakora', x: 10, z: -302, hp: 230, atk: 32, xp: 160, gold: 55 },
+        { type: 'maldrakor', name: 'MALDRAKOR – MROCZNY SMOCZY WŁADCA', x: 0, z: -326, hp: 850, atk: 48, xp: 600, gold: 300, dragon: true, finalBoss: true }
+      ];
+
+      roster.forEach((cfg, idx) => {
+        const mesh = createEnemyMesh(cfg.type, !!cfg.dragon);
+        mesh.position.set(cfg.x, 0, cfg.z);
+        enemies.push({
+          id: idx,
+          ...cfg,
+          maxHp: cfg.hp,
+          homeX: cfg.x,
+          homeZ: cfg.z,
+          x: cfg.x,
+          z: cfg.z,
+          y: 0,
+          atkCd: 0,
+          breathCd: 2.5,
+          phase: 1,
+          dead: false,
+          mesh
+        });
+      });
+    }
+
+    function startNewGame() {
+      initAudio();
+      player = createInitialPlayer();
+      projectiles.forEach(p => scene.remove(p.mesh));
+      projectiles = [];
+      spawnWorldEnemies();
+      spawnInteractables();
+      knightMesh.group.position.set(player.x, 0, player.z);
+      camYaw = 0;
+      isPaused = false;
+      gameOver = false;
+      closeModals();
+      updateHUD();
+      showToast('Witaj Ostatni Rycerzu! Otwórz skrzynię w wiosce.');
+    }
+
+    function saveGame() {
+      if (!player || gameOver) return;
+      const data = {
+        player,
+        openedIds: interactables.filter(i => i.opened).map(i => i.id),
+        deadEnemyIds: enemies.filter(e => e.dead).map(e => e.id)
+      };
+      localStorage.setItem('tlk_dragon_curse_save', JSON.stringify(data));
+    }
+
+    function loadGame() {
+      const raw = localStorage.getItem('tlk_dragon_curse_save');
+      if (!raw) return;
+      initAudio();
+      const data = JSON.parse(raw);
+      player = data.player;
+      projectiles.forEach(p => scene.remove(p.mesh));
+      projectiles = [];
+      spawnWorldEnemies();
+      spawnInteractables();
+
+      interactables.forEach(it => {
+        if (data.openedIds.includes(it.id)) {
+          it.opened = true;
+          if (it.type === 'chest') it.mesh.visible = false;
+        }
+      });
+      enemies.forEach(en => {
+        if (data.deadEnemyIds.includes(en.id)) {
+          en.dead = true;
+          en.mesh.visible = false;
+        }
+      });
+
+      knightMesh.group.position.set(player.x, 0, player.z);
+      isPaused = false;
+      gameOver = false;
+      closeModals();
+      updateHUD();
+      showToast('Wczytano zapisaną przygodę!');
+    }
+
+    if (localStorage.getItem('tlk_dragon_curse_save')) {
+      document.getElementById('loadBtn').style.display = 'block';
+    }
+
+    // =========================================================================
+    // 9. STEROWANIE (DOTYK: JOYSTICK + OBRÓT KAMERY + PRZYCISKI + KLAWIATURA)
+    // =========================================================================
+    let joyVec = { x: 0, y: 0 };
+    let joyTouchId = null;
+    let camYaw = 0;
+    let camTouchId = null;
+    let lastCamTouchX = 0;
+
+    const joyZone = document.getElementById('joyZone');
+    const joyKnob = document.getElementById('joyKnob');
+
+    joyZone.addEventListener('touchstart', e => {
+      e.preventDefault();
+      initAudio();
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      updateJoystick(t.clientX, t.clientY);
+    }, { passive: false });
+
+    joyZone.addEventListener('touchmove', e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) updateJoystick(t.clientX, t.clientY);
+      }
+    }, { passive: false });
+
+    joyZone.addEventListener('touchend', e => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) {
+          joyTouchId = null;
+          joyVec = { x: 0, y: 0 };
+          joyKnob.style.left = '36px';
+          joyKnob.style.top = '36px';
+        }
+      }
+    });
+
+    function updateJoystick(cx, cy) {
+      const rect = joyZone.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      let dx = cx - centerX;
+      let dy = cy - centerY;
+      const maxR = 40;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyKnob.style.left = (36 + dx) + 'px';
+      joyKnob.style.top = (36 + dy) + 'px';
+      joyVec.x = dx / maxR;
+      joyVec.y = dy / maxR;
+    }
+
+    // Obracanie kamery gestem palca na ekranie gry
+    canvas.addEventListener('touchstart', e => {
+      initAudio();
+      if (camTouchId === null && e.changedTouches.length > 0) {
+        camTouchId = e.changedTouches[0].identifier;
+        lastCamTouchX = e.changedTouches[0].clientX;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', e => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === camTouchId) {
+          const dx = t.clientX - lastCamTouchX;
+          lastCamTouchX = t.clientX;
+          camYaw -= dx * 0.0075;
+        }
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', e => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === camTouchId) camTouchId = null;
+      }
+    });
+
+    // Klawiatura (dla wygody na PC)
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'Space') triggerAttack(false);
+      if (e.code === 'KeyF') triggerAttack(true);
+      if (e.code === 'ShiftLeft') triggerDodge();
+      if (e.code === 'KeyE') triggerInteract();
+      if (e.code === 'KeyQ') triggerBow();
+      if (e.code === 'KeyR') triggerSpecial();
+      if (e.code === 'KeyH') usePotion();
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    // Podpięcie przycisków dotykowych
+    function bindBtn(id, downFn, upFn) {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        initAudio();
+        el.classList.add('pressed');
+        if (downFn) downFn();
+      });
+      const release = () => {
+        el.classList.remove('pressed');
+        if (upFn) upFn();
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+      el.addEventListener('pointerleave', release);
+    }
+
+    bindBtn('btnAttack', () => triggerAttack(false));
+    bindBtn('btnHeavy', () => triggerAttack(true));
+    bindBtn('btnBlock', () => { if (player) player.blocking = true; }, () => { if (player) player.blocking = false; });
+    bindBtn('btnDodge', () => triggerDodge());
+    bindBtn('btnBow', () => triggerBow());
+    bindBtn('btnSpec', () => triggerSpecial());
+    bindBtn('btnUse', () => triggerInteract());
+
+    // =========================================================================
+    // 10. AKCJE BOJOWE RYCERZA, EKWIPUNEK I MISJE
+    // =========================================================================
+    function getPlayerAttackPower() {
+      return 16 + player.str * 6 + (player.swordLvl - 1) * 12 + (player.hasRelic ? 15 : 0);
+    }
+
+    function getPlayerDefense() {
+      return (player.armorLvl - 1) * 4 + (player.hasRelic ? 6 : 0);
+    }
+
+    function triggerAttack(isHeavy) {
+      if (!player || isPaused || gameOver || player.attackTimer > 0) return;
+      const stCost = isHeavy ? 24 : 10;
+      if (player.stamina < stCost) { showToast('Za mało energii!'); return; }
+
+      player.stamina -= stCost;
+      player.attackTimer = isHeavy ? 0.42 : 0.26;
+      player.heavyMode = isHeavy;
+      player.comboStep = (player.comboStep + 1) % 3;
+      playSfx('sword');
+
+      const reach = isHeavy ? 5.2 : 4.2;
+      const dmgMult = isHeavy ? 1.75 : (1.0 + player.comboStep * 0.18);
+      const baseDmg = Math.round(getPlayerAttackPower() * dmgMult);
+
+      let hitAny = false;
+      enemies.forEach(en => {
+        if (en.dead) return;
+        const dx = en.x - player.x;
+        const dz = en.z - player.z;
+        const dist = Math.hypot(dx, dz);
+        const hitRadius = reach + (en.dragon ? 2.5 : 0.8);
+        if (dist <= hitRadius) {
+          damageEnemy(en, baseDmg);
+          hitAny = true;
+        }
+      });
+
+      if (hitAny) playSfx('hit');
+    }
+
+    function triggerDodge() {
+      if (!player || isPaused || gameOver || player.dodgeTimer > 0) return;
+      if (player.stamina < 20) { showToast('Za mało energii na unik!'); return; }
+      player.stamina -= 20;
+      player.dodgeTimer = 0.28;
+      player.invulnTimer = 0.45;
+      playSfx('sword');
+    }
+
+    function triggerBow() {
+      if (!player || isPaused || gameOver) return;
+      if (player.stamina < 14) { showToast('Za mało energii na strzał!'); return; }
+      player.stamina -= 14;
+      playSfx('bow');
+
+      const dirX = -Math.sin(player.yaw);
+      const dirZ = -Math.cos(player.yaw);
+      spawnProjectile(player.x + dirX * 1.2, 1.8, player.z + dirZ * 1.2, dirX * 34, dirZ * 34, Math.round(getPlayerAttackPower() * 0.85), true, 0xf5c542);
+    }
+
+    function triggerSpecial() {
+      if (!player || isPaused || gameOver) return;
+      if (player.specCooldown > 0) { showToast(`Moc ładuje się (${player.specCooldown.toFixed(1)}s)`); return; }
+      if (player.stamina < 30) { showToast('Za mało energii na Smoczą Falę!'); return; }
+
+      player.stamina -= 30;
+      player.specCooldown = 6.0;
+      playSfx('magic');
+      showToast('⚡ GNIEW OSTATNIEGO RYCERZA!');
+
+      // Fala uderzeniowa 360° wokół rycerza
+      const wave = new THREE.Mesh(
+        new THREE.RingGeometry(0.8, 7.5, 24),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      wave.rotation.x = -Math.PI / 2;
+      wave.position.set(player.x, 0.25, player.z);
+      scene.add(wave);
+      setTimeout(() => scene.remove(wave), 320);
+
+      const specDmg = Math.round(getPlayerAttackPower() * 2.1);
+      enemies.forEach(en => {
+        if (!en.dead && Math.hypot(en.x - player.x, en.z - player.z) <= 8.5) {
+          damageEnemy(en, specDmg);
+        }
+      });
+    }
+
+    function spawnProjectile(x, y, z, vx, vz, dmg, fromPlayer, colorHex) {
+      const geo = fromPlayer ? new THREE.BoxGeometry(0.14, 0.14, 1.1) : new THREE.SphereGeometry(0.55, 8, 8);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = Math.atan2(-vx, -vz);
+      scene.add(mesh);
+      projectiles.push({ x, y, z, vx, vz, dmg, fromPlayer, life: 1.6, mesh });
+    }
+
+    function damageEnemy(en, dmg) {
+      en.hp = Math.max(0, en.hp - dmg);
+      // Efekt błysku trafienia
+      en.mesh.position.y = 0.35;
+      setTimeout(() => { if (en.mesh) en.mesh.position.y = 0; }, 90);
+
+      if (en.hp <= 0 && !en.dead) {
+        en.dead = true;
+        en.mesh.visible = false;
+        player.xp += en.xp;
+        player.gold += en.gold;
+        player.kills++;
+        playSfx('loot');
+        showToast(`Pokonano: ${en.name} (+${en.gold} 🪙, +${en.xp} XP)`);
+        checkLevelUp();
+        checkQuestProgressAfterKill(en);
+        saveGame();
+      }
+    }
+
+    function checkLevelUp() {
+      while (player.xp >= player.nextXp) {
+        player.xp -= player.nextXp;
+        player.lvl++;
+        player.nextXp = Math.round(player.nextXp * 1.35);
+        player.sp++;
+        player.maxHp += 20;
+        player.hp = player.maxHp;
+        player.stamina = player.maxStamina;
+        showToast(`🎉 AWANS NA POZIOM ${player.lvl}! (+1 PKT Umiejętności)`);
+      }
+    }
+
+    function checkQuestProgressAfterKill(en) {
+      if (player.questIdx === 1 && en.z < -50) advanceQuest(2);
+      if (player.questIdx === 2 && en.type === 'goblin' && en.x > 25) advanceQuest(3);
+      if (player.questIdx === 4 && en.z < -85 && en.x > 40) advanceQuest(5);
+      if (en.questTrigger === 5 && player.questIdx <= 5) advanceQuest(6);
+      if (en.finalBoss) {
+        gameOver = true;
+        localStorage.removeItem('tlk_dragon_curse_save');
+        document.getElementById('endTitle').textContent = '👑 KRÓLESTWO URATOWANE!';
+        document.getElementById('endDesc').textContent =
+          `Pokonałeś mrocznego smoka Maldrakora, uwolniłeś księżniczkę Elenę i zdjąłeś smoczą klątwę z krainy! Osiągnięty poziom: ${player.lvl}.`;
+        document.getElementById('endModal').classList.add('show');
+      }
+    }
+
+    function advanceQuest(nextIdx) {
+      if (nextIdx > player.questIdx && nextIdx < QUESTS.length) {
+        player.questIdx = nextIdx;
+        showToast(`📜 Nowe zadanie: ${QUESTS[nextIdx].title}`);
+      }
+    }
+
+    function triggerInteract() {
+      if (!player || isPaused || gameOver) return;
+      let found = null;
+      for (const it of interactables) {
+        if (Math.hypot(it.x - player.x, it.z - player.z) <= 4.5) {
+          found = it;
+          break;
+        }
+      }
+      if (!found) {
+        showToast('Brak obiektu do interakcji w pobliżu.');
+        return;
+      }
+
+      if (found.type === 'chest') {
+        if (found.opened) { showToast('Ta skrzynia jest już pusta.'); return; }
+        found.opened = true;
+        found.mesh.visible = false;
+        player.chestsOpened++;
+        playSfx('loot');
+
+        if (found.id === 'chest_start') {
+          player.gold += 35;
+          player.potions += 1;
+          showToast('🗡️ Zdobyto Miecz, Tarczę i 35 Złota!');
+          if (player.questIdx === 0) advanceQuest(1);
+        } else if (found.id === 'chest_enemy_castle') {
+          player.armorLvl = Math.max(player.armorLvl, 4);
+          player.maxHp += 60;
+          player.hp = player.maxHp;
+          player.gold += 80;
+          showToast('🛡️ Zdobyto Legendarną Smoczą Zbroję!');
+          if (player.questIdx <= 6) advanceQuest(7);
+        } else {
+          const goldFound = 45 + Math.floor(Math.random() * 35);
+          player.gold += goldFound;
+          player.potions++;
+          showToast(`💰 Otwarto skrzynię! +${goldFound} Złota i Mikstura!`);
+        }
+        saveGame();
+      } else if (found.type === 'npc') {
+        playSfx('magic');
+        player.hp = player.maxHp;
+        player.stamina = player.maxStamina;
+        if (player.questIdx <= 3) {
+          player.sp++;
+          advanceQuest(4);
+          showToast('🧙 Stary Mag uleczył Cię i obdarował +1 PKT Mocy!');
+        } else {
+          showToast('🧙 Stary Mag: „Uważaj na smoki w górach i na północy!”');
+        }
+      } else if (found.type === 'princess') {
+        playSfx('loot');
+        found.opened = true;
+        if (player.questIdx <= 8) {
+          advanceQuest(9);
+          player.hp = player.maxHp;
+          showToast('👸 Uwolniłeś Księżniczkę Elenę! Pokonaj teraz Maldrakora!');
+        } else {
+          showToast('👸 Księżniczka Elena: „Pokonaj Maldrakora, Ostatni Rycerzu!”');
+        }
+      }
+    }
+
+    function usePotion() {
+      if (!player || isPaused || gameOver) return;
+      if (player.potions <= 0) { showToast('Brak mikstur leczenia!'); return; }
+      if (player.hp >= player.maxHp) { showToast('Masz pełne zdrowie.'); return; }
+      player.potions--;
+      player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.65));
+      playSfx('loot');
+      showToast('🧪 Wypito miksturę zdrowia!');
+      updateHUD();
+    }
+
+    // Ekwipunek, rozwój i handel
+    function openCharacterModal() {
+      if (!player) return;
+      isPaused = true;
+      refreshCharacterModal();
+      document.getElementById('charModal').classList.add('show');
+    }
+
+    function refreshCharacterModal() {
+      document.getElementById('mGold').textContent = player.gold;
+      document.getElementById('mSp').textContent = player.sp;
+      document.getElementById('mAtk').textContent = getPlayerAttackPower();
+      document.getElementById('mDef').textContent = getPlayerDefense();
+
+      document.getElementById('statStr').textContent = player.str;
+      document.getElementById('statVit').textContent = player.vit;
+      document.getElementById('btnUpStr').disabled = player.sp <= 0;
+      document.getElementById('btnUpVit').disabled = player.sp <= 0;
+
+      const swCost = player.swordLvl * 45;
+      const arCost = player.armorLvl * 45;
+      document.getElementById('eqSwordName').textContent = `🗡️ ${SWORD_NAMES[Math.min(4, player.swordLvl - 1)]} (Poz. ${player.swordLvl})`;
+      document.getElementById('eqArmorName').textContent = `🛡️ ${ARMOR_NAMES[Math.min(4, player.armorLvl - 1)]} (Poz. ${player.armorLvl})`;
+
+      const btnSw = document.getElementById('btnUpgSword');
+      btnSw.textContent = player.swordLvl >= 5 ? 'MAX POZIOM' : `Ulepsz (${swCost} 🪙)`;
+      btnSw.disabled = player.swordLvl >= 5 || player.gold < swCost;
+
+      const btnAr = document.getElementById('btnUpgArmor');
+      btnAr.textContent = player.armorLvl >= 5 ? 'MAX POZIOM' : `Ulepsz (${arCost} 🪙)`;
+      btnAr.disabled = player.armorLvl >= 5 || player.gold < arCost;
+
+      document.getElementById('mPot').textContent = player.potions;
+      document.getElementById('btnBuyPot').disabled = player.gold < 20;
+
+      document.getElementById('eqRelicName').textContent = player.hasRelic ? '🔮 Smoczy Talizman (AKTYWNY)' : '🔮 Smoczy Talizman (Brak)';
+      const btnRel = document.getElementById('btnBuyRelic');
+      btnRel.textContent = player.hasRelic ? 'POSIADANY' : 'Kup (90 🪙)';
+      btnRel.disabled = player.hasRelic || player.gold < 90;
+
+      if (!player.sideQuestDone && player.chestsOpened >= 6 && player.kills >= 15) {
+        player.sideQuestDone = true;
+        player.gold += 120;
+        player.sp += 2;
+      }
+      document.getElementById('sideQuestText').textContent = player.sideQuestDone
+        ? '✅ ZADANIE POBOCZNE UKOŃCZONE! (+120 Złota i +2 PKT)'
+        : `Otwarte skrzynie: ${player.chestsOpened}/6 • Pokonani wrogowie: ${player.kills}/15 (Nagroda: +120 🪙 i +2 PKT)`;
+    }
+
+    function upgradeStat(type) {
+      if (player.sp <= 0) return;
+      player.sp--;
+      if (type === 'str') player.str++;
+      if (type === 'vit') {
+        player.vit++;
+        player.maxHp += 35;
+        player.hp = player.maxHp;
+      }
+      playSfx('loot');
+      refreshCharacterModal();
+      updateHUD();
+    }
+
+    function buyUpgrade(type) {
+      if (type === 'sword' && player.swordLvl < 5) {
+        const cost = player.swordLvl * 45;
+        if (player.gold < cost) return;
+        player.gold -= cost;
+        player.swordLvl++;
+        playSfx('loot');
+      } else if (type === 'armor' && player.armorLvl < 5) {
+        const cost = player.armorLvl * 45;
+        if (player.gold < cost) return;
+        player.gold -= cost;
+        player.armorLvl++;
+        player.maxHp += 25;
+        player.hp = player.maxHp;
+        playSfx('loot');
+      }
+      refreshCharacterModal();
+      updateHUD();
+    }
+
+    function buyItem(item) {
+      if (item === 'potion' && player.gold >= 20) {
+        player.gold -= 20;
+        player.potions++;
+        playSfx('loot');
+      } else if (item === 'relic' && !player.hasRelic && player.gold >= 90) {
+        player.gold -= 90;
+        player.hasRelic = true;
+        playSfx('magic');
+      }
+      refreshCharacterModal();
+      updateHUD();
+    }
+
+    function togglePause() {
+      if (!player || gameOver) return;
+      isPaused = !isPaused;
+      document.getElementById('pauseModal').classList.toggle('show', isPaused);
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('show'));
+      isPaused = false;
+    }
+
+    let toastTimeout = null;
+    function showToast(text) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = text;
+      el.style.opacity = '1';
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+    }
+
+    // =========================================================================
+    // 11. AKTUALIZACJA HUD, MINIMAPY I PĘTLA SYMULACJI 3D
+    // =========================================================================
+    const miniCanvas = document.getElementById('minimap');
+    const miniCtx = miniCanvas.getContext('2d');
+
+    function updateHUD() {
+      if (!player) return;
+      document.getElementById('hudLvl').textContent = `Poz. ${player.lvl}`;
+      document.getElementById('txtHp').textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
+      document.getElementById('txtPot').textContent = player.potions;
+      document.getElementById('txtGold').textContent = player.gold;
+
+      document.getElementById('barHp').style.width = `${(player.hp / player.maxHp) * 100}%`;
+      document.getElementById('barSt').style.width = `${(player.stamina / player.maxStamina) * 100}%`;
+      document.getElementById('barXp').style.width = `${(player.xp / player.nextXp) * 100}%`;
+
+      // Aktualna kraina
+      let currentReg = REGIONS[0];
+      let minD = 9999;
+      REGIONS.forEach(r => {
+        const d = Math.hypot(player.x - r.cx, player.z - r.cz);
+        if (d < minD) { minD = d; currentReg = r; }
+      });
+      document.getElementById('hudRegion').textContent = `📍 ${currentReg.name}`;
+      scene.fog.color.setHex(currentReg.fog);
+      dirLight.color.setHex(currentReg.light);
+
+      // Sprawdzenie progresu podróży
+      if (player.questIdx === 7 && currentReg.id === 8) advanceQuest(8);
+
+      const q = QUESTS[player.questIdx] || QUESTS[QUESTS.length - 1];
+      document.getElementById('hudQuestTitle').textContent = q.title;
+      document.getElementById('hudQuestDesc').textContent = q.desc;
+    }
+
+    function drawMinimap() {
+      if (!player) return;
+      miniCtx.clearRect(0, 0, 96, 96);
+      miniCtx.fillStyle = '#090d16';
+      miniCtx.fillRect(0, 0, 96, 96);
+
+      const scale = 0.65;
+      const cx = 48, cy = 48;
+
+      // Skrzynie i NPC
+      interactables.forEach(it => {
+        if (it.opened && it.type === 'chest') return;
+        const dx = (it.x - player.x) * scale;
+        const dz = (it.z - player.z) * scale;
+        if (Math.hypot(dx, dz) < 44) {
+          miniCtx.fillStyle = it.type === 'chest' ? '#f5c542' : '#38bdf8';
+          miniCtx.fillRect(cx + dx - 2, cy + dz - 2, 4, 4);
+        }
+      });
+
+      // Wrogowie i smoki
+      enemies.forEach(en => {
+        if (en.dead) return;
+        const dx = (en.x - player.x) * scale;
+        const dz = (en.z - player.z) * scale;
+        if (Math.hypot(dx, dz) < 44) {
+          miniCtx.fillStyle = en.dragon ? '#ff2e4c' : '#f97316';
+          miniCtx.beginPath();
+          miniCtx.arc(cx + dx, cy + dz, en.dragon ? 3.5 : 2, 0, Math.PI * 2);
+          miniCtx.fill();
+        }
+      });
+
+      // Rycerz na środku
+      miniCtx.fillStyle = '#2ecc71';
+      miniCtx.beginPath();
+      miniCtx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+      miniCtx.fill();
+    }
+
+    let lastTime = performance.now();
+    let dayTime = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Animacja roślinności i ognia
+      dayTime += dt;
+      foliageList.forEach(f => {
+        f.mesh.rotation.z = Math.sin(dayTime * 2.2 + f.phase) * 0.06;
+      });
+      fireParticles.forEach(fp => {
+        fp.mesh.position.y = 0.4 + Math.abs(Math.sin(dayTime * 6 + fp.offset)) * 0.9;
+        fp.mesh.rotation.y += dt * 4;
+      });
+
+      // Cykl dnia i nocy
+      const sunFactor = 0.72 + Math.sin(dayTime * 0.08) * 0.35;
+      dirLight.intensity = sunFactor;
+
+      if (player && !isPaused && !gameOver) {
+        // Regeneracja energii i odnowienie mocy
+        player.stamina = Math.min(player.maxStamina, player.stamina + (14 + player.vit * 2.5) * dt);
+        if (player.specCooldown > 0) player.specCooldown = Math.max(0, player.specCooldown - dt);
+        if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+
+        // Wejście ruchu z joysticka lub klawiatury
+        let inX = joyVec.x;
+        let inY = joyVec.y;
+        if (keys['KeyW'] || keys['ArrowUp']) inY = -1;
+        if (keys['KeyS'] || keys['ArrowDown']) inY = 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) inX = -1;
+        if (keys['KeyD'] || keys['ArrowRight']) inX = 1;
+
+        const mag = Math.hypot(inX, inY);
+        let speed = player.dodgeTimer > 0 ? 24 : (player.blocking ? 5.5 : 11.5);
+        if (player.dodgeTimer > 0) player.dodgeTimer = Math.max(0, player.dodgeTimer - dt);
+
+        if (mag > 0.08 || player.dodgeTimer > 0) {
+          const moveForward = player.dodgeTimer > 0 ? -Math.cos(player.yaw) : (inY * Math.cos(camYaw) + inX * Math.sin(camYaw));
+          const moveRight = player.dodgeTimer > 0 ? -Math.sin(player.yaw) : (inX * Math.cos(camYaw) - inY * Math.sin(camYaw));
+          const norm = Math.hypot(moveRight, moveForward) || 1;
+
+          let nextX = player.x + (moveRight / norm) * speed * dt;
+          let nextZ = player.z + (moveForward / norm) * speed * dt;
+
+          // Granice świata i kolizje z budynkami/wieżami
+          nextX = Math.max(-115, Math.min(115, nextX));
+          nextZ = Math.max(-345, Math.min(32, nextZ));
+
+          let blocked = false;
+          for (const ob of obstacles) {
+            if (Math.hypot(nextX - ob.x, nextZ - ob.z) < ob.r + 0.65) {
+              blocked = true;
+              break;
+            }
+          }
+          if (!blocked) {
+            player.x = nextX;
+            player.z = nextZ;
+          }
+
+          if (player.dodgeTimer <= 0) {
+            player.yaw = Math.atan2(-moveRight, -moveForward);
+          }
+
+          // Animacja nóg podczas biegu
+          knightMesh.legL.rotation.x = Math.sin(dayTime * 14) * 0.55;
+          knightMesh.legR.rotation.x = -Math.sin(dayTime * 14) * 0.55;
+        } else {
+          knightMesh.legL.rotation.x = 0;
+          knightMesh.legR.rotation.x = 0;
+        }
+
+        // Animacja miecza i tarczy
+        if (player.attackTimer > 0) {
+          player.attackTimer = Math.max(0, player.attackTimer - dt);
+          knightMesh.swordPivot.rotation.x = -1.6 + Math.sin(player.attackTimer * 18) * 1.4;
+        } else {
+          knightMesh.swordPivot.rotation.x = 0;
+        }
+        knightMesh.shieldPivot.position.z = player.blocking ? -0.55 : -0.15;
+
+        knightMesh.group.position.set(player.x, 0, player.z);
+        knightMesh.group.rotation.y = player.yaw;
+
+        // Kamera trzecioosobowa za plecami rycerza
+        const camDist = 13.5;
+        const camHeight = 8.2;
+        const targetCamX = player.x + Math.sin(camYaw) * camDist;
+        const targetCamZ = player.z + Math.cos(camYaw) * camDist;
+        camera.position.lerp(new THREE.Vector3(targetCamX, camHeight, targetCamZ), 0.14);
+        camera.lookAt(player.x, 1.8, player.z);
+
+        dirLight.position.set(player.x + 30, 60, player.z + 25);
+        dirLight.target.position.set(player.x, 0, player.z);
+        knightLight.position.set(player.x, 3.2, player.z);
+
+        // AI Przeciwników i Smoków
+        let activeBoss = null;
+
+        enemies.forEach(en => {
+          if (en.dead) return;
+          const dx = player.x - en.x;
+          const dz = player.z - en.z;
+          const dist = Math.hypot(dx, dz);
+
+          // Pasek HP wroga zawsze skierowany do kamery
+          en.mesh.userData.hpBg.lookAt(camera.position);
+          en.mesh.userData.hpFill.scale.x = Math.max(0.01, en.hp / en.maxHp);
+
+          // Animacja skrzydeł i lotu smoka
+          if (en.dragon) {
+            const flap = Math.sin(dayTime * 6 + en.id) * 0.42;
+            en.mesh.userData.wingL.rotation.z = flap;
+            en.mesh.userData.wingR.rotation.z = -flap;
+            if (dist < 28) activeBoss = en;
+          }
+
+          if (dist < (en.dragon ? 26 : 18)) {
+            en.mesh.rotation.y = Math.atan2(-dx, -dz);
+            const stopDist = en.dragon ? 5.2 : 2.3;
+
+            if (dist > stopDist) {
+              const spd = en.dragon ? 5.2 : (en.type === 'wolf' ? 7.4 : 4.8);
+              en.x += (dx / dist) * spd * dt;
+              en.z += (dz / dist) * spd * dt;
+              en.mesh.position.set(en.x, 0, en.z);
+            } else {
+              // Atak wręcz wroga
+              en.atkCd -= dt;
+              if (en.atkCd <= 0) {
+                en.atkCd = en.dragon ? 1.5 : 1.35;
+                applyDamageToPlayer(en.atk);
+              }
+            }
+
+            // Smoczy atak żywiołem z dystansu
+            if (en.dragon && dist > 6 && dist < 24) {
+              en.breathCd -= dt;
+              if (en.breathCd <= 0) {
+                en.breathCd = en.hp < en.maxHp * 0.5 ? 2.1 : 3.2; // Faza 2 smoka szybsza!
+                playSfx('dragon');
+                const elemColor = en.type === 'ice_dragon' ? 0x38bdf8 : (en.type === 'shadow_dragon' ? 0xa855f7 : 0xff4500);
+                spawnProjectile(en.x, 3.2, en.z, (dx / dist) * 20, (dz / dist) * 20, Math.round(en.atk * 0.8), false, elemColor);
+              }
+            }
+          }
+        });
+
+        // Pasek życia aktywnego smoka
+        const bossBox = document.getElementById('bossBarBox');
+        if (activeBoss) {
+          bossBox.style.display = 'block';
+          document.getElementById('bossName').textContent = `🐉 ${activeBoss.name}`;
+          document.getElementById('bossHpBar').style.width = `${(activeBoss.hp / activeBoss.maxHp) * 100}%`;
+        } else {
+          bossBox.style.display = 'none';
+        }
+
+        // Pociski (strzały i kule ognia/lodu)
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const p = projectiles[i];
+          p.life -= dt;
+          p.x += p.vx * dt;
+          p.z += p.vz * dt;
+          p.mesh.position.set(p.x, p.y, p.z);
+
+          let remove = p.life <= 0;
+          if (p.fromPlayer) {
+            for (const en of enemies) {
+              if (!en.dead && Math.hypot(en.x - p.x, en.z - p.z) < (en.dragon ? 3.2 : 1.3)) {
+                damageEnemy(en, p.dmg);
+                playSfx('hit');
+                remove = true;
+                break;
+              }
+            }
+          } else {
+            if (Math.hypot(player.x - p.x, player.z - p.z) < 1.35) {
+              applyDamageToPlayer(p.dmg);
+              remove = true;
+            }
+          }
+
+          if (remove) {
+            scene.remove(p.mesh);
+            projectiles.splice(i, 1);
+          }
+        }
+
+        // Obrót skrzyń i znaczników
+        interactables.forEach(it => {
+          if (!it.opened) it.mesh.rotation.y += dt * 1.2;
+        });
+
+        updateHUD();
+        drawMinimap();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    function applyDamageToPlayer(rawDmg) {
+      if (player.invulnTimer > 0 || gameOver) return;
+      let dmg = Math.max(2, rawDmg - getPlayerDefense());
+      if (player.blocking && player.stamina >= 8) {
+        player.stamina -= 8;
+        dmg = Math.max(1, Math.round(dmg * 0.25));
+        playSfx('block');
+      } else {
+        playSfx('hit');
+      }
+
+      player.hp = Math.max(0, player.hp - dmg);
+      if (player.hp <= 0) {
+        gameOver = true;
+        document.getElementById('endTitle').textContent = '💀 POLEGŁEŚ NA POLU BITWY';
+        document.getElementById('endTitle').style.color = 'var(--red)';
+        document.getElementById('endDesc').textContent =
+          'Smocza klątwa pochłonęła królestwo. Wróć do walki i spróbuj ponownie!';
+        document.getElementById('endModal').classList.add('show');
+      }
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
