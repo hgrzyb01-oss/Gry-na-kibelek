@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Skoki Narciarskie – GryNaKibelek</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; min-height: 100vh; background: #0a111f; color: #f3f5f8; overflow: hidden; }
+    body { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; padding: 10px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #1f2d47; }
+    .back-btn, .mute-btn { text-decoration: none; color: #fff; background: #18243b; padding: 6px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; border: none; cursor: pointer; }
+    header h1 { font-size: 1rem; color: #38bdf8; font-weight: 900; letter-spacing: 0.4px; }
+    .hud { display: flex; justify-content: space-between; align-items: center; background: #111b2e; padding: 8px 12px; border-radius: 10px; margin: 8px 0; font-size: 0.82rem; font-weight: 700; border: 1px solid #1e2f4f; }
+    .hud span { color: #38bdf8; font-weight: 800; }
+    .wind-pill { padding: 3px 8px; border-radius: 8px; background: #192844; font-weight: 800; }
+    .wrap { position: relative; flex: 1; width: 100%; min-height: 360px; background: linear-gradient(180deg, #0b1930 0%, #16325c 55%, #dbeafe 100%); border-radius: 14px; border: 1px solid #23385e; overflow: hidden; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .controls-bar { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; margin-top: 8px; }
+    .ctrl-btn { background: #16233b; border: 1px solid #273c63; color: #fff; padding: 14px 8px; border-radius: 12px; font-weight: 900; font-size: 0.9rem; cursor: pointer; text-align: center; }
+    .ctrl-btn:active, .ctrl-btn.pressed { background: #0284c7; border-color: #38bdf8; transform: scale(0.97); }
+    .ctrl-action { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #051324; border: none; }
+    .overlay { position: absolute; inset: 0; background: rgba(7, 13, 25, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 10; }
+    .hidden { display: none !important; }
+    .overlay h2 { font-size: 1.5rem; color: #38bdf8; margin-bottom: 8px; }
+    .overlay p { color: #94a3b8; font-size: 0.86rem; margin-bottom: 14px; line-height: 1.4; }
+    .hill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-bottom: 14px; }
+    .hill-btn { background: #142138; border: 1px solid #283f69; color: #e2e8f0; padding: 10px 8px; border-radius: 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .hill-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.2); color: #fff; }
+    .btn-start { width: 100%; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101f; border: none; padding: 14px; border-radius: 12px; font-size: 1rem; font-weight: 900; cursor: pointer; }
+    .score-card { background: #132038; border: 1px solid #283f69; border-radius: 12px; padding: 12px; width: 100%; margin-bottom: 14px; }
+    .judges-row { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .judge-box { background: #0c1526; border: 1px solid #2a4068; padding: 4px 7px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; color: #fbbf24; }
+    .judge-box.dropped { opacity: 0.4; text-decoration: line-through; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="back-btn">⬅ Menu</a>
+    <h1>⛷️ SKOKI NARCIARSKIE</h1>
+    <button class="mute-btn" id="muteBtn">🔊</button>
+  </header>
+
+  <div class="hud">
+    <div>Skocznia: <span id="hillNameHud">K-125</span></div>
+    <div class="wind-pill" id="windHud">🌬️ +0.5 m/s</div>
+    <div>Rekord: <span id="bestHud">0.0m</span></div>
+  </div>
+
+  <div class="wrap" id="wrap">
+    <canvas id="c"></canvas>
+
+    <!-- Ekran wyboru skoczni -->
+    <div class="overlay" id="startBox">
+      <h2>⛷️ PUCHAR SKOKÓW</h2>
+      <p>1. <b>AKCJA</b>: Rusz z belki<br>2. <b>AKCJA</b> na progu: Wybicie<br>3. <b>DZIÓB / GÓRA</b>: Balans w locie<br>4. <b>AKCJA</b> nad ziemią: Telemark!</p>
+      <div class="hill-grid" id="hillGrid">
+        <button class="hill-btn active" data-idx="0">🇵🇱 Zakopane<br><small>K-125 (HS 140)</small></button>
+        <button class="hill-btn" data-idx="1">🇵🇱 Wisła<br><small>K-120 (HS 134)</small></button>
+        <button class="hill-btn" data-idx="2">🇸🇮 Planica<br><small>K-200 (HS 240)</small></button>
+        <button class="hill-btn" data-idx="3">🇳🇴 Vikersund<br><small>K-225 (HS 240)</small></button>
+      </div>
+      <button class="btn-start" id="startBtn">▶ USIĄDŹ NA BELCE</button>
+    </div>
+
+    <!-- Ekran wyników skoku -->
+    <div class="overlay hidden" id="resultBox">
+      <h2 id="resTitle">PIĘKNY SKOK!</h2>
+      <div class="score-card">
+        <div style="font-size:1.8rem; font-weight:900; color:#38bdf8;" id="resDist">134.5 m</div>
+        <div style="font-size:0.85rem; color:#94a3b8; margin-top:2px;" id="resStyleInfo">Lądowanie: Telemark</div>
+        <div class="judges-row" id="judgesRow"></div>
+        <div style="margin-top:10px; font-size:1.1rem; font-weight:900; color:#2ed573;" id="resTotal">Nota łączna: 142.8 pkt</div>
+      </div>
+      <button class="btn-start" id="nextJumpBtn">🔄 KOLEJNY SKOK</button>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <button class="ctrl-btn" id="btnUp">⬆️ DZIÓB<br><small>(Lewo)</small></button>
+    <button class="ctrl-btn ctrl-action" id="btnAction">🚀 AKCJA<br><small>(Spacja)</small></button>
+    <button class="ctrl-btn" id="btnDown">⬇️ POŁÓŻ<br><small>(Prawo)</small></button>
+  </div>
+
+  <script>
+    // === DŹWIĘKI WEB AUDIO API ===
+    let audioCtx = null, muted = false;
+    document.getElementById('muteBtn').onclick = function() {
+      muted = !muted;
+      this.textContent = muted ? '🔇' : '🔊';
+    };
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freqStart, freqEnd, dur, type = 'sine', vol = 0.2) {
+      if (muted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    // === KONFIGURACJA SKOCZNI ===
+    const HILLS = [
+      { name: 'Zakopane K-125', kPoint: 125, hs: 140, baseSpeed: 91, gravity: 9.8, key: 'gnk_sj_best_0' },
+      { name: 'Wisła K-120', kPoint: 120, hs: 134, baseSpeed: 89, gravity: 9.9, key: 'gnk_sj_best_1' },
+      { name: 'Planica K-200', kPoint: 200, hs: 240, baseSpeed: 103, gravity: 8.4, key: 'gnk_sj_best_2' },
+      { name: 'Vikersund K-225', kPoint: 225, hs: 240, baseSpeed: 106, gravity: 8.1, key: 'gnk_sj_best_3' }
+    ];
+
+    let selectedHillIdx = 0;
+    document.querySelectorAll('.hill-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.hill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedHillIdx = parseInt(btn.dataset.idx, 10);
+        updateBestHud();
+      };
+    });
+
+    function getBest() {
+      return parseFloat(localStorage.getItem(HILLS[selectedHillIdx].key) || '0');
+    }
+    function setBest(val) {
+      localStorage.setItem(HILLS[selectedHillIdx].key, val.toFixed(1));
+    }
+    function updateBestHud() {
+      const h = HILLS[selectedHillIdx];
+      document.getElementById('hillNameHud').textContent = `K-${h.kPoint}`;
+      document.getElementById('bestHud').textContent = getBest().toFixed(1) + 'm';
+    }
+    updateBestHud();
+
+    // === SILNIK SKOKÓW ===
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+    let W = 360, H = 440;
+
+    function resize() {
+      W = canvas.width = wrap.clientWidth || 360;
+      H = canvas.height = wrap.clientHeight || 440;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Stany: 'menu', 'gate', 'inrun', 'flight', 'landed'
+    let state = 'menu';
+    let wind = 0.5;
+    let jumper = {
+      x: 0, y: 0, vx: 0, vy: 0,
+      angle: 0, // kąt narciarza w radianach
+      takeoffBonus: 0,
+      telemarkReady: false,
+      landedType: 'telemark', // 'telemark', 'twofoot', 'crash'
+      distance: 0,
+      trail: []
+    };
+
+    let holdUp = false, holdDown = false, raf = null;
+
+    // Geometria profilu skoczni (współrzędne świata)
+    // Rozbieg od x = -220 do x = 0 (próg na x = 0, y = 0)
+    function getInrunY(x) {
+      if (x >= 0) return 0;
+      const t = Math.abs(x) / 220;
+      return -(Math.pow(t, 1.55) * 105);
+    }
+
+    // Zeskok od x = 0 w prawo
+    function getLandingY(x) {
+      if (x <= 0) return 6;
+      const h = HILLS[selectedHillIdx];
+      const scale = h.kPoint / 125;
+      return 6 + Math.pow(x / scale, 1.13) * 0.62;
+    }
+
+    function rollWind() {
+      wind = parseFloat(((Math.random() * 4.4) - 1.8).toFixed(1));
+      const el = document.getElementById('windHud');
+      if (wind >= 0) {
+        el.textContent = `🌬️ +${wind.toFixed(1)} m/s (pod narty)`;
+        el.style.color = '#2ed573';
+      } else {
+        el.textContent = `🌬️ ${wind.toFixed(1)} m/s (w plecy)`;
+        el.style.color = '#ff7b00';
+      }
+    }
+
+    function prepareJump() {
+      initAudio();
+      resize();
+      updateBestHud();
+      rollWind();
+
+      jumper = {
+        x: -220,
+        y: getInrunY(-220),
+        vx: 0,
+        vy: 0,
+        angle: 0.42,
+        takeoffBonus: 0,
+        telemarkReady: false,
+        landedType: 'telemark',
+        distance: 0,
+        trail: []
+      };
+
+      state = 'gate';
+      document.getElementById('startBox').classList.add('hidden');
+      document.getElementById('resultBox').classList.add('hidden');
+      document.getElementById('btnAction').innerHTML = '🚀 RUSZAJ!<br><small>(Spacja)</small>';
+
+      cancelAnimationFrame(raf);
+      lastTime = performance.now();
+      loop(lastTime);
+    }
+
+    function handleAction() {
+      initAudio();
+      if (state === 'gate') {
+        state = 'inrun';
+        jumper.vx = 18;
+        playTone(660, 880, 0.14, 'triangle', 0.22);
+        document.getElementById('btnAction').innerHTML = '⬆️ WYBIJ SIĘ!<br><small>(Na progu)</small>';
+      } else if (state === 'inrun') {
+        // Ocena timingu wybicia (próg jest na x = 0)
+        const distToEdge = Math.abs(jumper.x);
+        if (distToEdge <= 26) {
+          const accuracy = Math.max(0, 1 - distToEdge / 26);
+          jumper.takeoffBonus = 0.65 + accuracy * 0.55;
+          jumper.vy = -(16 + accuracy * 11);
+          jumper.angle = -0.18;
+          state = 'flight';
+          playTone(220, 520, 0.18, 'sawtooth', 0.22);
+          document.getElementById('btnAction').innerHTML = '🎿 TELEMARK!<br><small>(Przed ziemią)</small>';
+        } else {
+          // Za wczesne wybicie na rozbiegu lekko spowalnia
+          jumper.vx *= 0.92;
+          playTone(150, 90, 0.12, 'sawtooth', 0.18);
+        }
+      } else if (state === 'flight') {
+        // Przygotowanie telemarku tuż przed lądowaniem
+        const groundY = getLandingY(jumper.x);
+        const heightAbove = groundY - jumper.y;
+        if (heightAbove < 38) {
+          jumper.telemarkReady = true;
+          playTone(540, 720, 0.1, 'sine', 0.18);
+        }
+      }
+    }
+
+    // Obsługa przycisków i klawiatury
+    document.getElementById('startBtn').onclick = prepareJump;
+    document.getElementById('nextJumpBtn').onclick = prepareJump;
+    document.getElementById('btnAction').addEventListener('pointerdown', e => { e.preventDefault(); handleAction(); });
+
+    const btnUp = document.getElementById('btnUp');
+    const btnDown = document.getElementById('btnDown');
+    btnUp.addEventListener('pointerdown', e => { e.preventDefault(); holdUp = true; btnUp.classList.add('pressed'); });
+    window.addEventListener('pointerup', () => { holdUp = false; holdDown = false; btnUp.classList.remove('pressed'); btnDown.classList.remove('pressed'); });
+    btnDown.addEventListener('pointerdown', e => { e.preventDefault(); holdDown = true; btnDown.classList.add('pressed'); });
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space') { e.preventDefault(); handleAction(); }
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') holdUp = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') holdDown = true;
+    });
+    window.addEventListener('keyup', e => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') holdUp = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') holdDown = false;
+    });
+
+    function finishJump() {
+      state = 'landed';
+      const h = HILLS[selectedHillIdx];
+      const scale = h.kPoint / 125;
+      const distMeters = parseFloat((jumper.x / (scale * 2.15)).toFixed(1));
+      jumper.distance = Math.max(40, distMeters);
+
+      // Ocena lądowania
+      const angleDeg = (jumper.angle * 180) / Math.PI;
+      if (Math.abs(angleDeg - 18) > 34) {
+        jumper.landedType = 'crash';
+        playTone(130, 42, 0.35, 'sawtooth', 0.3);
+      } else if (jumper.telemarkReady) {
+        jumper.landedType = 'telemark';
+        playTone(523, 1046, 0.25, 'triangle', 0.25);
+      } else {
+        jumper.landedType = 'twofoot';
+        playTone(440, 660, 0.2, 'triangle', 0.2);
+      }
+
+      // Obliczanie not sędziowskich (5 sędziów, odrzucana skrajna min i max)
+      let baseNote = jumper.landedType === 'crash' ? 11.5 : (jumper.landedType === 'telemark' ? 19.0 : 17.5);
+      const judges = [];
+      for (let i = 0; i < 5; i++) {
+        const variance = (Math.floor(Math.random() * 3) - 1) * 0.5;
+        judges.push(Math.max(8.0, Math.min(20.0, baseNote + variance)));
+      }
+      const sorted = [...judges].sort((a, b) => a - b);
+      const stylePoints = sorted[1] + sorted[2] + sorted[3];
+
+      // Punkty za odległość (60 pkt za punkt K + 1.8 pkt/m na dużej, 1.2 pkt/m na mamucie)
+      const meterVal = h.kPoint >= 180 ? 1.2 : 1.8;
+      const distPoints = 60 + (jumper.distance - h.kPoint) * meterVal;
+      const windComp = -wind * 4.5;
+      const totalScore = Math.max(0, distPoints + stylePoints + windComp);
+
+      if (jumper.landedType !== 'crash' && jumper.distance > getBest()) {
+        setBest(jumper.distance);
+        updateBestHud();
+      }
+
+      setTimeout(() => {
+        document.getElementById('resTitle').textContent =
+          jumper.landedType === 'crash' ? 'UPADEK PRZY LĄDOWANIU! 💥' :
+          (jumper.distance >= h.hs ? '🔥 REKORD SKOCZNI!' : '✅ ZALICZONY SKOK!');
+        document.getElementById('resDist').textContent = `${jumper.distance.toFixed(1)} m`;
+        document.getElementById('resStyleInfo').textContent =
+          jumper.landedType === 'crash' ? 'Upadek (-7 pkt za styl)' :
+          (jumper.landedType === 'telemark' ? 'Lądowanie: Czysty Telemark!' : 'Lądowanie: Na dwie nogi');
+
+        let minIdx = judges.indexOf(sorted[0]);
+        let maxIdx = judges.lastIndexOf(sorted[4]);
+        document.getElementById('judgesRow').innerHTML = judges.map((n, i) =>
+          `<div class="judge-box ${i === minIdx || i === maxIdx ? 'dropped' : ''}">${n.toFixed(1)}</div>`
+        ).join('');
+
+        document.getElementById('resTotal').textContent = `Nota łączna: ${totalScore.toFixed(1)} pkt`;
+        document.getElementById('resultBox').classList.remove('hidden');
+      }, 650);
+    }
+
+    // === PĘTLA FIZYKI I RYSOWANIA ===
+    let lastTime = 0;
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+      lastTime = now;
+
+      const h = HILLS[selectedHillIdx];
+
+      if (state === 'inrun') {
+        const targetV = h.baseSpeed * 1.12;
+        jumper.vx += (targetV - jumper.vx) * 1.8 * dt;
+        jumper.x += jumper.vx * dt;
+        jumper.y = getInrunY(jumper.x);
+        jumper.angle = 0.42;
+
+        // Spóźnione wybicie na końcu progu
+        if (jumper.x >= 0) {
+          jumper.x = 0;
+          jumper.y = 0;
+          jumper.vy = -8; // słabe wybicie
+          jumper.angle = 0.05;
+          state = 'flight';
+          document.getElementById('btnAction').innerHTML = '🎿 TELEMARK!<br><small>(Przed ziemią)</small>';
+        }
+      } else if (state === 'flight') {
+        // Sterowanie kątem narciarza
+        if (holdUp) jumper.angle -= 1.65 * dt;
+        if (holdDown) jumper.angle += 1.65 * dt;
+        // Naturalny opór powietrza powoli opuszcza dzioby nart
+        jumper.angle += 0.32 * dt;
+        jumper.angle = Math.max(-0.65, Math.min(0.85, jumper.angle));
+
+        // Idealny kąt aerodynamiczny to ok. -0.15 rad (-8 stopni)
+        const aeroDiff = Math.abs(jumper.angle - (-0.15));
+        const aeroEfficiency = Math.max(0, 1 - aeroDiff * 1.5);
+        const windLift = wind * 1.45 * aeroEfficiency;
+
+        jumper.vx -= (0.8 + aeroDiff * 4.5) * dt;
+        jumper.vy += (h.gravity * 2.35 - aeroEfficiency * 7.2 - windLift) * dt;
+
+        jumper.x += jumper.vx * dt;
+        jumper.y += jumper.vy * dt;
+
+        jumper.trail.push({ x: jumper.x, y: jumper.y });
+        if (jumper.trail.length > 35) jumper.trail.shift();
+
+        const groundY = getLandingY(jumper.x);
+        if (jumper.y >= groundY) {
+          jumper.y = groundY;
+          finishJump();
+        }
+      }
+
+      drawScene();
+      if (state !== 'menu') raf = requestAnimationFrame(loop);
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Kamera podąża za skoczkiem
+      const camX = jumper.x - W * 0.28;
+      const camY = jumper.y - H * 0.45;
+
+      // Góry w tle (paralaksa)
+      ctx.fillStyle = 'rgba(15, 29, 54, 0.65)';
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let sx = 0; sx <= W + 60; sx += 60) {
+        const peak = Math.sin((sx + camX * 0.15) * 0.012) * 55 + 140;
+        ctx.lineTo(sx, H - peak);
+      }
+      ctx.lineTo(W, H);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      // Rozbieg (wieża startowa)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      for (let x = -230; x <= 0; x += 10) {
+        const y = getInrunY(x);
+        if (x === -230) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Zielona strefa wybicia na progu
+      ctx.strokeStyle = '#2ed573';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-26, getInrunY(-26));
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+
+      // Zeskok pokryty śniegiem
+      ctx.fillStyle = '#f1f5f9';
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      for (let x = 0; x <= 650; x += 12) {
+        ctx.lineTo(x, getLandingY(x));
+      }
+      ctx.lineTo(650, 900);
+      ctx.lineTo(0, 900);
+      ctx.closePath();
+      ctx.fill();
+
+      // Linie punktu K oraz HS na zeskoku
+      const h = HILLS[selectedHillIdx];
+      const scale = h.kPoint / 125;
+      const kX = h.kPoint * scale * 2.15;
+      const hsX = h.hs * scale * 2.15;
+
+      // Linia K (czerwona)
+      ctx.strokeStyle = '#ff4757';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(kX, getLandingY(kX));
+      ctx.lineTo(kX - 18, getLandingY(kX) + 32);
+      ctx.stroke();
+      ctx.fillStyle = '#ff4757';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(`K-${h.kPoint}`, kX - 24, getLandingY(kX) + 46);
+
+      // Linia HS (niebieska)
+      ctx.strokeStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.moveTo(hsX, getLandingY(hsX));
+      ctx.lineTo(hsX - 18, getLandingY(hsX) + 32);
+      ctx.stroke();
+      ctx.fillStyle = '#0284c7';
+      ctx.fillText(`HS-${h.hs}`, hsX - 24, getLandingY(hsX) + 46);
+
+      // Smuga aerodynamiczna w locie
+      if (jumper.trail.length > 1) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        jumper.trail.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+      }
+
+      // Rysowanie skoczka i nart
+      ctx.save();
+      ctx.translate(jumper.x, jumper.y);
+      ctx.rotate(jumper.angle);
+
+      // Narty
+      ctx.fillStyle = '#ff7b00';
+      ctx.fillRect(-16, -3, 34, 3);
+
+      // Sylwetka skoczka
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-6, -15, 10, 12);
+      // Kask
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(3, -17, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      ctx.restore();
+
+      // Wskaźnik aerodynamiki podczas lotu (HUD na ekranie)
+      if (state === 'flight') {
+        const barW = 140, barH = 10;
+        const bx = (W - barW) / 2, by = 18;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+        ctx.fillRect(bx, by, barW, barH);
+        // Zielona strefa idealnego lotu
+        ctx.fillStyle = '#2ed573';
+        ctx.fillRect(bx + barW * 0.25, by, barW * 0.25, barH);
+        // Pozycja skoczka na pasku
+        const norm = (jumper.angle + 0.65) / 1.5;
+        const px = bx + Math.max(0, Math.min(1, norm)) * barW;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px - 2, by - 3, 4, barH + 6);
+      }
+    }
+  </script>
+</body>
+</html>
