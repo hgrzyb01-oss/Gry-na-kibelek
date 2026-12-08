@@ -14,35 +14,35 @@
     </header>
 
     <main id="menu-screen" class="games-grid">
-        <a href="gra1.html" class="game-card">
+        <a href="gra1.html" class="game-card" onclick="zliczGre('Gra 1 (gra1.html)')">
             <div class="game-icon">🎮</div>
             <h2>Gra 1</h2>
             <p>Kliknij, aby uruchomić pierwszą grę.</p>
             <span class="play-btn">Graj</span>
         </a>
 
-        <a href="gra2.html" class="game-card">
+        <a href="gra2.html" class="game-card" onclick="zliczGre('Gra 2 (gra2.html)')">
             <div class="game-icon">🕹️</div>
             <h2>Gra 2</h2>
             <p>Kliknij, aby uruchomić drugą grę.</p>
             <span class="play-btn">Graj</span>
         </a>
 
-        <a href="gra3.html" class="game-card">
+        <a href="gra3.html" class="game-card" onclick="zliczGre('Gra 3 (gra3.html)')">
             <div class="game-icon">🎲</div>
             <h2>Gra 3</h2>
             <p>Kliknij, aby uruchomić trzecią grę.</p>
             <span class="play-btn">Graj</span>
         </a>
 
-        <a href="gra4.html" class="game-card">
+        <a href="gra4.html" class="game-card" onclick="zliczGre('Gra 4 (gra4.html)')">
             <div class="game-icon">🚀</div>
             <h2>Gra 4</h2>
             <p>Kliknij, aby uruchomić czwartą grę.</p>
             <span class="play-btn">Graj</span>
         </a>
 
-        <a href="gra5.html" class="game-card">
+        <a href="gra5.html" class="game-card" onclick="zliczGre('Gra 5 (gra5.html)')">
             <div class="game-icon">🏆</div>
             <h2>Gra 5</h2>
             <p>Kliknij, aby uruchomić piątą grę.</p>
@@ -60,6 +60,20 @@
     <footer>
         <p>Stworzone z myślą o relaksie • GitHub Pages</p>
     </footer>
+
+    <!-- Prywatny licznik wejść i kliknięć (GoatCounter) -->
+    <script data-goatcounter="https://grynakibelek.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <script>
+        function zliczGre(nazwaGry) {
+            if (window.goatcounter && window.goatcounter.count) {
+                window.goatcounter.count({
+                    path: 'otwarcie-gry/' + nazwaGry,
+                    title: 'Otwarcie: ' + nazwaGry,
+                    event: true
+                });
+            }
+        }
+    </script>
 
 </body>
 </html>
