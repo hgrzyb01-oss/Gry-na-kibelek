@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Karcianki – GryNaKibelek</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --card-bg: #1a1e26;
+      --surface: #232834;
+      --accent: #00d2ff;
+      --accent-orange: #ff7b00;
+      --text: #f3f5f8;
+      --muted: #8f98a8;
+      --red: #ff4757;
+      --green: #2ed573;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px;
+      user-select: none;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px 12px;
+      border-bottom: 1px solid #262b36;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stats-pill {
+      background: var(--surface);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stats-pill span {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    /* Nawigacja gier */
+    .game-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid #2b313e;
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.18), rgba(255, 123, 0, 0.18));
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 12px rgba(0, 210, 255, 0.15);
+    }
+
+    /* Stół do gry */
+    .board {
+      flex: 1;
+      background: var(--card-bg);
+      border-radius: 18px;
+      border: 1px solid #272d3a;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-bar {
+      background: var(--surface);
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      border-left: 3px solid var(--accent);
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bot-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 4px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .bot-cards-visual {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-back {
+      width: 18px;
+      height: 26px;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      border: 1px solid #4b7bec;
+      border-radius: 4px;
+    }
+
+    /* Środek stołu */
+    .table-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      margin: 14px 0;
+      min-height: 125px;
+    }
+
+    /* Karty */
+    .playing-card {
+      width: 74px;
+      height: 108px;
+      background: #ffffff;
+      color: #111;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      font-weight: 800;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .playing-card.red {
+      color: #d63031;
+    }
+
+    .playing-card.back {
+      background: repeating-linear-gradient(
+        45deg,
+        #192a56,
+        #192a56 8px,
+        #273c75 8px,
+        #273c75 16px
+      );
+      border: 2px solid #487eb0;
+      color: transparent;
+      cursor: pointer;
+    }
+
+    .playing-card .top-val {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .playing-card .center-suit {
+      font-size: 1.9rem;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .playing-card .bot-val {
+      font-size: 1rem;
+      line-height: 1;
+      transform: rotate(180deg);
+    }
+
+    /* Ręka gracza */
+    .hand-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 4px 6px;
+      scrollbar-width: none;
+    }
+    .hand-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hand-card {
+      cursor: pointer;
+    }
+
+    .hand-card.playable {
+      border: 2px solid var(--accent);
+      transform: translateY(-6px);
+      box-shadow: 0 8px 18px rgba(0, 210, 255, 0.35);
+    }
+
+    .hand-card.selected {
+      border: 2px solid var(--accent-orange);
+      transform: translateY(-10px);
+      box-shadow: 0 8px 18px rgba(255, 123, 0, 0.45);
+    }
+
+    /* Przyciski akcji na dole (pod kciuk) */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 14px 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--surface);
+      transition: transform 0.1s ease, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0099ff, #00d2ff);
+      color: #081018;
+    }
+
+    .btn-orange {
+      background: linear-gradient(135deg, #ff6b00, #ff9f1a);
+      color: #140a00;
+    }
+
+    .btn-makao {
+      background: linear-gradient(135deg, #ff4757, #ff6b81);
+      animation: pulse 1.2s infinite;
+    }
+
+    .btn-full {
+      grid-column: span 2;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    /* Modal wyboru żądania (As / Walet w Makao) */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 12, 16, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+
+    .demand-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .demand-btn {
+      background: var(--surface);
+      border: 1px solid #3a4252;
+      color: var(--text);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .badge-info {
+      font-size: 0.78rem;
+      background: rgba(255, 123, 0, 0.18);
+      color: var(--accent-orange);
+      border: 1px solid var(--accent-orange);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🚽 KARCIANKI NA KIBELEK</h1>
+    <div class="stats-pill">Wygrane: <span id="winsCount">0</span></div>
+  </header>
+
+  <nav class="game-tabs">
+    <button class="tab-btn active" onclick="switchGame('makao')">🃏 Makao</button>
+    <button class="tab-btn" onclick="switchGame('wojna')">⚔️ Wojna</button>
+    <button class="tab-btn" onclick="switchGame('pan')">👑 Pan</button>
+  </nav>
+
+  <main class="board" id="board">
+    <!-- Zawartość renderowana dynamicznie przez JS -->
+  </main>
+
+  <script>
+    // === STATYSTYKI W LOCALSTORAGE ===
+    let wins = parseInt(localStorage.getItem('gnk_card_wins') || '0', 10);
+    const winsEl = document.getElementById('winsCount');
+    winsEl.textContent = wins;
+
+    function addWin() {
+      wins++;
+      localStorage.setItem('gnk_card_wins', wins);
+      winsEl.textContent = wins;
+    }
+
+    // === WSPÓLNE NARZĘDZIA KART ===
+    const SUITS = [
+      { id: 'H', symbol: '♥', color: 'red', name: 'Kier' },
+      { id: 'D', symbol: '♦', color: 'red', name: 'Karo' },
+      { id: 'S', symbol: '♠', color: 'black', name: 'Pik' },
+      { id: 'C', symbol: '♣', color: 'black', name: 'Trefl' }
+    ];
+
+    const RANKS_52 = [
+      { r: '2', v: 2 }, { r: '3', v: 3 }, { r: '4', v: 4 }, { r: '5', v: 5 },
+      { r: '6', v: 6 }, { r: '7', v: 7 }, { r: '8', v: 8 }, { r: '9', v: 9 },
+      { r: '10', v: 10 }, { r: 'J', v: 11 }, { r: 'Q', v: 12 }, { r: 'K', v: 13 }, { r: 'A', v: 14 }
+    ];
+
+    const RANKS_24 = [
+      { r: '9', v: 9 }, { r: '10', v: 10 }, { r: 'J', v: 11 },
+      { r: 'Q', v: 12 }, { r: 'K', v: 13 }, { r: 'A', v: 14 }
+    ];
+
+    function createDeck(ranksList) {
+      const deck = [];
+      for (const s of SUITS) {
+        for (const rk of ranksList) {
+          deck.push({
+            rank: rk.r,
+            value: rk.v,
+            suit: s.id,
+            symbol: s.symbol,
+            color: s.color
+          });
+        }
+      }
+      return shuffle(deck);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderCardHTML(card, extraClass = '', onclickAttr = '') {
+      if (!card) return `<div class="playing-card back" ${onclickAttr}></div>`;
+      return `
+        <div class="playing-card ${card.color} ${extraClass}" ${onclickAttr}>
+          <div class="top-val">${card.rank}${card.symbol}</div>
+          <div class="center-suit">${card.symbol}</div>
+          <div class="bot-val">${card.rank}${card.symbol}</div>
+        </div>
+      `;
+    }
+
+    let currentGame = 'makao';
+
+    function switchGame(game) {
+      currentGame = game;
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active',
+          (idx === 0 && game === 'makao') ||
+          (idx === 1 && game === 'wojna') ||
+          (idx === 2 && game === 'pan')
+        );
+      });
+      if (game === 'makao') initMakao();
+      if (game === 'wojna') initWojna();
+      if (game === 'pan') initPan();
+    }
+
+    // =========================================================
+    // 1. GRA: MAKAO (1 vs Bot)
+    // =========================================================
+    let makao = {};
+
+    function initMakao() {
+      const deck = createDeck(RANKS_52);
+      // Pierwsza karta na stole musi być niefunkcyjna (5-10)
+      let firstIdx = deck.findIndex(c => ['5', '6', '7', '8', '9', '10'].includes(c.rank));
+      const topCard = deck.splice(firstIdx, 1)[0];
+
+      makao = {
+        deck,
+        pile: [topCard],
+        player: deck.splice(0, 5),
+        bot: deck.splice(0, 5),
+        turn: 'player',
+        drawPenalty: 0,
+        skipTurns: 0,
+        demandedRank: null,
+        demandedSuit: null,
+        saidMakao: false,
+        gameOver: false,
+        msg: 'Twój ruch! Zagraj pasującą kartę lub dobierz.'
+      };
+      renderMakao();
+    }
+
+    function isBattleCard(card) {
+      return card.rank === '2' || card.rank === '3' ||
+        (card.rank === 'K' && (card.suit === 'H' || card.suit === 'S'));
+    }
+
+    function canPlayMakao(card) {
+      const top = makao.pile[makao.pile.length - 1];
+
+      // Aktywna kara dobierania (2, 3, Król Kier/Pik)
+      if (makao.drawPenalty > 0) {
+        if (!isBattleCard(card)) return false;
+        return card.rank === top.rank || card.suit === top.suit;
+      }
+
+      // Aktywna kara postoju (4)
+      if (makao.skipTurns > 0) {
+        return card.rank === '4';
+      }
+
+      // Dama na wszystko / wszystko na Damę (gdy nie ma kar ani żądań)
+      if (!makao.demandedRank && !makao.demandedSuit) {
+        if (card.rank === 'Q' || top.rank === 'Q') return true;
+      }
+
+      // Żądanie Waleta
+      if (makao.demandedRank) {
+        return card.rank === makao.demandedRank || card.rank === 'J';
+      }
+
+      // Żądanie Asa
+      if (makao.demandedSuit) {
+        return card.suit === makao.demandedSuit || card.rank === 'A';
+      }
+
+      return card.suit === top.suit || card.rank === top.rank;
+    }
+
+    function refillMakaoDeck() {
+      if (makao.deck.length === 0 && makao.pile.length > 1) {
+        const top = makao.pile.pop();
+        makao.deck = shuffle(makao.pile);
+        makao.pile = [top];
+      }
+    }
+
+    function drawCardsFor(who, count) {
+      for (let i = 0; i < count; i++) {
+        refillMakaoDeck();
+        if (makao.deck.length > 0) {
+          makao[who].push(makao.deck.pop());
+        }
+      }
+    }
+
+    function playMakaoCard(index) {
+      if (makao.turn !== 'player' || makao.gameOver) return;
+      const card = makao.player[index];
+      if (!canPlayMakao(card)) {
+        makao.msg = 'Ta karta tutaj nie pasuje!';
+        renderMakao();
+        return;
+      }
+
+      // Kara za brak kliknięcia MAKAO przy 2 kartach przed zagraniem
+      let forgotMakao = (makao.player.length === 2 && !makao.saidMakao);
+
+      makao.player.splice(index, 1);
+      makao.pile.push(card);
+
+      if (forgotMakao) {
+        drawCardsFor('player', 5);
+        makao.msg = 'Zapomniałeś kliknąć MAKAO! +5 kart kary 😅';
+      }
+      makao.saidMakao = false;
+
+      // Czyszczenie żądań jeśli zagrano właściwą kartę
+      if (makao.demandedRank && card.rank === makao.demandedRank) makao.demandedRank = null;
+      if (makao.demandedSuit && card.suit === makao.demandedSuit) makao.demandedSuit = null;
+
+      // Efekty kart funkcyjnych
+      if (card.rank === '2') makao.drawPenalty += 2;
+      else if (card.rank === '3') makao.drawPenalty += 3;
+      else if (card.rank === 'K' && (card.suit === 'H' || card.suit === 'S')) makao.drawPenalty += 5;
+      else if (card.rank === '4') makao.skipTurns += 1;
+
+      if (makao.player.length === 0) {
+        makao.gameOver = true;
+        makao.msg = '🎉 WYGRAŁEŚ W MAKAO!';
+        addWin();
+        renderMakao();
+        return;
+      }
+
+      // Walet lub As otwiera wybór żądania
+      if (card.rank === 'J') {
+        openMakaoModal('jack');
+        return;
+      }
+      if (card.rank === 'A') {
+        openMakaoModal('ace');
+        return;
+      }
+
+      makao.turn = 'bot';
+      makao.msg = 'Ruch przeciwnika...';
+      renderMakao();
+      setTimeout(botMakaoTurn, 750);
+    }
+
+    function openMakaoModal(type) {
+      renderMakao();
+      const modal = document.getElementById('makaoModal');
+      const title = document.getElementById('makaoModalTitle');
+      const grid = document.getElementById('makaoModalGrid');
+      modal.classList.add('show');
+
+      if (type === 'jack') {
+        title.textContent = 'Walet – żądasz figury:';
+        const figs = ['5', '6', '7', '8', '9', '10', 'Brak'];
+        grid.innerHTML = figs.map(f =>
+          `<button class="demand-btn" onclick="selectMakaoDemand('rank', '${f}')">${f}</button>`
+        ).join('');
+      } else {
+        title.textContent = 'As – zmieniasz kolor na:';
+        grid.innerHTML = SUITS.map(s =>
+          `<button class="demand-btn" style="color:${s.color === 'red' ? '#ff4757' : '#fff'}" onclick="selectMakaoDemand('suit', '${s.id}')">${s.symbol} ${s.name}</button>`
+        ).join('');
+      }
+    }
+
+    function selectMakaoDemand(type, val) {
+      if (type === 'rank') {
+        makao.demandedRank = (val === 'Brak') ? null : val;
+        makao.demandedSuit = null;
+      } else {
+        makao.demandedSuit = val;
+        makao.demandedRank = null;
+      }
+      makao.turn = 'bot';
+      makao.msg = 'Ruch przeciwnika...';
+      renderMakao();
+      setTimeout(botMakaoTurn, 750);
+    }
+
+    function playerDrawMakao() {
+      if (makao.turn !== 'player' || makao.gameOver) return;
+
+      if (makao.skipTurns > 0) {
+        makao.msg = `Stoisz kolejkę! (Pozostało: ${makao.skipTurns - 1})`;
+        makao.skipTurns = 0;
+      } else if (makao.drawPenalty > 0) {
+        drawCardsFor('player', makao.drawPenalty);
+        makao.msg = `Dobrałeś ${makao.drawPenalty} kart karnych.`;
+        makao.drawPenalty = 0;
+      } else {
+        drawCardsFor('player', 1);
+        makao.msg = 'Dobrałeś 1 kartę.';
+      }
+
+      makao.saidMakao = false;
+      makao.turn = 'bot';
+      renderMakao();
+      setTimeout(botMakaoTurn, 750);
+    }
+
+    function botMakaoTurn() {
+      if (makao.gameOver) return;
+      const validIdx = makao.bot.findIndex(c => canPlayMakao(c));
+
+      if (validIdx !== -1) {
+        const card = makao.bot.splice(validIdx, 1)[0];
+        makao.pile.push(card);
+
+        if (makao.demandedRank && card.rank === makao.demandedRank) makao.demandedRank = null;
+        if (makao.demandedSuit && card.suit === makao.demandedSuit) makao.demandedSuit = null;
+
+        if (card.rank === '2') makao.drawPenalty += 2;
+        else if (card.rank === '3') makao.drawPenalty += 3;
+        else if (card.rank === 'K' && (card.suit === 'H' || card.suit === 'S')) makao.drawPenalty += 5;
+        else if (card.rank === '4') makao.skipTurns += 1;
+        else if (card.rank === 'J') {
+          const nonFunc = makao.bot.find(c => ['5','6','7','8','9','10'].includes(c.rank));
+          makao.demandedRank = nonFunc ? nonFunc.rank : null;
+        } else if (card.rank === 'A') {
+          makao.demandedSuit = makao.bot[0] ? makao.bot[0].suit : 'H';
+        }
+
+        if (makao.bot.length === 0) {
+          makao.gameOver = true;
+          makao.msg = '💀 Bot wygrał! Spróbuj rewanżu.';
+          renderMakao();
+          return;
+        }
+        makao.msg = makao.bot.length === 1 ? 'Bot krzyczy: MAKAO! Twój ruch.' : 'Bot zagrał kartę. Twój ruch!';
+      } else {
+        if (makao.skipTurns > 0) {
+          makao.skipTurns = 0;
+          makao.msg = 'Bot stoi kolejkę! Twój ruch.';
+        } else if (makao.drawPenalty > 0) {
+          drawCardsFor('bot', makao.drawPenalty);
+          makao.msg = `Bot dobrał ${makao.drawPenalty} kart! Twój ruch.`;
+          makao.drawPenalty = 0;
+        } else {
+          drawCardsFor('bot', 1);
+          makao.msg = 'Bot dobrał kartę. Twój ruch.';
+        }
+      }
+
+      makao.turn = 'player';
+      renderMakao();
+    }
+
+    function renderMakao() {
+      const top = makao.pile[makao.pile.length - 1];
+      let activeBadge = '';
+      if (makao.drawPenalty > 0) activeBadge = `<span class="badge-info">Kara: +${makao.drawPenalty} kart</span>`;
+      else if (makao.skipTurns > 0) activeBadge = `<span class="badge-info">Stop: ${makao.skipTurns} kol.</span>`;
+      else if (makao.demandedRank) activeBadge = `<span class="badge-info">Żądanie: ${makao.demandedRank}</span>`;
+      else if (makao.demandedSuit) {
+        const sObj = SUITS.find(s => s.id === makao.demandedSuit);
+        activeBadge = `<span class="badge-info">Kolor: ${sObj.symbol}</span>`;
+      }
+
+      const showMakaoBtn = makao.player.length === 2 && !makao.saidMakao && !makao.gameOver;
+
+      document.getElementById('board').innerHTML = `
+        <div class="bot-area">
+          <span>🤖 Przeciwnik (${makao.bot.length})</span>
+          <div class="bot-cards-visual">
+            ${makao.bot.map(() => '<div class="mini-back"></div>').join('')}
+          </div>
+        </div>
+
+        <div class="status-bar">${makao.msg}</div>
+
+        <div class="table-center">
+          ${renderCardHTML(null, '', 'onclick="playerDrawMakao()"')}
+          ${renderCardHTML(top)}
+        </div>
+
+        <div style="text-align:center; min-height:24px;">${activeBadge}</div>
+
+        <div class="hand-scroll">
+          ${makao.player.map((c, i) =>
+            renderCardHTML(c, `hand-card ${canPlayMakao(c) && makao.turn === 'player' ? 'playable' : ''}`, `onclick="playMakaoCard(${i})"`)
+          ).join('')}
+        </div>
+
+        <div class="controls">
+          ${makao.gameOver
+            ? `<button class="btn btn-primary btn-full" onclick="initMakao()">🔄 Zagraj ponownie</button>`
+            : `
+              <button class="btn btn-primary" onclick="playerDrawMakao()">
+                ${makao.skipTurns > 0 ? '⏸️ Stój kolejkę' : (makao.drawPenalty > 0 ? `📥 Weź +${makao.drawPenalty}` : '📥 Dobierz kartę')}
+              </button>
+              ${showMakaoBtn
+                ? `<button class="btn btn-makao" onclick="makao.saidMakao=true; renderMakao();">🔥 MAKAO!</button>`
+                : `<button class="btn" onclick="initMakao()">🔄 Nowe rozdanie</button>`
+              }
+            `
+          }
+        </div>
+
+        <div class="modal-overlay" id="makaoModal">
+          <div class="modal-title" id="makaoModalTitle"></div>
+          <div class="demand-grid" id="makaoModalGrid"></div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 2. GRA: WOJNA (Błyskawiczna)
+    // =========================================================
+    let wojna = {};
+
+    function initWojna() {
+      const deck = createDeck(RANKS_52);
+      wojna = {
+        playerDeck: deck.slice(0, 26),
+        botDeck: deck.slice(26, 52),
+        playerCard: null,
+        botCard: null,
+        pot: [],
+        isWar: false,
+        gameOver: false,
+        msg: 'Kliknij „Wyłóż kartę”, aby zacząć bitwę!'
+      };
+      renderWojna();
+    }
+
+    function stepWojna() {
+      if (wojna.gameOver) return;
+
+      // Jeśli toczy się wojna, dokładamy po 1 zakrytej karcie do puli i wykładamy kolejną
+      if (wojna.isWar) {
+        if (wojna.playerDeck.length < 2) {
+          wojna.gameOver = true;
+          wojna.msg = '💀 Zabrakło Ci kart na wojnę! Bot wygrywa.';
+          renderWojna();
+          return;
+        }
+        if (wojna.botDeck.length < 2) {
+          wojna.gameOver = true;
+          wojna.msg = '🎉 Bot nie ma kart na wojnę! WYGRAŁEŚ!';
+          addWin();
+          renderWojna();
+          return;
+        }
+        wojna.pot.push(wojna.playerDeck.shift(), wojna.botDeck.shift());
+      }
+
+      if (wojna.playerDeck.length === 0 || wojna.botDeck.length === 0) {
+        wojna.gameOver = true;
+        if (wojna.playerDeck.length > 0) {
+          wojna.msg = '🎉 Zgarnąłeś całą talię! ZWYCIĘSTWO!';
+          addWin();
+        } else {
+          wojna.msg = '💀 Bot zgarnął wszystkie karty!';
+        }
+        renderWojna();
+        return;
+      }
+
+      const pCard = wojna.playerDeck.shift();
+      const bCard = wojna.botDeck.shift();
+      wojna.playerCard = pCard;
+      wojna.botCard = bCard;
+      wojna.pot.push(pCard, bCard);
+
+      if (pCard.value > bCard.value) {
+        wojna.playerDeck.push(...shuffle(wojna.pot));
+        wojna.pot = [];
+        wojna.isWar = false;
+        wojna.msg = `✅ Twój ${pCard.rank}${pCard.symbol} bije ${bCard.rank}${bCard.symbol}!`;
+      } else if (bCard.value > pCard.value) {
+        wojna.botDeck.push(...shuffle(wojna.pot));
+        wojna.pot = [];
+        wojna.isWar = false;
+        wojna.msg = `❌ Bot (${bCard.rank}${bCard.symbol}) bierze pulę!`;
+      } else {
+        wojna.isWar = true;
+        wojna.msg = `⚔️ WOJNA! Remis (${pCard.rank}) – kliknij, by wyłożyć zakrytą i decydującą!`;
+      }
+
+      if (wojna.playerDeck.length === 0 || wojna.botDeck.length === 0) {
+        wojna.gameOver = true;
+        if (wojna.playerDeck.length > 0) {
+          wojna.msg = '🎉 Zgarnąłeś całą talię! ZWYCIĘSTWO!';
+          addWin();
+        } else {
+          wojna.msg = '💀 Bot zgarnął wszystkie karty!';
+        }
+      }
+
+      renderWojna();
+    }
+
+    function renderWojna() {
+      const pCount = wojna.playerDeck.length;
+      const bCount = wojna.botDeck.length;
+      const pct = Math.round((pCount / 52) * 100);
+
+      document.getElementById('board').innerHTML = `
+        <div class="bot-area">
+          <span>🤖 Talia bota: <strong>${bCount}</strong> kart</span>
+          <span>Twoja talia: <strong>${pCount}</strong> kart</span>
+        </div>
+
+        <div style="background:#232834; height:8px; border-radius:6px; overflow:hidden; margin:4px 0 8px;">
+          <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, #00d2ff, #2ed573); transition:width 0.2s;"></div>
+        </div>
+
+        <div class="status-bar">${wojna.msg}</div>
+
+        <div class="table-center" style="gap:24px;">
+          <div style="text-align:center;">
+            <div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;">BOT</div>
+            ${wojna.botCard ? renderCardHTML(wojna.botCard) : renderCardHTML(null)}
+          </div>
+          <div style="font-weight:900; color:var(--accent-orange); font-size:1.2rem;">VS</div>
+          <div style="text-align:center;">
+            <div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;">TY</div>
+            ${wojna.playerCard ? renderCardHTML(wojna.playerCard) : renderCardHTML(null)}
+          </div>
+        </div>
+
+        <div style="text-align:center; font-size:0.82rem; color:var(--muted);">
+          ${wojna.pot.length > 0 ? `🔥 W puli wojennej: <strong>${wojna.pot.length}</strong> kart` : 'Szybka bitwa na 52 karty'}
+        </div>
+
+        <div class="controls">
+          ${wojna.gameOver
+            ? `<button class="btn btn-primary btn-full" onclick="initWojna()">🔄 Nowa Wojna</button>`
+            : `
+              <button class="btn ${wojna.isWar ? 'btn-orange' : 'btn-primary'} btn-full" onclick="stepWojna()">
+                ${wojna.isWar ? '⚔️ ROZSTRZYGNIJ WOJNĘ!' : '🃏 Wyłóż kartę'}
+              </button>
+            `
+          }
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 3. GRA: PAN (1 vs Bot, talia 24 karty: 9 - As)
+    // =========================================================
+    let pan = {};
+
+    function initPan() {
+      const deck = createDeck(RANKS_24);
+      const nineHeartsIdx = deck.findIndex(c => c.rank === '9' && c.suit === 'H');
+      const nineHearts = deck.splice(nineHeartsIdx, 1)[0];
+
+      const player = deck.splice(0, 11);
+      const bot = deck.splice(0, 12);
+
+      // Gracz zaczyna kładąc 9 Kier na start
+      pan = {
+        pile: [nineHearts],
+        player: sortPanHand(player),
+        bot: sortPanHand(bot),
+        selected: [],
+        turn: 'bot',
+        gameOver: false,
+        msg: 'Zaczynasz od 9♥! Ruch przeciwnika...'
+      };
+      renderPan();
+      setTimeout(botPanTurn, 850);
+    }
+
+    function sortPanHand(hand) {
+      return hand.sort((a, b) => a.value - b.value);
+    }
+
+    function toggleSelectPan(idx) {
+      if (pan.turn !== 'player' || pan.gameOver) return;
+      const card = pan.player[idx];
+      const top = pan.pile[pan.pile.length - 1];
+
+      if (card.value < top.value) {
+        pan.msg = `Musisz położyć kartę równą lub wyższą od ${top.rank}!`;
+        renderPan();
+        return;
+      }
+
+      const pos = pan.selected.indexOf(idx);
+      if (pos !== -1) {
+        pan.selected.splice(pos, 1);
+      } else {
+        // Można zaznaczyć wiele kart tylko tej samej figury
+        if (pan.selected.length > 0) {
+          const firstRank = pan.player[pan.selected[0]].rank;
+          if (card.rank !== firstRank) {
+            pan.selected = [idx];
+          } else {
+            pan.selected.push(idx);
+          }
+        } else {
+          pan.selected.push(idx);
+        }
+      }
+      renderPan();
+    }
+
+    function playSelectedPan() {
+      if (pan.turn !== 'player' || pan.selected.length === 0 || pan.gameOver) return;
+      const count = pan.selected.length;
+      if (count !== 1 && count !== 4) {
+        pan.msg = 'W Pana kładziesz 1 kartę albo 4 jednakowe naraz!';
+        renderPan();
+        return;
+      }
+
+      const sortedIdx = [...pan.selected].sort((a, b) => b - a);
+      const played = [];
+      for (const i of sortedIdx) {
+        played.push(pan.player.splice(i, 1)[0]);
+      }
+      pan.pile.push(...played);
+      pan.selected = [];
+
+      if (pan.player.length === 0) {
+        pan.gameOver = true;
+        pan.msg = '🎉 Pozbyłeś się wszystkich kart! WYGRAŁEŚ W PANA!';
+        addWin();
+        renderPan();
+        return;
+      }
+
+      pan.turn = 'bot';
+      pan.msg = `Zagrałeś ${played[0].rank} (x${count}). Ruch bota...`;
+      renderPan();
+      setTimeout(botPanTurn, 800);
+    }
+
+    function takeThreePan() {
+      if (pan.turn !== 'player' || pan.gameOver) return;
+      if (pan.pile.length <= 1) {
+        pan.msg = 'Nie można zabrać ostatniej 9♥ ze stosu!';
+        renderPan();
+        return;
+      }
+      const toTake = Math.min(3, pan.pile.length - 1);
+      const taken = pan.pile.splice(pan.pile.length - toTake, toTake);
+      pan.player = sortPanHand([...pan.player, ...taken]);
+      pan.selected = [];
+      pan.turn = 'bot';
+      pan.msg = `Zabrałeś ${toTake} kart(y) ze stosu. Ruch bota...`;
+      renderPan();
+      setTimeout(botPanTurn, 800);
+    }
+
+    function botPanTurn() {
+      if (pan.gameOver) return;
+      const top = pan.pile[pan.pile.length - 1];
+      const validIdx = pan.bot.findIndex(c => c.value >= top.value);
+
+      if (validIdx !== -1) {
+        const card = pan.bot.splice(validIdx, 1)[0];
+        pan.pile.push(card);
+
+        if (pan.bot.length === 0) {
+          pan.gameOver = true;
+          pan.msg = '💀 Bot pozbył się wszystkich kart! Zostałeś Panem.';
+          renderPan();
+          return;
+        }
+        pan.msg = `Bot położył ${card.rank}${card.symbol}. Twój ruch!`;
+      } else {
+        if (pan.pile.length > 1) {
+          const toTake = Math.min(3, pan.pile.length - 1);
+          const taken = pan.pile.splice(pan.pile.length - toTake, toTake);
+          pan.bot = sortPanHand([...pan.bot, ...taken]);
+          pan.msg = `Bot nie miał ruchu i wziął ${toTake} kart(y)! Twój ruch.`;
+        } else {
+          pan.msg = 'Bot pasuje. Twój ruch!';
+        }
+      }
+
+      pan.turn = 'player';
+      renderPan();
+    }
+
+    function renderPan() {
+      const top = pan.pile[pan.pile.length - 1];
+
+      document.getElementById('board').innerHTML = `
+        <div class="bot-area">
+          <span>🤖 Przeciwnik (${pan.bot.length})</span>
+          <div class="bot-cards-visual">
+            ${pan.bot.map(() => '<div class="mini-back"></div>').join('')}
+          </div>
+        </div>
+
+        <div class="status-bar">${pan.msg}</div>
+
+        <div class="table-center">
+          <div style="text-align:center;">
+            ${renderCardHTML(top)}
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:6px;">Na stosie: ${pan.pile.length}</div>
+          </div>
+        </div>
+
+        <div class="hand-scroll">
+          ${pan.player.map((c, i) => {
+            const isSel = pan.selected.includes(i);
+            const canPlay = c.value >= top.value && pan.turn === 'player';
+            return renderCardHTML(
+              c,
+              `hand-card ${isSel ? 'selected' : (canPlay ? 'playable' : '')}`,
+              `onclick="toggleSelectPan(${i})"`
+            );
+          }).join('')}
+        </div>
+
+        <div class="controls">
+          ${pan.gameOver
+            ? `<button class="btn btn-primary btn-full" onclick="initPan()">🔄 Nowe rozdanie</button>`
+            : `
+              <button class="btn btn-primary" onclick="playSelectedPan()">
+                ⬆️ Zagraj (${pan.selected.length})
+              </button>
+              <button class="btn btn-orange" onclick="takeThreePan()">
+                📥 Weź 3 karty
+              </button>
+            `
+          }
+        </div>
+      `;
+    }
+
+    // Start od Makao
+    initMakao();
+  </script>
+</body>
+</html>
