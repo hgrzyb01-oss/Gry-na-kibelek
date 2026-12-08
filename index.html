@@ -6,7 +6,92 @@
     <title>Gry Na Kibelek 🚽</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        a.game-card { text-decoration: none; }
+        a.game-card {
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        a.game-card.hidden-card {
+            display: none !important;
+        }
+        /* Pasek kategorii */
+        .category-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 900px;
+            margin: 0 auto 1.2rem;
+            padding: 0 1rem;
+        }
+        .cat-btn {
+            background: #1a1f2b;
+            border: 1px solid #2c3547;
+            color: #9aa5b8;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .cat-btn:hover, .cat-btn.active {
+            background: linear-gradient(135deg, #0099ff, #00d2ff);
+            border-color: #00d2ff;
+            color: #061018;
+            box-shadow: 0 4px 12px rgba(0, 210, 255, 0.25);
+        }
+        /* Etykieta kategorii na kafelku */
+        .cat-tag {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 9px;
+            border-radius: 8px;
+            background: rgba(0, 210, 255, 0.12);
+            color: #00d2ff;
+            border: 1px solid rgba(0, 210, 255, 0.25);
+            margin-bottom: 8px;
+        }
+        /* System ocen 1-5 gwiazdek */
+        .rating-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin: 10px 0 12px;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            z-index: 2;
+        }
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            line-height: 1;
+            cursor: pointer;
+            color: #3d4659;
+            padding: 2px;
+            transition: transform 0.12s ease, color 0.12s ease;
+        }
+        .star-btn.filled {
+            color: #ffdd00;
+            text-shadow: 0 0 8px rgba(255, 221, 0, 0.45);
+        }
+        .star-btn:active {
+            transform: scale(1.25);
+        }
+        .rating-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #9aa5b8;
+            margin-left: 6px;
+        }
     </style>
 </head>
 <body>
@@ -16,85 +101,175 @@
         <p>Szybkie rundy na krótkie posiedzenia</p>
     </header>
 
+    <!-- Pasek filtrowania kategorii -->
+    <nav class="category-bar" aria-label="Kategorie gier">
+        <button class="cat-btn active" onclick="filtrujKategorie('all', this)">🔥 Wszystkie (12)</button>
+        <button class="cat-btn" onclick="filtrujKategorie('akcja', this)">🔫 Akcja / 3D</button>
+        <button class="cat-btn" onclick="filtrujKategorie('zrecznosciowe', this)">🕹️ Zręcznościowe</button>
+        <button class="cat-btn" onclick="filtrujKategorie('karcianki', this)">🃏 Karcianki</button>
+        <button class="cat-btn" onclick="filtrujKategorie('strategia', this)">☣️ Strategia / Sport</button>
+        <button class="cat-btn" onclick="filtrujKategorie('inne', this)">💉 Horror / Inne</button>
+    </nav>
+
     <main id="menu-screen" class="games-grid">
-        <a href="gra1.html" class="game-card" onclick="zliczGre('Xanaxar (gra1.html)')">
-            <div class="game-icon">💉</div>
-            <h2>Xanaxar</h2>
-            <p>Oddział Ostatniej Igły – przetrwaj nocny dyżur!</p>
-            <span class="play-btn">Graj</span>
+        <a href="gra1.html" class="game-card" data-category="inne" data-game-id="gra1" onclick="zliczGre('Xanaxar (gra1.html)')">
+            <div>
+                <span class="cat-tag">Horror / Fabuła</span>
+                <div class="game-icon">💉</div>
+                <h2>Xanaxar</h2>
+                <p>Oddział Ostatniej Igły – przetrwaj nocny dyżur!</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
 
-        <a href="gra2.html" class="game-card" onclick="zliczGre('Gra 2 (gra2.html)')">
-            <div class="game-icon">🕹️</div>
-            <h2>Szpital</h2>
-            <p>Kliknij, aby uruchomić drugą grę.</p>
-            <span class="play-btn">Graj</span>
+        <a href="gra2.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra2" onclick="zliczGre('Gra 2 (gra2.html)')">
+            <div>
+                <span class="cat-tag">Zręcznościowa</span>
+                <div class="game-icon">🕹️</div>
+                <h2>Gra 2</h2>
+                <p>Kliknij, aby uruchomić drugą grę.</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
 
-        <a href="gra3.html" class="game-card" onclick="zliczGre('Gra 3 (gra3.html)')">
-            <div class="game-icon">🎲</div>
-            <h2>Escape</h2></h2>
-            <p>Kliknij, aby uruchomić trzecią grę.</p>
-            <span class="play-btn">Graj</span>
+        <a href="gra3.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra3" onclick="zliczGre('Gra 3 (gra3.html)')">
+            <div>
+                <span class="cat-tag">Zręcznościowa</span>
+                <div class="game-icon">🎲</div>
+                <h2>Gra 3</h2>
+                <p>Kliknij, aby uruchomić trzecią grę.</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
 
-        <a href="gra4.html" class="game-card" onclick="zliczGre('Gra 4 (gra4.html)')">
-            <div class="game-icon">🚀</div>
-            <h2>Lost World 3D</h2>
-            <p>Kliknij, aby uruchomić czwartą grę.</p>
-            <span class="play-btn">Graj</span>
+        <a href="gra4.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra4" onclick="zliczGre('Gra 4 (gra4.html)')">
+            <div>
+                <span class="cat-tag">Zręcznościowa</span>
+                <div class="game-icon">🚀</div>
+                <h2>Gra 4</h2>
+                <p>Kliknij, aby uruchomić czwartą grę.</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
 
-        <a href="gra5.html" class="game-card" onclick="zliczGre('Gra 5 (gra5.html)')">
-            <div class="game-icon">🏆</div>
-            <h2>Tank Commander - Total War</h2>
-            <p>Kliknij, aby uruchomić piątą grę.</p>
-            <span class="play-btn">Graj</span>
+        <a href="gra5.html" class="game-card" data-category="inne" data-game-id="gra5" onclick="zliczGre('Gra 5 (gra5.html)')">
+            <div>
+                <span class="cat-tag">Klasyk</span>
+                <div class="game-icon">🏆</div>
+                <h2>Gra 5</h2>
+                <p>Kliknij, aby uruchomić piątą grę.</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
 
-        <a href="gra6.html" class="game-card" onclick="zliczGre('Karcianki (gra6.html)')">
-            <div class="game-icon">🃏</div>
-            <h2>Karcianki</h2>
-            <p>Makao, Wojna i Pan 1 na 1 z botem!</p>
-            <span class="play-btn">Graj</span>
+        <a href="gra6.html" class="game-card" data-category="karcianki" data-game-id="gra6" onclick="zliczGre('Karcianki (gra6.html)')">
+            <div>
+                <span class="cat-tag">Karcianki</span>
+                <div class="game-icon">🃏</div>
+                <h2>Karcianki</h2>
+                <p>Makao, Wojna i Pan 1 na 1 z botem!</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
 
-        <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="game-card" onclick="zliczGre('Kosmiczny Patrol (Space-shooter)')">
-            <div class="game-icon">🛸</div>
-            <h2>Kosmiczny Patrol</h2>
-            <p>Strzelanka kosmiczna z falami wrogów i ulepszeniami.</p>
-            <span class="play-btn">Graj</span>
+        <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="game-card" data-category="akcja" data-game-id="gra7" onclick="zliczGre('Kosmiczny Patrol (Space-shooter)')">
+            <div>
+                <span class="cat-tag">Akcja / Kosmos</span>
+                <div class="game-icon">🛸</div>
+                <h2>Kosmiczny Patrol</h2>
+                <p>Strzelanka kosmiczna z falami wrogów i ulepszeniami.</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
 
-        <a href="gra8.html" class="game-card" onclick="zliczGre('Żabka na Pasach (gra8.html)')">
-            <div class="game-icon">🐸</div>
-            <h2>Żabka na Pasach</h2>
-            <p>Przeprowadź żabkę przez ruchliwą autostradę i łap muchy!</p>
-            <span class="play-btn">Graj</span>
+        <a href="gra8.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra8" onclick="zliczGre('Żabka na Pasach (gra8.html)')">
+            <div>
+                <span class="cat-tag">Zręcznościowa</span>
+                <div class="game-icon">🐸</div>
+                <h2>Żabka na Pasach</h2>
+                <p>Przeprowadź żabkę przez ruchliwą autostradę i łap muchy!</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
 
-        <a href="gra9.html" class="game-card" onclick="zliczGre('Nocna Strzelnica (gra9.html)')">
-            <div class="game-icon">🎯</div>
-            <h2>Nocna Strzelnica</h2>
-            <p>Zbijaj cele na czas, nabijaj combo i unikaj bomb!</p>
-            <span class="play-btn">Graj</span>
+        <a href="gra9.html" class="game-card" data-category="akcja" data-game-id="gra9" onclick="zliczGre('Nocna Strzelnica (gra9.html)')">
+            <div>
+                <span class="cat-tag">Akcja / Celność</span>
+                <div class="game-icon">🎯</div>
+                <h2>Nocna Strzelnica</h2>
+                <p>Zbijaj cele na czas, nabijaj combo i unikaj bomb!</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
 
-        <a href="gra10.html" class="game-card" onclick="zliczGre('Neon Arena 3D (gra10.html)')">
-            <div class="game-icon">🕶️</div>
-            <h2>Neon Arena 3D</h2>
-            <p>Strzelanka FPP w 3D! Fale robotów, bossowie i 3 bronie.</p>
-            <span class="play-btn">Graj</span>
+        <a href="gra10.html" class="game-card" data-category="akcja" data-game-id="gra10" onclick="zliczGre('Neon Arena 3D (gra10.html)')">
+            <div>
+                <span class="cat-tag">Akcja / 3D FPP</span>
+                <div class="game-icon">🕶️</div>
+                <h2>Neon Arena 3D</h2>
+                <p>Strzelanka FPP w 3D! Fale robotów, bossowie i 3 bronie.</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
 
-        <a href="gra11.html" class="game-card" onclick="zliczGre('Skoki Narciarskie (gra11.html)')">
-            <div class="game-icon">⛷️</div>
-            <h2>Skoki Narciarskie</h2>
-            <p>Zakopane, Wisła, Planica i Vikersund! Wybicie, wiatr i telemark.</p>
-            <span class="play-btn">Graj</span>
+        <a href="gra11.html" class="game-card" data-category="strategia" data-game-id="gra11" onclick="zliczGre('Skoki Narciarskie (gra11.html)')">
+            <div>
+                <span class="cat-tag">Sport / DSJ</span>
+                <div class="game-icon">⛷️</div>
+                <h2>Skoki Narciarskie</h2>
+                <p>Zakopane, Wisła, Planica i Vikersund! Wybicie, wiatr i telemark.</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
+        </a>
+
+        <a href="gra12.html" class="game-card" data-category="strategia" data-game-id="gra12" onclick="zliczGre('Virus Apocalypse (gra12.html)')">
+            <div>
+                <span class="cat-tag">Strategia / Symulacja</span>
+                <div class="game-icon">☣️</div>
+                <h2>Virus Apocalypse</h2>
+                <p>Ewoluuj patogen za DNA i opanuj świat przed szczepionką WHO!</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
         </a>
     </main>
 
+    <!-- Przycisk BuyCoffee -->
     <div style="text-align: center; margin: 1rem auto 2rem; padding: 0 1.5rem;">
         <a href="https://buycoffee.to/grynakibekek" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #ffdd00; color: #000000; font-weight: bold; text-decoration: none; padding: 0.9rem 1.8rem; border-radius: 12px; font-size: 1rem; box-shadow: 0 4px 12px rgba(255, 221, 0, 0.25);">
             ☕ Podobały się gry? Postaw kawę!
@@ -105,6 +280,7 @@
         <p>Stworzone z myślą o relaksie • GitHub Pages</p>
     </footer>
 
+    <!-- Prywatny licznik wejść i kliknięć (GoatCounter) -->
     <script data-goatcounter="https://grynakibelek.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <script>
         function zliczGre(nazwaGry) {
@@ -116,6 +292,58 @@
                 });
             }
         }
+
+        // === FILTROWANIE KATEGORII ===
+        function filtrujKategorie(kat, kliknietyBtn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            if (kliknietyBtn) kliknietyBtn.classList.add('active');
+
+            document.querySelectorAll('.game-card').forEach(card => {
+                const cardCat = card.getAttribute('data-category');
+                if (kat === 'all' || cardCat === kat) {
+                    card.classList.remove('hidden-card');
+                } else {
+                    card.classList.add('hidden-card');
+                }
+            });
+        }
+
+        // === SYSTEM OCEN 1-5 GWIAZDEK (LOCALSTORAGE) ===
+        const STORAGE_KEY = 'gnk_game_ratings_v1';
+        let savedRatings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+        function renderAllRatings() {
+            document.querySelectorAll('.game-card').forEach(card => {
+                const gameId = card.getAttribute('data-game-id');
+                const box = card.querySelector('.rating-box');
+                if (!box || !gameId) return;
+
+                const currentRating = savedRatings[gameId] || 0;
+                let html = '';
+                for (let i = 1; i <= 5; i++) {
+                    const filledClass = i <= currentRating ? 'filled' : '';
+                    html += `<button type="button" class="star-btn ${filledClass}" aria-label="Oceń na ${i}" onclick="ocenGre('${gameId}', ${i})">★</button>`;
+                }
+                html += `<span class="rating-label">${currentRating > 0 ? currentRating + '/5' : 'Oceń'}</span>`;
+                box.innerHTML = html;
+            });
+        }
+
+        function ocenGre(gameId, stars) {
+            savedRatings[gameId] = stars;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(savedRatings));
+            renderAllRatings();
+
+            if (window.goatcounter && window.goatcounter.count) {
+                window.goatcounter.count({
+                    path: 'ocena-gry/' + gameId + '-' + stars + 'gw',
+                    title: 'Ocena: ' + gameId + ' -> ' + stars + '/5',
+                    event: true
+                });
+            }
+        }
+
+        renderAllRatings();
     </script>
 
 </body>
