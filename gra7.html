@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kosmiczny Patrol – GryNaKibelek</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; min-height: 100vh; background: #0b0d13; color: #f3f5f8; overflow: hidden; }
+    body { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; padding: 10px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #222836; }
+    .back-btn { text-decoration: none; color: #fff; background: #1f2533; padding: 6px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
+    header h1 { font-size: 1rem; color: #00d2ff; font-weight: 800; }
+    .hud { display: flex; justify-content: space-between; background: #151922; padding: 8px 12px; border-radius: 10px; margin: 8px 0; font-size: 0.85rem; font-weight: 700; }
+    .hud span { color: #00d2ff; }
+    .wrap { position: relative; flex: 1; width: 100%; min-height: 360px; background: #07090e; border-radius: 14px; border: 1px solid #252c3d; overflow: hidden; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .overlay { position: absolute; inset: 0; background: rgba(8, 10, 16, 0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 10; }
+    .hidden { display: none !important; }
+    .overlay h2 { font-size: 1.5rem; color: #00d2ff; margin-bottom: 10px; }
+    .overlay p { color: #8f98a8; font-size: 0.9rem; margin-bottom: 18px; line-height: 1.4; }
+    .btn { background: #00d2ff; color: #061018; border: none; padding: 14px 28px; border-radius: 12px; font-size: 1rem; font-weight: 900; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="back-btn">⬅ Menu</a>
+    <h1>🚀 KOSMICZNY PATROL</h1>
+    <div style="font-size:0.8rem;color:#ff7b00;font-weight:700;">Fala <span id="waveEl">1</span></div>
+  </header>
+
+  <div class="hud">
+    <div>Wynik: <span id="scoreEl">0</span></div>
+    <div>Rekord: <span id="bestEl">0</span></div>
+    <div id="livesEl">❤️❤️❤️</div>
+  </div>
+
+  <div class="wrap" id="wrap">
+    <canvas id="c"></canvas>
+    <div class="overlay" id="startBox">
+      <h2>🚀 KOSMICZNY PATROL</h2>
+      <p>Przesuwaj palcem (lub myszką / strzałkami), aby sterować statkiem. Działka strzelają same!</p>
+      <button class="btn" id="startBtn">START MISJI</button>
+    </div>
+    <div class="overlay hidden" id="overBox">
+      <h2 style="color:#ff4757;">KONIEC LOTU 💥</h2>
+      <p id="finalStats" style="color:#fff;font-weight:700;"></p>
+      <button class="btn" id="restartBtn">🔄 ZAGRAJ PONOWNIE</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+    let W = 340, H = 500;
+
+    function resize() {
+      W = canvas.width = wrap.clientWidth || 340;
+      H = canvas.height = wrap.clientHeight || 500;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let best = parseInt(localStorage.getItem('gnk_space_best') || '0', 10);
+    document.getElementById('bestEl').textContent = best;
+
+    let run = false, score = 0, wave = 1, frame = 0, raf;
+    const p = { x: W / 2, y: H - 60, lives: 3, shield: false, wpn: 0, inv: 0 };
+    let bullets = [], eBullets = [], enemies = [], drops = [], keys = {}, drag = false, dx = 0, dy = 0;
+
+    function pos(e) {
+      const r = canvas.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX - r.left, y: t.clientY - r.top };
+    }
+
+    canvas.addEventListener('pointerdown', e => { if (!run) return; drag = true; const pt = pos(e); dx = p.x - pt.x; dy = p.y - pt.y; });
+    window.addEventListener('pointermove', e => {
+      if (!run || !drag) return;
+      const pt = pos(e);
+      p.x = Math.max(20, Math.min(W - 20, pt.x + dx));
+      p.y = Math.max(30, Math.min(H - 25, pt.y + dy));
+    });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('keydown', e => keys[e.code] = true);
+    window.addEventListener('keyup', e => keys[e.code] = false);
+
+    function hud() {
+      document.getElementById('scoreEl').textContent = score;
+      document.getElementById('waveEl').textContent = wave;
+      if (score > best) { best = score; localStorage.setItem('gnk_space_best', best); }
+      document.getElementById('bestEl').textContent = best;
+      document.getElementById('livesEl').textContent = '❤️'.repeat(Math.max(0, p.lives)) + (p.shield ? '🛡️' : '');
+    }
+
+    function start() {
+      resize();
+      score = 0; wave = 1; frame = 0;
+      p.x = W / 2; p.y = H - 60; p.lives = 3; p.shield = false; p.wpn = 0; p.inv = 40;
+      bullets = []; eBullets = []; enemies = []; drops = [];
+      hud();
+      document.getElementById('startBox').classList.add('hidden');
+      document.getElementById('overBox').classList.add('hidden');
+      run = true;
+      cancelAnimationFrame(raf);
+      loop();
+    }
+
+    document.getElementById('startBtn').onclick = start;
+    document.getElementById('restartBtn').onclick = start;
+
+    function hit() {
+      if (p.inv > 0) return;
+      if (p.shield) { p.shield = false; p.inv = 40; hud(); return; }
+      p.lives--; p.inv = 60; hud();
+      if (p.lives <= 0) {
+        run = false;
+        document.getElementById('finalStats').textContent = `Wynik: ${score} pkt • Rekord: ${best} pkt`;
+        document.getElementById('overBox').classList.remove('hidden');
+      }
+    }
+
+    function loop() {
+      if (!run) return;
+      frame++;
+      wave = Math.floor(score / 250) + 1;
+      if (keys['ArrowLeft'] || keys['KeyA']) p.x = Math.max(20, p.x - 5);
+      if (keys['ArrowRight'] || keys['KeyD']) p.x = Math.min(W - 20, p.x + 5);
+      if (keys['ArrowUp'] || keys['KeyW']) p.y = Math.max(30, p.y - 5);
+      if (keys['ArrowDown'] || keys['KeyS']) p.y = Math.min(H - 25, p.y + 5);
+      if (p.inv > 0) p.inv--;
+      if (p.wpn > 0) p.wpn--;
+
+      if (frame % 12 === 0) {
+        bullets.push({ x: p.x, y: p.y - 20, vx: 0, vy: -9 });
+        if (p.wpn > 0) {
+          bullets.push({ x: p.x - 10, y: p.y - 12, vx: -1.3, vy: -8.5 });
+          bullets.push({ x: p.x + 10, y: p.y - 12, vx: 1.3, vy: -8.5 });
+        }
+      }
+
+      if (frame % Math.max(22, 55 - wave * 4) === 0) {
+        const tank = Math.random() > 0.8 && wave >= 2;
+        enemies.push({
+          x: 25 + Math.random() * (W - 50), y: -25,
+          hp: tank ? 3 : 1, max: tank ? 3 : 1,
+          spd: tank ? 1.3 : 2.3 + wave * 0.2,
+          sz: tank ? 36 : 24, col: tank ? '#ffa502' : '#ff4757', pts: tank ? 30 : 10, tank
+        });
+      }
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Pociski gracza
+      ctx.fillStyle = '#00d2ff';
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i]; b.x += b.vx; b.y += b.vy;
+        ctx.fillRect(b.x - 2, b.y - 7, 4, 12);
+        if (b.y < -15) bullets.splice(i, 1);
+      }
+
+      // Pociski wrogów
+      ctx.fillStyle = '#ff4757';
+      for (let i = eBullets.length - 1; i >= 0; i--) {
+        const eb = eBullets[i]; eb.y += 4.5;
+        ctx.beginPath(); ctx.arc(eb.x, eb.y, 5, 0, 7); ctx.fill();
+        if (Math.hypot(eb.x - p.x, eb.y - p.y) < 17) { eBullets.splice(i, 1); hit(); continue; }
+        if (eb.y > H + 15) eBullets.splice(i, 1);
+      }
+
+      // Wrogowie
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i]; e.y += e.spd;
+        if (e.tank && frame % 90 === 0) eBullets.push({ x: e.x, y: e.y + 15 });
+        ctx.fillStyle = e.col;
+        ctx.fillRect(e.x - e.sz / 2, e.y - e.sz / 2, e.sz, e.sz);
+
+        if (Math.hypot(e.x - p.x, e.y - p.y) < e.sz / 2 + 14) { enemies.splice(i, 1); hit(); continue; }
+
+        for (let j = bullets.length - 1; j >= 0; j--) {
+          if (Math.hypot(bullets[j].x - e.x, bullets[j].y - e.y) < e.sz / 2 + 6) {
+            bullets.splice(j, 1); e.hp--;
+            if (e.hp <= 0) {
+              score += e.pts; hud();
+              if (Math.random() < 0.2) drops.push({ x: e.x, y: e.y, t: ['⚡', '🛡️', '❤️'][Math.floor(Math.random() * 3)] });
+              enemies.splice(i, 1);
+            }
+            break;
+          }
+        }
+        if (enemies[i] && e.y > H + 30) enemies.splice(i, 1);
+      }
+
+      // Power-upy
+      ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i]; d.y += 2.2;
+        ctx.fillText(d.t, d.x, d.y);
+        if (Math.hypot(d.x - p.x, d.y - p.y) < 25) {
+          if (d.t === '⚡') p.wpn = 500;
+          if (d.t === '🛡️') p.shield = true;
+          if (d.t === '❤️' && p.lives < 4) p.lives++;
+          hud(); drops.splice(i, 1); continue;
+        }
+        if (d.y > H + 20) drops.splice(i, 1);
+      }
+
+      // Statek gracza
+      if (p.inv === 0 || Math.floor(frame / 4) % 2 === 0) {
+        ctx.fillStyle = '#00d2ff';
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - 20); ctx.lineTo(p.x - 16, p.y + 15); ctx.lineTo(p.x + 16, p.y + 15);
+        ctx.closePath(); ctx.fill();
+        if (p.shield) {
+          ctx.strokeStyle = '#00d2ff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 24, 0, 7); ctx.stroke();
+        }
+      }
+
+      raf = requestAnimationFrame(loop);
+    }
+  </script>
+</body>
+</html>
