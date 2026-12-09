@@ -6,59 +6,26 @@
     <title>Gry Na Kibelek 🚽</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        /* Wysuwany i chowany kafelek BuyCoffee z lewej strony */
-        .side-coffee-drawer {
-            position: fixed;
-            left: 0;
-            top: 42%;
-            transform: translateY(-50%) translateX(calc(-100% + 44px));
-            z-index: 999;
-            display: flex;
-            align-items: center;
+        /* Kompaktowy przycisk BuyCoffee na górze */
+        .top-coffee-wrap {
+            text-align: center;
+            margin: 0.4rem auto 1rem;
+            padding: 0 1rem;
+        }
+        .top-coffee-btn {
+            display: inline-block;
             background: linear-gradient(135deg, #ffdd00, #ffb700);
             color: #000000;
-            border-radius: 0 14px 14px 0;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 221, 0, 0.3);
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-            overflow: hidden;
-        }
-        .side-coffee-drawer.open {
-            transform: translateY(-50%) translateX(0);
-        }
-        .side-coffee-link {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 14px;
-            color: #000000;
-            text-decoration: none;
             font-weight: 800;
-            font-size: 0.85rem;
-            white-space: nowrap;
+            text-decoration: none;
+            padding: 0.65rem 1.35rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(255, 221, 0, 0.25);
+            transition: transform 0.15s ease;
         }
-        .side-coffee-tab {
-            width: 44px;
-            min-width: 44px;
-            height: 44px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: none;
-            border: none;
-            border-left: 1px solid rgba(0, 0, 0, 0.14);
-            color: #000000;
-            font-weight: 900;
-            font-size: 1.05rem;
-            line-height: 1;
-            cursor: pointer;
-            padding: 4px 2px;
-        }
-        .side-coffee-tab span {
-            font-size: 0.55rem;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            margin-top: 2px;
+        .top-coffee-btn:active {
+            transform: scale(0.96);
         }
 
         /* Pasek kategorii */
@@ -89,7 +56,7 @@
             box-shadow: 0 4px 12px rgba(0, 210, 255, 0.25);
         }
 
-        /* Siatka 2 kolumny na telefonie */
+        /* Siatka 2 kolumny na telefonie (mniej scrollowania!) */
         #menu-screen.games-grid {
             display: grid !important;
             grid-template-columns: repeat(2, 1fr) !important;
@@ -190,20 +157,17 @@
 </head>
 <body>
 
-    <!-- Wysuwany kafelek BuyCoffee z lewej strony -->
-    <div class="side-coffee-drawer" id="coffeeDrawer">
-        <a href="https://buycoffee.to/grynakibekek" target="_blank" rel="noopener noreferrer" class="side-coffee-link">
-            Podobały się gry? Postaw kawę!
-        </a>
-        <button type="button" class="side-coffee-tab" id="coffeeTabBtn" aria-label="Postaw kawę">
-            ☕<span id="coffeeTabText">Kawa</span>
-        </button>
-    </div>
-
-    <header style="padding-bottom: 0.6rem;">
+    <header style="padding-bottom: 0.5rem;">
         <h1>🚽 Gry Na Kibelek</h1>
         <p>Szybkie rundy na krótkie posiedzenia</p>
     </header>
+
+    <!-- Przycisk BuyCoffee na górze -->
+    <div class="top-coffee-wrap">
+        <a href="https://buycoffee.to/grynakibekek" target="_blank" rel="noopener noreferrer" class="top-coffee-btn">
+            ☕ Podobały się gry? Postaw kawę!
+        </a>
+    </div>
 
     <!-- Pasek filtrowania kategorii -->
     <nav class="category-bar" aria-label="Kategorie gier">
@@ -415,47 +379,6 @@
                 });
             }
         }
-
-        // === WYSUWANY I CHOWANY KAFELEK BUYCOFFEE ===
-        const coffeeDrawer = document.getElementById('coffeeDrawer');
-        const coffeeTabBtn = document.getElementById('coffeeTabBtn');
-        const coffeeTabText = document.getElementById('coffeeTabText');
-        let coffeeAutoHideTimer = null;
-
-        function closeCoffeeDrawer() {
-            coffeeDrawer.classList.remove('open');
-            coffeeTabText.textContent = 'Kawa';
-            clearTimeout(coffeeAutoHideTimer);
-        }
-
-        function openCoffeeDrawer() {
-            coffeeDrawer.classList.add('open');
-            coffeeTabText.textContent = 'Schowaj';
-            clearTimeout(coffeeAutoHideTimer);
-            coffeeAutoHideTimer = setTimeout(closeCoffeeDrawer, 4000);
-        }
-
-        coffeeTabBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (coffeeDrawer.classList.contains('open')) {
-                closeCoffeeDrawer();
-            } else {
-                openCoffeeDrawer();
-            }
-        });
-
-        document.addEventListener('pointerdown', (e) => {
-            if (!coffeeDrawer.contains(e.target) && coffeeDrawer.classList.contains('open')) {
-                closeCoffeeDrawer();
-            }
-        });
-
-        window.addEventListener('scroll', () => {
-            if (coffeeDrawer.classList.contains('open')) {
-                closeCoffeeDrawer();
-            }
-        }, { passive: true });
 
         // === FILTROWANIE KATEGORII ===
         function filtrujKategorie(kat, kliknietyBtn) {
