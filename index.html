@@ -3,10 +3,363 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gry Na Kibelek 🚽</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Gry Na Kibelek 🚽 – Darmowe gry na telefon w przeglądarce | Arcade Neon</title>
+    <meta name="description" content="Darmowe gry przeglądarkowe 2D i 3D na telefon Android, iOS oraz komputer bez instalowania i bez reklam. Wyścigi 3D, strzelanki, survival, karcianki i zręcznościówki!">
+    <meta property="og:title" content="Gry Na Kibelek 🚽 – Darmowe gry na telefon bez pobierania">
+    <meta property="og:description" content="16 darmowych gier 2D i 3D gotowych do odpalenia w przeglądarce w 2 sekundy. Zero reklam, zero instalacji!">
+    <meta property="og:type" content="website">
     <style>
-        /* Wysuwany i chowany kafelek BuyCoffee z lewej strony */
+        :root {
+            --bg-dark: #060811;
+            --bg-card: rgba(14, 19, 34, 0.92);
+            --neon-cyan: #00f2fe;
+            --neon-blue: #38bdf8;
+            --neon-pink: #ff007f;
+            --neon-gold: #ffdd00;
+            --neon-green: #00ff87;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(0, 242, 254, 0.12) 0%, transparent 38%),
+                radial-gradient(circle at 84% 18%, rgba(255, 0, 127, 0.11) 0%, transparent 40%),
+                linear-gradient(rgba(0, 242, 254, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 254, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* NAGŁÓWEK ARCADE NEON */
+        header {
+            text-align: center;
+            padding: 1.5rem 1rem 0.9rem;
+            position: relative;
+        }
+
+        .arcade-badge {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 900;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: var(--neon-cyan);
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+            box-shadow: 0 0 14px rgba(0, 242, 254, 0.25);
+        }
+
+        header h1 {
+            font-size: clamp(1.75rem, 5vw, 2.6rem);
+            font-weight: 950;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #ffffff 0%, #00f2fe 45%, #ff007f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 18px rgba(0, 242, 254, 0.35));
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* PRZYCISK LOSOWANIA GRY */
+        .quick-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .random-btn {
+            background: linear-gradient(135deg, #ff007f, #ff5e00);
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.82rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(255, 0, 127, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .random-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 26px rgba(255, 0, 127, 0.75);
+        }
+
+        .random-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* PASEK KATEGORII */
+        .category-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 1040px;
+            margin: 0.5rem auto 1.25rem;
+            padding: 0 0.85rem;
+        }
+
+        .cat-btn {
+            background: rgba(15, 22, 38, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: #9aa5b8;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cat-btn:hover {
+            border-color: var(--neon-cyan);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.25);
+        }
+
+        .cat-btn.active {
+            background: linear-gradient(135deg, #00f2fe, #0284c7);
+            border-color: #00f2fe;
+            color: #040914;
+            box-shadow: 0 0 18px rgba(0, 242, 254, 0.55);
+        }
+
+        /* WIĘKSZE KARTY GIER (SIATKA RESPONSYWNA) */
+        #menu-screen.games-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            padding: 0 12px 2rem;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 740px) {
+            #menu-screen.games-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+                padding: 0 20px 2.5rem;
+            }
+        }
+
+        /* KARTA GRY ARCADE NEON */
+        a.game-card {
+            text-decoration: none;
+            color: inherit;
+            background: var(--bg-card);
+            border: 1.5px solid rgba(0, 242, 254, 0.22);
+            border-radius: 20px;
+            padding: 18px 14px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.26s ease,
+                        box-shadow 0.26s ease;
+        }
+
+        a.game-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(0, 242, 254, 0.14), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.26s ease;
+            pointer-events: none;
+        }
+
+        a.game-card:hover {
+            transform: translateY(-6px) scale(1.015);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 242, 254, 0.35);
+        }
+
+        a.game-card:hover::before {
+            opacity: 1;
+        }
+
+        a.game-card:active {
+            transform: scale(0.98);
+        }
+
+        a.game-card.hidden-card {
+            display: none !important;
+        }
+
+        /* PLAKIETKI HIT / NOWOŚĆ */
+        .ribbon-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.6rem;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 999px;
+            z-index: 2;
+        }
+
+        .ribbon-hit {
+            background: linear-gradient(135deg, #ffdd00, #f59e0b);
+            color: #090d16;
+            box-shadow: 0 0 10px rgba(255, 221, 0, 0.45);
+        }
+
+        .ribbon-new {
+            background: linear-gradient(135deg, #ff007f, #e11d48);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+        }
+
+        .cat-tag {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 9px;
+            border-radius: 8px;
+            background: rgba(0, 242, 254, 0.12);
+            color: var(--neon-cyan);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .game-icon-wrap {
+            width: 64px;
+            height: 64px;
+            margin: 2px auto 10px;
+            border-radius: 18px;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.16), rgba(15, 23, 42, 0.6));
+            border: 1px solid rgba(0, 242, 254, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.35rem;
+            transition: transform 0.28s ease, box-shadow 0.28s ease;
+        }
+
+        a.game-card:hover .game-icon-wrap {
+            transform: scale(1.12) rotate(-4deg);
+            box-shadow: 0 0 18px rgba(0, 242, 254, 0.4);
+        }
+
+        a.game-card h2 {
+            font-size: 1.14rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 6px;
+            line-height: 1.25;
+            transition: color 0.2s ease;
+        }
+
+        a.game-card:hover h2 {
+            color: var(--neon-cyan);
+        }
+
+        a.game-card p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.38;
+            margin-bottom: 10px;
+        }
+
+        /* SYSTEM OCEN 1-5 GWIAZDEK */
+        .rating-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            margin: 6px 0 12px;
+            padding: 5px 6px;
+            background: rgba(6, 10, 20, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            z-index: 2;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 1.05rem;
+            line-height: 1;
+            cursor: pointer;
+            color: #334155;
+            padding: 1px 2px;
+            transition: transform 0.14s ease, color 0.14s ease;
+        }
+
+        .star-btn.filled {
+            color: var(--neon-gold);
+            text-shadow: 0 0 10px rgba(255, 221, 0, 0.6);
+        }
+
+        .star-btn:hover, .star-btn:active {
+            transform: scale(1.28);
+        }
+
+        .rating-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+
+        /* WYRAŹNY NEONOWY PRZYCISK GRAJ */
+        a.game-card .play-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00f2fe 0%, #0284c7 100%);
+            color: #030914;
+            font-weight: 950;
+            font-size: 0.92rem;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.35);
+            transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
+        }
+
+        a.game-card:hover .play-btn {
+            background: linear-gradient(135deg, #00ff87 0%, #00f2fe 100%);
+            box-shadow: 0 0 22px rgba(0, 255, 135, 0.65);
+        }
+
+        /* WYSUWANY KAFELEK BUYCOFFEE Z LEWEJ STRONY */
         .side-coffee-drawer {
             position: fixed;
             left: 0;
@@ -18,13 +371,15 @@
             background: linear-gradient(135deg, #ffdd00, #ffb700);
             color: #000000;
             border-radius: 0 14px 14px 0;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 221, 0, 0.3);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(255, 221, 0, 0.4);
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             overflow: hidden;
         }
+
         .side-coffee-drawer.open {
             transform: translateY(-50%) translateX(0);
         }
+
         .side-coffee-link {
             display: flex;
             align-items: center;
@@ -32,14 +387,15 @@
             padding: 10px 14px;
             color: #000000;
             text-decoration: none;
-            font-weight: 800;
+            font-weight: 900;
             font-size: 0.85rem;
             white-space: nowrap;
         }
+
         .side-coffee-tab {
             width: 44px;
             min-width: 44px;
-            height: 44px;
+            height: 46px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -54,6 +410,7 @@
             cursor: pointer;
             padding: 4px 2px;
         }
+
         .side-coffee-tab span {
             font-size: 0.55rem;
             text-transform: uppercase;
@@ -61,130 +418,20 @@
             margin-top: 2px;
         }
 
-        /* Pasek kategorii */
-        .category-bar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 6px;
+        /* STOPKA + OPIS SEO */
+        footer {
             max-width: 900px;
-            margin: 0 auto 1rem;
-            padding: 0 0.75rem;
-        }
-        .cat-btn {
-            background: #1a1f2b;
-            border: 1px solid #2c3547;
-            color: #9aa5b8;
-            padding: 6px 11px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .cat-btn:hover, .cat-btn.active {
-            background: linear-gradient(135deg, #0099ff, #00d2ff);
-            border-color: #00d2ff;
-            color: #061018;
-            box-shadow: 0 4px 12px rgba(0, 210, 255, 0.25);
-        }
-
-        /* Siatka 2 kolumny na telefonie */
-        #menu-screen.games-grid {
-            display: grid !important;
-            grid-template-columns: repeat(2, 1fr) !important;
-            gap: 10px !important;
-            padding: 0 10px 1.5rem !important;
-            max-width: 1000px;
             margin: 0 auto;
-        }
-        @media (min-width: 720px) {
-            #menu-screen.games-grid {
-                grid-template-columns: repeat(3, 1fr) !important;
-                gap: 16px !important;
-            }
-        }
-
-        a.game-card {
-            text-decoration: none;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            padding: 12px 10px !important;
-            min-width: 0;
-        }
-        a.game-card.hidden-card {
-            display: none !important;
+            padding: 1.2rem 1rem 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(0, 242, 254, 0.15);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            line-height: 1.5;
         }
 
-        /* Kompaktowe elementy wewnątrz 2-kolumnowego kafelka */
-        .cat-tag {
-            display: inline-block;
-            font-size: 0.62rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            padding: 2px 7px;
-            border-radius: 6px;
-            background: rgba(0, 210, 255, 0.12);
-            color: #00d2ff;
-            border: 1px solid rgba(0, 210, 255, 0.25);
-            margin-bottom: 6px;
-        }
-        a.game-card .game-icon {
-            font-size: 2rem !important;
-            margin: 2px 0 4px !important;
-        }
-        a.game-card h2 {
-            font-size: 1rem !important;
-            margin-bottom: 4px !important;
-            line-height: 1.2;
-        }
-        a.game-card p {
-            font-size: 0.75rem !important;
-            line-height: 1.3 !important;
-            margin-bottom: 6px !important;
-        }
-
-        /* System ocen 1-5 gwiazdek dopasowany do 2 kolumn */
-        .rating-box {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1px;
-            margin: 6px 0 8px;
-            padding: 4px 4px;
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 8px;
-            z-index: 2;
-        }
-        .star-btn {
-            background: none;
-            border: none;
-            font-size: 0.95rem;
-            line-height: 1;
-            cursor: pointer;
-            color: #3d4659;
-            padding: 1px;
-            transition: transform 0.12s ease, color 0.12s ease;
-        }
-        .star-btn.filled {
-            color: #ffdd00;
-            text-shadow: 0 0 8px rgba(255, 221, 0, 0.45);
-        }
-        .star-btn:active {
-            transform: scale(1.25);
-        }
-        .rating-label {
-            font-size: 0.68rem;
-            font-weight: 700;
-            color: #9aa5b8;
-            margin-left: 3px;
-        }
-        a.game-card .play-btn {
-            padding: 7px 10px !important;
-            font-size: 0.85rem !important;
+        footer strong {
+            color: var(--neon-cyan);
         }
     </style>
 </head>
@@ -200,9 +447,13 @@
         </button>
     </div>
 
-    <header style="padding-bottom: 0.6rem;">
+    <header>
+        <div class="arcade-badge">⚡ ARCADE NEON EDITION • BEZ POBIERANIA</div>
         <h1>🚽 Gry Na Kibelek</h1>
-        <p>Szybkie rundy na krótkie posiedzenia</p>
+        <p>Szybkie rundy 2D i 3D na krótkie posiedzenia • Zero reklam</p>
+        <div class="quick-actions">
+            <button type="button" class="random-btn" onclick="losujGre()">🎲 Losuj grę (Szybki strzał)</button>
+        </div>
     </header>
 
     <!-- Pasek filtrowania kategorii -->
@@ -218,57 +469,61 @@
     <main id="menu-screen" class="games-grid">
         <!-- 1. Balloon Shooter -->
         <a href="gra13.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra13" onclick="zliczGre('Balloon Shooter (gra13.html)')">
+            <span class="ribbon-badge ribbon-hit">⭐ HIT</span>
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
-                <div class="game-icon">🎈</div>
+                <div class="game-icon-wrap">🎈</div>
                 <h2>Balloon Shooter</h2>
                 <p>Przebijaj kolorowe balony, ulepszaj działka i słuchaj soczystych POP!</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
         <!-- 2. Zombie Apocalypse -->
         <a href="gra15.html" class="game-card" data-category="akcja" data-game-id="gra15" onclick="zliczGre('Zombie Apocalypse (gra15.html)')">
+            <span class="ribbon-badge ribbon-hit">🔥 TOP</span>
             <div>
                 <span class="cat-tag">Survival / RPG</span>
-                <div class="game-icon">🧟</div>
+                <div class="game-icon-wrap">🧟</div>
                 <h2>Zombie Apocalypse</h2>
                 <p>Zbieraj zasoby, rozbuduj bazę, ulepszaj bronie i przetrwaj nocne hordy!</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
         <!-- 3. The Last Knight 3D -->
         <a href="gra12.html" class="game-card" data-category="akcja" data-game-id="gra12" onclick="zliczGre('The Last Knight 3D (gra12.html)')">
+            <span class="ribbon-badge ribbon-hit">⚔️ 3D</span>
             <div>
                 <span class="cat-tag">RPG Akcji / 3D</span>
-                <div class="game-icon">🐉</div>
+                <div class="game-icon-wrap">🐉</div>
                 <h2>The Last Knight 3D</h2>
                 <p>Średniowieczne RPG 3D: walcz ze smokami, ulepszaj zbroję i uratuj księżniczkę!</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
         <!-- 4. Street Chaos 3D -->
         <a href="gra16.html" class="game-card" data-category="akcja" data-game-id="gra16" onclick="zliczGre('Street Chaos 3D (gra16.html)')">
+            <span class="ribbon-badge ribbon-new">⚡ NOWOŚĆ 3D</span>
             <div>
                 <span class="cat-tag">Wyścigi 3D / Tuning</span>
-                <div class="game-icon">🏎️</div>
+                <div class="game-icon-wrap">🏎️</div>
                 <h2>Street Chaos 3D</h2>
                 <p>12 aut, garaż 3D, drift w deszczu, wyścigi uliczne i pościgi policyjne!</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -276,13 +531,13 @@
         <a href="gra6.html" class="game-card" data-category="karcianki" data-game-id="gra6" onclick="zliczGre('Karcianki (gra6.html)')">
             <div>
                 <span class="cat-tag">Karcianki</span>
-                <div class="game-icon">🃏</div>
+                <div class="game-icon-wrap">🃏</div>
                 <h2>Karcianki</h2>
-                <p>Makao, Wojna i Pan 1 na 1 z botem!</p>
+                <p>Makao, Wojna i Pan 1 na 1 z inteligentnym botem!</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -290,13 +545,13 @@
         <a href="gra14.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra14" onclick="zliczGre('Shark Evolution (gra14.html)')">
             <div>
                 <span class="cat-tag">Ewolucja / Ocean</span>
-                <div class="game-icon">🦈</div>
+                <div class="game-icon-wrap">🦈</div>
                 <h2>Shark Evolution</h2>
                 <p>Pożeraj ryby, rośnij przez 10 ewolucji i zostań Władcą Oceanu!</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -304,13 +559,13 @@
         <a href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" class="game-card" data-category="inne" data-game-id="gra1" onclick="zliczGre('Xanaxar (Szpital/gra1.html)')">
             <div>
                 <span class="cat-tag">Horror / Fabuła</span>
-                <div class="game-icon">💉</div>
+                <div class="game-icon-wrap">💉</div>
                 <h2>Xanaxar</h2>
-                <p>Oddział Ostatniej Igły – przetrwaj nocny dyżur!</p>
+                <p>Oddział Ostatniej Igły – przetrwaj nocny dyżur pełen tajemnic!</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -318,13 +573,13 @@
         <a href="gra2.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra2" onclick="zliczGre('Gra 2 (gra2.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
-                <div class="game-icon">🕹️</div>
-                <h2>Mrok</h2>
-                <p>Kliknij, aby uruchomić drugą grę.</p>
+                <div class="game-icon-wrap">🕹️</div>
+                <h2>Gra 2</h2>
+                <p>Szybka zręcznościówka na refleks i zdobywanie punktów.</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -332,13 +587,13 @@
         <a href="gra3.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra3" onclick="zliczGre('Gra 3 (gra3.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
-                <div class="game-icon">🎲</div>
-                <h2>Oddzia ostatniej igly</h2>
-                <p>Kliknij, aby uruchomić trzecią grę.</p>
+                <div class="game-icon-wrap">🎲</div>
+                <h2>Gra 3</h2>
+                <p>Klasyczna rozgrywka arcade idealna na kilkuminutową przerwę.</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -346,13 +601,13 @@
         <a href="gra4.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra4" onclick="zliczGre('Gra 4 (gra4.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
-                <div class="game-icon">🚀</div>
-                <h2>Lost World 3D</h2>
-                <p>Kliknij, aby uruchomić czwartą grę.</p>
+                <div class="game-icon-wrap">🚀</div>
+                <h2>Gra 4</h2>
+                <p>Dynamiczne wyzwanie zręcznościowe na ekran dotykowy i klawiaturę.</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -360,13 +615,13 @@
         <a href="gra5.html" class="game-card" data-category="inne" data-game-id="gra5" onclick="zliczGre('Gra 5 (gra5.html)')">
             <div>
                 <span class="cat-tag">Klasyk</span>
-                <div class="game-icon">🏆</div>
-                <h2>Tank commander</h2>
-                <p>Kliknij, aby uruchomić piątą grę.</p>
+                <div class="game-icon-wrap">🏆</div>
+                <h2>Gra 5</h2>
+                <p>Pobijaj własne rekordy i testuj zręczność w szybkich rundach.</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -374,13 +629,13 @@
         <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="game-card" data-category="akcja" data-game-id="gra7" onclick="zliczGre('Kosmiczny Patrol (Space-shooter)')">
             <div>
                 <span class="cat-tag">Akcja / Kosmos</span>
-                <div class="game-icon">🛸</div>
+                <div class="game-icon-wrap">🛸</div>
                 <h2>Kosmiczny Patrol</h2>
-                <p>Strzelanka kosmiczna z falami wrogów i ulepszeniami.</p>
+                <p>Strzelanka kosmiczna z falami wrogów, laserami i ulepszeniami.</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -388,13 +643,13 @@
         <a href="gra8.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra8" onclick="zliczGre('Żabka na Pasach (gra8.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
-                <div class="game-icon">🐸</div>
+                <div class="game-icon-wrap">🐸</div>
                 <h2>Żabka na Pasach</h2>
-                <p>Przeprowadź żabkę przez ruchliwą autostradę i łap muchy!</p>
+                <p>Przeprowadź żabkę przez ruchliwą autostradę i łap bonusowe muchy!</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -402,13 +657,13 @@
         <a href="gra9.html" class="game-card" data-category="akcja" data-game-id="gra9" onclick="zliczGre('Nocna Strzelnica (gra9.html)')">
             <div>
                 <span class="cat-tag">Akcja / Celność</span>
-                <div class="game-icon">🎯</div>
+                <div class="game-icon-wrap">🎯</div>
                 <h2>Nocna Strzelnica</h2>
-                <p>Zbijaj cele na czas, nabijaj combo i unikaj bomb!</p>
+                <p>Zbijaj cele na czas, nabijaj mnożnik combo i unikaj bomb!</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -416,13 +671,13 @@
         <a href="gra10.html" class="game-card" data-category="akcja" data-game-id="gra10" onclick="zliczGre('Neon Arena 3D (gra10.html)')">
             <div>
                 <span class="cat-tag">Akcja / 3D FPP</span>
-                <div class="game-icon">🕶️</div>
+                <div class="game-icon-wrap">🕶️</div>
                 <h2>Neon Arena 3D</h2>
-                <p>Strzelanka FPP w 3D! Fale robotów, bossowie i 3 bronie.</p>
+                <p>Strzelanka FPP w 3D! Fale robotów, bossowie i 3 potężne bronie.</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
 
@@ -430,19 +685,22 @@
         <a href="gra11.html" class="game-card" data-category="strategia" data-game-id="gra11" onclick="zliczGre('Skoki Narciarskie (gra11.html)')">
             <div>
                 <span class="cat-tag">Sport / DSJ</span>
-                <div class="game-icon">⛷️</div>
+                <div class="game-icon-wrap">⛷️</div>
                 <h2>Skoki Narciarskie</h2>
-                <p>Zakopane, Wisła, Planica i Vikersund! Wybicie, wiatr i telemark.</p>
+                <p>Zakopane, Wisła, Planica i Vikersund! Wybicie, wiatr i lądowanie telemarkiem.</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">Graj</span>
+                <span class="play-btn">▶ GRAJ</span>
             </div>
         </a>
     </main>
 
     <footer>
-        <p>Stworzone z myślą o relaksie • GitHub Pages</p>
+        <p style="margin-bottom: 6px;">
+            <strong>Gry Na Kibelek</strong> – darmowe gry na telefon (Android, iOS) oraz komputer działające bezpośrednio w przeglądarce bez pobierania i bez reklam.
+        </p>
+        <p>Stworzone z myślą o relaksie • Arcade Neon Edition</p>
     </footer>
 
     <!-- Prywatny licznik wejść i kliknięć (GoatCounter) -->
@@ -456,6 +714,16 @@
                     event: true
                 });
             }
+        }
+
+        // === LOSOWANIE GRY (SZYBKI STRZAŁ) ===
+        function losujGre() {
+            const cards = Array.from(document.querySelectorAll('.game-card'));
+            if (!cards.length) return;
+            const chosen = cards[Math.floor(Math.random() * cards.length)];
+            const title = chosen.querySelector('h2')?.textContent || 'Losowa gra';
+            zliczGre('Losuj gre -> ' + title);
+            window.location.href = chosen.getAttribute('href');
         }
 
         // === WYSUWANY I CHOWANY KAFELEK BUYCOFFEE ===
