@@ -6,7 +6,7 @@
     <title>Gry Na Kibelek 🚽</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        /* Wysuwany kafelek BuyCoffee z lewej strony */
+        /* Wysuwany i chowany kafelek BuyCoffee z lewej strony */
         .side-coffee-drawer {
             position: fixed;
             left: 0;
@@ -22,8 +22,7 @@
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             overflow: hidden;
         }
-        .side-coffee-drawer.open,
-        .side-coffee-drawer:hover {
+        .side-coffee-drawer.open {
             transform: translateY(-50%) translateX(0);
         }
         .side-coffee-link {
@@ -197,7 +196,7 @@
             Podobały się gry? Postaw kawę!
         </a>
         <button type="button" class="side-coffee-tab" id="coffeeTabBtn" aria-label="Postaw kawę">
-            ☕<span>Kawa</span>
+            ☕<span id="coffeeTabText">Kawa</span>
         </button>
     </div>
 
@@ -417,20 +416,46 @@
             }
         }
 
-        // === WYSUWANY KAFELEK BUYCOFFEE ===
+        // === WYSUWANY I CHOWANY KAFELEK BUYCOFFEE ===
         const coffeeDrawer = document.getElementById('coffeeDrawer');
         const coffeeTabBtn = document.getElementById('coffeeTabBtn');
+        const coffeeTabText = document.getElementById('coffeeTabText');
+        let coffeeAutoHideTimer = null;
+
+        function closeCoffeeDrawer() {
+            coffeeDrawer.classList.remove('open');
+            coffeeTabText.textContent = 'Kawa';
+            clearTimeout(coffeeAutoHideTimer);
+        }
+
+        function openCoffeeDrawer() {
+            coffeeDrawer.classList.add('open');
+            coffeeTabText.textContent = 'Schowaj';
+            clearTimeout(coffeeAutoHideTimer);
+            coffeeAutoHideTimer = setTimeout(closeCoffeeDrawer, 4000);
+        }
 
         coffeeTabBtn.addEventListener('click', (e) => {
+            e.preventDefault();
             e.stopPropagation();
-            coffeeDrawer.classList.toggle('open');
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!coffeeDrawer.contains(e.target)) {
-                coffeeDrawer.classList.remove('open');
+            if (coffeeDrawer.classList.contains('open')) {
+                closeCoffeeDrawer();
+            } else {
+                openCoffeeDrawer();
             }
         });
+
+        document.addEventListener('pointerdown', (e) => {
+            if (!coffeeDrawer.contains(e.target) && coffeeDrawer.classList.contains('open')) {
+                closeCoffeeDrawer();
+            }
+        });
+
+        window.addEventListener('scroll', () => {
+            if (coffeeDrawer.classList.contains('open')) {
+                closeCoffeeDrawer();
+            }
+        }, { passive: true });
 
         // === FILTROWANIE KATEGORII ===
         function filtrujKategorie(kat, kliknietyBtn) {
