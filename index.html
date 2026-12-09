@@ -6,26 +6,59 @@
     <title>Gry Na Kibelek 🚽</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        /* Kompaktowy przycisk BuyCoffee na górze */
-        .top-coffee-wrap {
-            text-align: center;
-            margin: 0.4rem auto 1rem;
-            padding: 0 1rem;
-        }
-        .top-coffee-btn {
-            display: inline-block;
+        /* Wysuwany i chowany kafelek BuyCoffee z lewej strony */
+        .side-coffee-drawer {
+            position: fixed;
+            left: 0;
+            top: 42%;
+            transform: translateY(-50%) translateX(calc(-100% + 44px));
+            z-index: 999;
+            display: flex;
+            align-items: center;
             background: linear-gradient(135deg, #ffdd00, #ffb700);
             color: #000000;
-            font-weight: 800;
-            text-decoration: none;
-            padding: 0.65rem 1.35rem;
-            border-radius: 12px;
-            font-size: 0.9rem;
-            box-shadow: 0 4px 12px rgba(255, 221, 0, 0.25);
-            transition: transform 0.15s ease;
+            border-radius: 0 14px 14px 0;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 221, 0, 0.3);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
         }
-        .top-coffee-btn:active {
-            transform: scale(0.96);
+        .side-coffee-drawer.open {
+            transform: translateY(-50%) translateX(0);
+        }
+        .side-coffee-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            color: #000000;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        .side-coffee-tab {
+            width: 44px;
+            min-width: 44px;
+            height: 44px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            border-left: 1px solid rgba(0, 0, 0, 0.14);
+            color: #000000;
+            font-weight: 900;
+            font-size: 1.05rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 4px 2px;
+        }
+        .side-coffee-tab span {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-top: 2px;
         }
 
         /* Pasek kategorii */
@@ -56,7 +89,7 @@
             box-shadow: 0 4px 12px rgba(0, 210, 255, 0.25);
         }
 
-        /* Siatka 2 kolumny na telefonie (mniej scrollowania!) */
+        /* Siatka 2 kolumny na telefonie */
         #menu-screen.games-grid {
             display: grid !important;
             grid-template-columns: repeat(2, 1fr) !important;
@@ -157,21 +190,24 @@
 </head>
 <body>
 
-    <header style="padding-bottom: 0.5rem;">
+    <!-- Wysuwany kafelek BuyCoffee z lewej strony -->
+    <div class="side-coffee-drawer" id="coffeeDrawer">
+        <a href="https://buycoffee.to/grynakibekek" target="_blank" rel="noopener noreferrer" class="side-coffee-link">
+            Podobały się gry? Postaw kawę!
+        </a>
+        <button type="button" class="side-coffee-tab" id="coffeeTabBtn" aria-label="Postaw kawę">
+            ☕<span id="coffeeTabText">Kawa</span>
+        </button>
+    </div>
+
+    <header style="padding-bottom: 0.6rem;">
         <h1>🚽 Gry Na Kibelek</h1>
         <p>Szybkie rundy na krótkie posiedzenia</p>
     </header>
 
-    <!-- Przycisk BuyCoffee na górze -->
-    <div class="top-coffee-wrap">
-        <a href="https://buycoffee.to/grynakibekek" target="_blank" rel="noopener noreferrer" class="top-coffee-btn">
-            ☕ Podobały się gry? Postaw kawę!
-        </a>
-    </div>
-
     <!-- Pasek filtrowania kategorii -->
     <nav class="category-bar" aria-label="Kategorie gier">
-        <button class="cat-btn active" onclick="filtrujKategorie('all', this)">🔥 Wszystkie (13)</button>
+        <button class="cat-btn active" onclick="filtrujKategorie('all', this)">🔥 Wszystkie (14)</button>
         <button class="cat-btn" onclick="filtrujKategorie('akcja', this)">🔫 Akcja / 3D</button>
         <button class="cat-btn" onclick="filtrujKategorie('zrecznosciowe', this)">🕹️ Zręcznościowe</button>
         <button class="cat-btn" onclick="filtrujKategorie('karcianki', this)">🃏 Karcianki</button>
@@ -222,7 +258,21 @@
             </div>
         </a>
 
-        <!-- 4. Xanaxar -->
+        <!-- 4. Shark Evolution -->
+        <a href="gra14.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra14" onclick="zliczGre('Shark Evolution (gra14.html)')">
+            <div>
+                <span class="cat-tag">Ewolucja / Ocean</span>
+                <div class="game-icon">🦈</div>
+                <h2>Shark Evolution</h2>
+                <p>Pożeraj ryby, rośnij przez 10 ewolucji i zostań Władcą Oceanu!</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
+        </a>
+
+        <!-- 5. Xanaxar -->
         <a href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" class="game-card" data-category="inne" data-game-id="gra1" onclick="zliczGre('Xanaxar (Szpital/gra1.html)')">
             <div>
                 <span class="cat-tag">Horror / Fabuła</span>
@@ -236,7 +286,7 @@
             </div>
         </a>
 
-        <!-- 5. Gra 2 -->
+        <!-- 6. Gra 2 -->
         <a href="gra2.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra2" onclick="zliczGre('Gra 2 (gra2.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -250,7 +300,7 @@
             </div>
         </a>
 
-        <!-- 6. Gra 3 -->
+        <!-- 7. Gra 3 -->
         <a href="gra3.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra3" onclick="zliczGre('Gra 3 (gra3.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -264,7 +314,7 @@
             </div>
         </a>
 
-        <!-- 7. Gra 4 -->
+        <!-- 8. Gra 4 -->
         <a href="gra4.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra4" onclick="zliczGre('Gra 4 (gra4.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -278,7 +328,7 @@
             </div>
         </a>
 
-        <!-- 8. Gra 5 -->
+        <!-- 9. Gra 5 -->
         <a href="gra5.html" class="game-card" data-category="inne" data-game-id="gra5" onclick="zliczGre('Gra 5 (gra5.html)')">
             <div>
                 <span class="cat-tag">Klasyk</span>
@@ -292,7 +342,7 @@
             </div>
         </a>
 
-        <!-- 9. Kosmiczny Patrol -->
+        <!-- 10. Kosmiczny Patrol -->
         <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="game-card" data-category="akcja" data-game-id="gra7" onclick="zliczGre('Kosmiczny Patrol (Space-shooter)')">
             <div>
                 <span class="cat-tag">Akcja / Kosmos</span>
@@ -306,7 +356,7 @@
             </div>
         </a>
 
-        <!-- 10. Żabka na Pasach -->
+        <!-- 11. Żabka na Pasach -->
         <a href="gra8.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra8" onclick="zliczGre('Żabka na Pasach (gra8.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -320,7 +370,7 @@
             </div>
         </a>
 
-        <!-- 11. Nocna Strzelnica -->
+        <!-- 12. Nocna Strzelnica -->
         <a href="gra9.html" class="game-card" data-category="akcja" data-game-id="gra9" onclick="zliczGre('Nocna Strzelnica (gra9.html)')">
             <div>
                 <span class="cat-tag">Akcja / Celność</span>
@@ -334,7 +384,7 @@
             </div>
         </a>
 
-        <!-- 12. Neon Arena 3D -->
+        <!-- 13. Neon Arena 3D -->
         <a href="gra10.html" class="game-card" data-category="akcja" data-game-id="gra10" onclick="zliczGre('Neon Arena 3D (gra10.html)')">
             <div>
                 <span class="cat-tag">Akcja / 3D FPP</span>
@@ -348,7 +398,7 @@
             </div>
         </a>
 
-        <!-- 13. Skoki Narciarskie -->
+        <!-- 14. Skoki Narciarskie -->
         <a href="gra11.html" class="game-card" data-category="strategia" data-game-id="gra11" onclick="zliczGre('Skoki Narciarskie (gra11.html)')">
             <div>
                 <span class="cat-tag">Sport / DSJ</span>
@@ -379,6 +429,47 @@
                 });
             }
         }
+
+        // === WYSUWANY I CHOWANY KAFELEK BUYCOFFEE ===
+        const coffeeDrawer = document.getElementById('coffeeDrawer');
+        const coffeeTabBtn = document.getElementById('coffeeTabBtn');
+        const coffeeTabText = document.getElementById('coffeeTabText');
+        let coffeeAutoHideTimer = null;
+
+        function closeCoffeeDrawer() {
+            coffeeDrawer.classList.remove('open');
+            coffeeTabText.textContent = 'Kawa';
+            clearTimeout(coffeeAutoHideTimer);
+        }
+
+        function openCoffeeDrawer() {
+            coffeeDrawer.classList.add('open');
+            coffeeTabText.textContent = 'Schowaj';
+            clearTimeout(coffeeAutoHideTimer);
+            coffeeAutoHideTimer = setTimeout(closeCoffeeDrawer, 4000);
+        }
+
+        coffeeTabBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (coffeeDrawer.classList.contains('open')) {
+                closeCoffeeDrawer();
+            } else {
+                openCoffeeDrawer();
+            }
+        });
+
+        document.addEventListener('pointerdown', (e) => {
+            if (!coffeeDrawer.contains(e.target) && coffeeDrawer.classList.contains('open')) {
+                closeCoffeeDrawer();
+            }
+        });
+
+        window.addEventListener('scroll', () => {
+            if (coffeeDrawer.classList.contains('open')) {
+                closeCoffeeDrawer();
+            }
+        }, { passive: true });
 
         // === FILTROWANIE KATEGORII ===
         function filtrujKategorie(kat, kliknietyBtn) {
