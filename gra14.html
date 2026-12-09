@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SHARK EVOLUTION – Władca Oceanu 🦈</title>
+  <style>
+    :root {
+      --panel: rgba(6, 20, 38, 0.88);
+      --border: rgba(56, 189, 248, 0.35);
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --red: #fb7185;
+      --orange: #fb923c;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020b18;
+      color: var(--text);
+    }
+
+    canvas#oceanCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* GÓRNY HUD */
+    .hud-top {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      pointer-events: auto;
+    }
+
+    .bars-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .bar-box {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9px;
+      padding: 3px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 50%;
+      transition: width 0.12s ease;
+    }
+
+    /* DOLNE STEROWANIE MOBILNE (JOYSTICK + UMIEJĘTNOŚCI + BOOST) */
+    .skills-panel {
+      position: fixed;
+      right: 12px;
+      bottom: 102px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 16;
+    }
+
+    .skill-btn {
+      background: var(--panel);
+      border: 1.5px solid var(--cyan);
+      color: #fff;
+      border-radius: 14px;
+      padding: 7px 10px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      min-width: 106px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .skill-btn.active {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      border-color: #fef08a;
+      color: #091322;
+    }
+
+    .skill-btn:disabled {
+      opacity: 0.45;
+      border-color: #475569;
+    }
+
+    .boost-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 16px;
+      width: 96px;
+      height: 76px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      border: 2px solid #bae6fd;
+      color: #041222;
+      font-size: 0.92rem;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.55);
+      z-index: 16;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .boost-btn:active, .boost-btn.boosting {
+      transform: scale(0.93);
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      border-color: #fef08a;
+    }
+
+    .joy-hint {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      background: rgba(6, 20, 38, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      font-size: 0.68rem;
+      padding: 5px 10px;
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 14;
+    }
+
+    /* BANER EWOLUCJI / STREFY */
+    .toast-banner {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.95), rgba(30, 58, 138, 0.95));
+      border: 1.5px solid var(--gold);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 22;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.65);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* MODALE */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 10, 22, 0.92);
+      backdrop-filter: blur(6px);
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-card {
+      background: #08182e;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 8px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.12rem;
+      color: var(--cyan);
+      font-weight: 900;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .upg-card {
+      background: rgba(15, 35, 64, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .upg-card h4 { font-size: 0.82rem; color: #fff; }
+    .upg-card p { font-size: 0.7rem; color: var(--muted); line-height: 1.3; }
+
+    .cta-btn {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #031120;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 900;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .cta-btn.gold {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+    }
+
+    .cta-btn:disabled {
+      background: #1e293b;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .sec-btn {
+      background: rgba(15, 35, 64, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .evo-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .evo-chip {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .evo-chip.unlocked {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="oceanCanvas"></canvas>
+
+  <!-- GÓRNY HUD -->
+  <div class="hud-top">
+    <div class="hud-row">
+      <div class="pill">
+        <span style="color:var(--cyan);">🦈 <span id="hudEvoName">1. Mały rekin</span></span>
+        <span style="color:var(--muted);">| <span id="hudSize">1.2m</span></span>
+      </div>
+      <div class="pill">
+        <span style="color:var(--gold);">🪙 <span id="hudCoins">0</span></span>
+        <span>🐟 <span id="hudEaten">0</span></span>
+        <span style="color:var(--accent);" id="hudZone">Rafa</span>
+      </div>
+      <div style="display:flex; gap:5px; pointer-events:auto;">
+        <button class="hud-btn" onclick="openShop()">🛒 Sklep</button>
+        <button class="hud-btn" id="btnMute" onclick="toggleMute()">🔊</button>
+        <button class="hud-btn" onclick="togglePause()">⏸</button>
+      </div>
+    </div>
+
+    <div class="bars-grid">
+      <div class="bar-box">
+        <div class="bar-label"><span>❤️ ZDROWIE</span><span id="txtHp">100/100</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barHp" style="background:#fb7185; width:100%;"></div></div>
+      </div>
+      <div class="bar-box">
+        <div class="bar-label"><span>🍖 GŁÓD</span><span id="txtHunger">100%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barHunger" style="background:#fb923c; width:100%;"></div></div>
+      </div>
+      <div class="bar-box">
+        <div class="bar-label"><span>⭐ EWOLUCJA</span><span id="txtXp">0%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barXp" style="background:#38bdf8; width:0%;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POWIADOMIENIA O EWOLUCJI I STREFACH -->
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <!-- UMIEJĘTNOŚCI SPECJALNE -->
+  <div class="skills-panel">
+    <button class="skill-btn" id="btnMegaBite" onclick="useSkill('MEGABITE')">🦷 MEGA BITE <span id="cdMegaBite">GOTOWE</span></button>
+    <button class="skill-btn" id="btnBloodRush" onclick="useSkill('BLOODRUSH')">🩸 BLOOD RUSH <span id="cdBloodRush">GOTOWE</span></button>
+    <button class="skill-btn" id="btnSonar" onclick="useSkill('SONAR')">📡 SONAR <span id="cdSonar">GOTOWE</span></button>
+    <button class="skill-btn" id="btnFrenzy" onclick="useSkill('FRENZY')">⚡ FRENZY <span id="cdFrenzy">GOTOWE</span></button>
+  </div>
+
+  <!-- DOLNE STEROWANIE -->
+  <div class="joy-hint">🕹️ Przesuń palcem po lewej stronie ekranu, aby pływać</div>
+  <button class="boost-btn" id="btnBoost">🚀 BOOST<small id="txtBoost" style="font-size:0.65rem;">100%</small></button>
+
+  <!-- MODAL STARTOWY -->
+  <div class="modal-overlay show" id="startModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🦈 SHARK EVOLUTION – Władca Oceanu</h2>
+        <a href="index.html" class="sec-btn">⬅ Portal</a>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); line-height:1.45;">
+        Zacznij jako mały drapieżnik na rafie koralowej, pożeraj ławice ryb, rośnij i przejdź wszystkie <b>10 etapów ewolucji</b> aż do potężnego <b>OCEAN DESTROYERA</b>! Uważaj na głód, miny podwodne, meduzy i wielkie drapieżniki głębinowe.
+      </p>
+
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800;">
+        <span style="color:var(--gold);">🏆 Rekord: <span id="startBest">0</span> pkt</span>
+        <span style="color:var(--cyan);">🦈 Maks. ewolucja: <span id="startMaxEvo">1</span>/10</span>
+        <span style="color:var(--gold);">🪙 <span id="startCoins">0</span></span>
+      </div>
+
+      <div>
+        <div style="font-size:0.75rem; font-weight:800; color:var(--cyan); margin-bottom:5px;">Odblokowane etapy ewolucji:</div>
+        <div class="evo-list" id="evoChipsList"></div>
+      </div>
+
+      <button class="cta-btn gold" style="font-size:0.96rem; padding:12px;" onclick="startGame()">🌊 ZANURKUJ DO OCEANU (GRAJ)</button>
+      <button class="sec-btn" onclick="openShop()">🛒 Sklep Ulepszeń Rekina</button>
+    </div>
+  </div>
+
+  <!-- MODAL SKLEPU ULEPSZEŃ -->
+  <div class="modal-overlay" id="shopModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🛒 ULEPSZENIA REKINA</h2>
+        <button class="sec-btn" onclick="closeShop()">✕ Wróć</button>
+      </div>
+      <div style="font-size:0.86rem; font-weight:900; color:var(--gold);">
+        🪙 Twoje Monety: <span id="shopCoins">0</span>
+      </div>
+      <div class="grid-2" id="shopGrid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PAUZY -->
+  <div class="modal-overlay" id="pauseModal">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-head">
+        <h2>⏸ PAUZA</h2>
+        <button class="sec-btn" onclick="togglePause()">▶ Wznów</button>
+      </div>
+      <button class="cta-btn gold" onclick="openShop()">🛒 Sklep Ulepszeń</button>
+      <button class="sec-btn" onclick="startGame()">🔄 Zacznij od nowa</button>
+      <a href="index.html" class="sec-btn">⬅ Powrót do Portalu</a>
+    </div>
+  </div>
+
+  <!-- MODAL KONIEC GRY -->
+  <div class="modal-overlay" id="gameOverModal">
+    <div class="modal-card" style="text-align:center;">
+      <h2 id="overTitle" style="font-size:1.4rem; color:var(--red);">💀 KONIEC POLOWANIA</h2>
+      <p id="overDesc" style="font-size:0.84rem; color:var(--muted); line-height:1.45;"></p>
+      <button class="cta-btn gold" onclick="startGame()">🦈 ZAGRAJ PONOWNIE</button>
+      <button class="sec-btn" onclick="openShop()">🛒 Ulepsz rekina w sklepie</button>
+      <a href="index.html" class="sec-btn">⬅ Powrót do Portalu</a>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SYSTEM DŹWIĘKÓW PODWODNYCH (WEB AUDIO API)
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+    let ambientTimer = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btnMute').textContent = isMuted ? '🔇' : '🔊';
+    }
+
+    function playBiteSound(big = false) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      // Kłapnięcie szczęk + chrupnięcie
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = big ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(big ? 190 : 320, now);
+      osc.frequency.exponentialRampToValueAtTime(big ? 45 : 75, now + 0.11);
+      gain.gain.setValueAtTime(big ? 0.28 : 0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.13);
+    }
+
+    function playBubbleSound() {
+      if (isMuted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const base = 260 + Math.random() * 240;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(base, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.85, now + 0.09);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.11);
+    }
+
+    function playEvoSound() {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [261.63, 329.63, 392.0, 523.25, 659.25].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + i * 0.08);
+        g.gain.setValueAtTime(0.18, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.3);
+      });
+    }
+
+    function playSonarSound() {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1180, now);
+      osc.frequency.exponentialRampToValueAtTime(840, now + 0.45);
+      g.gain.setValueAtTime(0.16, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.5);
+    }
+
+    function playBoomSound() {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.exponentialRampToValueAtTime(24, now + 0.42);
+      g.gain.setValueAtTime(0.32, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.46);
+    }
+
+    // =========================================================================
+    // 2. ZAPIS POSTĘPÓW W LOCALSTORAGE + 10 ETAPÓW EWOLUCJI
+    // =========================================================================
+    const SAVE_KEY = 'shark_evo_save_v1';
+
+    const EVOLUTIONS = [
+      { lvl: 1,  name: 'Mały rekin',      xpReq: 0,     baseR: 22, meters: '1.2m',  color: '#64748b', belly: '#e2e8f0', speedMult: 1.00, hammer: false, ancient: false, glow: null },
+      { lvl: 2,  name: 'Młody rekin',     xpReq: 120,   baseR: 26, meters: '1.8m',  color: '#475569', belly: '#f1f5f9', speedMult: 1.08, hammer: false, ancient: false, glow: null },
+      { lvl: 3,  name: 'Rekin rafowy',    xpReq: 300,   baseR: 31, meters: '2.5m',  color: '#0284c7', belly: '#e0f2fe', speedMult: 1.12, hammer: false, ancient: false, glow: null },
+      { lvl: 4,  name: 'Rekin tygrysi',   xpReq: 600,   baseR: 36, meters: '3.6m',  color: '#334155', belly: '#cbd5e1', speedMult: 1.16, hammer: false, ancient: false, glow: '#fbbf24' },
+      { lvl: 5,  name: 'Żarłacz biały',   xpReq: 1050,  baseR: 42, meters: '5.2m',  color: '#1e293b', belly: '#ffffff', speedMult: 1.20, hammer: false, ancient: false, glow: '#38bdf8' },
+      { lvl: 6,  name: 'Rekin młot',      xpReq: 1650,  baseR: 47, meters: '6.1m',  color: '#4338ca', belly: '#e0e7ff', speedMult: 1.25, hammer: true,  ancient: false, glow: '#818cf8' },
+      { lvl: 7,  name: 'Rekin gigant',    xpReq: 2450,  baseR: 54, meters: '8.5m',  color: '#0f172a', belly: '#cbd5e1', speedMult: 1.28, hammer: false, ancient: false, glow: '#2dd4bf' },
+      { lvl: 8,  name: 'Mega Shark',      xpReq: 3500,  baseR: 62, meters: '12.0m', color: '#7f1d1d', belly: '#fecaca', speedMult: 1.32, hammer: false, ancient: true,  glow: '#f87171' },
+      { lvl: 9,  name: 'Ancient Shark',   xpReq: 4900,  baseR: 70, meters: '16.5m', color: '#3b0764', belly: '#e9d5ff', speedMult: 1.36, hammer: false, ancient: true,  glow: '#c084fc' },
+      { lvl: 10, name: 'OCEAN DESTROYER', xpReq: 6800,  baseR: 80, meters: '24.0m', color: '#090d16', belly: '#fef08a', speedMult: 1.42, hammer: false, ancient: true,  glow: '#fbbf24' }
+    ];
+
+    const UPGRADE_DEFS = [
+      { id: 'speed',    name: '⚡ Prędkość pływania', desc: 'Szybsze poruszanie się w głębinach.', baseCost: 40 },
+      { id: 'jaw',      name: '🦷 Siła szczęk',       desc: 'Większe obrażenia od Mega Bite i szybsze pożeranie.', baseCost: 50 },
+      { id: 'maxSize',  name: '📏 Maksymalny rozmiar',desc: 'Zwiększa bazową masę rekina i zasięg paszczy.', baseCost: 55 },
+      { id: 'stamina',  name: '❤️ Wytrzymałość',      desc: 'Więcej punktów zdrowia i wolniejszy spadek głodu.', baseCost: 45 },
+      { id: 'boostCap', name: '🚀 Przyspieszenie',    desc: 'Większa pojemność i szybsza regeneracja BOOST.', baseCost: 45 },
+      { id: 'skills',   name: '✨ Specjalne zdolności',desc: 'Skraca czas odnowienia i wydłuża Frenzy/Sonar.', baseCost: 65 }
+    ];
+
+    let saveData = {
+      bestScore: 0,
+      maxEvo: 1,
+      coins: 60,
+      upgrades: { speed: 1, jaw: 1, maxSize: 1, stamina: 1, boostCap: 1, skills: 1 }
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          saveData = {
+            ...saveData,
+            ...parsed,
+            upgrades: { ...saveData.upgrades, ...(parsed.upgrades || {}) }
+          };
+        }
+      } catch (e) {}
+    }
+
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+    }
+    loadSave();
+
+    // =========================================================================
+    // 3. KONFIGURACJA ŚWIATA OCEANU I KAMERY
+    // =========================================================================
+    const canvas = document.getElementById('oceanCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const WORLD_W = 4600;
+    const WORLD_H = 2600;
+
+    let isRunning = false;
+    let isPaused = false;
+    let isGameOver = false;
+
+    const shark = {
+      x: 1100,
+      y: 520,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      evo: 1,
+      xp: 0,
+      score: 0,
+      eatenCount: 0,
+      hp: 100,
+      maxHp: 100,
+      hunger: 100,
+      boost: 100,
+      radius: 22,
+      growthBonus: 0,
+      tailPhase: 0,
+      biteAnim: 0,
+      invuln: 0,
+      bloodRushTimer: 0,
+      frenzyTimer: 0,
+      sonarTimer: 0
+    };
+
+    const skillCD = { MEGABITE: 0, BLOODRUSH: 0, SONAR: 0, FRENZY: 0 };
+    const cam = { x: 0, y: 0 };
+
+    // Elementy dekoracyjne podwodnego świata
+    let corals = [];
+    let seaweeds = [];
+    let shipwrecks = [];
+    let caves = [];
+    let bubbles = [];
+    let creatures = [];
+    let mines = [];
+    let particles = [];
+    let floatTexts = [];
+    let bossMusicTimer = 0;
+
+    function buildWorldDecor() {
+      corals = [];
+      seaweeds = [];
+      shipwrecks = [];
+      caves = [];
+
+      // Rafy koralowe w górnej strefie
+      for (let i = 0; i < 65; i++) {
+        corals.push({
+          x: 100 + Math.random() * (WORLD_W - 200),
+          y: 380 + Math.random() * 650,
+          r: 18 + Math.random() * 34,
+          color: ['#f43f5e', '#fb923c', '#eab308', '#ec4899', '#a855f7'][i % 5]
+        });
+      }
+
+      // Wodorosty na dnie i półkach skalnych
+      for (let i = 0; i < 95; i++) {
+        seaweeds.push({
+          x: Math.random() * WORLD_W,
+          y: 550 + Math.random() * (WORLD_H - 600),
+          h: 55 + Math.random() * 90,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Wraki statków w strefie środkowej
+      for (let i = 0; i < 5; i++) {
+        shipwrecks.push({
+          x: 450 + i * 880,
+          y: 1280 + (i % 2) * 260,
+          tilt: (i % 2 === 0 ? -0.18 : 0.16)
+        });
+      }
+
+      // Podwodne jaskinie w głębinach
+      for (let i = 0; i < 6; i++) {
+        caves.push({
+          x: 350 + i * 740,
+          y: 2050 + (i % 2) * 220,
+          r: 120 + (i % 3) * 30
+        });
+      }
+    }
+    buildWorldDecor();
+
+    // =========================================================================
+    // 4. DEFINICJE STWORZEŃ MORSKICH (OD SARDYNEK PO WIELORYBY I BOSSÓW)
+    // =========================================================================
+    const CREATURE_TYPES = {
+      SARDINE:   { name: 'Sardynka',    minEvo: 1, r: 9,  spd: 125, xp: 10,  coins: 1,  color: '#93c5fd', zoneY: [140, 1200],  hostile: false },
+      CLOWNFISH: { name: 'Błazenek',    minEvo: 1, r: 12, spd: 165, xp: 18,  coins: 2,  color: '#fb923c', zoneY: [160, 1100],  hostile: false },
+      MACKEREL:  { name: 'Makrela',     minEvo: 2, r: 16, spd: 145, xp: 30,  coins: 3,  color: '#38bdf8', zoneY: [250, 1500],  hostile: false },
+      TUNA:      { name: 'Tuńczyk',     minEvo: 3, r: 22, spd: 185, xp: 55,  coins: 5,  color: '#2563eb', zoneY: [450, 1850],  hostile: false },
+      STINGRAY:  { name: 'Płaszczka',   minEvo: 3, r: 25, spd: 115, xp: 65,  coins: 6,  color: '#818cf8', zoneY: [650, 1950],  hostile: false },
+      OCTOPUS:   { name: 'Ośmiornica',  minEvo: 4, r: 26, spd: 170, xp: 85,  coins: 8,  color: '#e879f9', zoneY: [900, 2300],  hostile: false },
+      TURTLE:    { name: 'Żółw morski', minEvo: 4, r: 30, spd: 95,  xp: 100, coins: 10, color: '#34d399', zoneY: [220, 1650],  hostile: false },
+      JELLYFISH: { name: 'Meduza',      minEvo: 99,r: 20, spd: 45,  xp: 0,   coins: 0,  color: '#f472b6', zoneY: [350, 2400],  hostile: true, dmg: 16 },
+      BIG_SHARK: { name: 'Wielki Rekin',minEvo: 6, r: 44, spd: 175, xp: 210, coins: 22, color: '#475569', zoneY: [1050, 2450], hostile: true, dmg: 24 },
+      WHALE:     { name: 'Wieloryb',    minEvo: 7, r: 64, spd: 85,  xp: 360, coins: 35, color: '#1e3a8a', zoneY: [1150, 2450], hostile: false },
+      ABYSS_BOSS:{ name: 'Lewiatan Głębin', minEvo: 8, r: 74, spd: 155, xp: 750, coins: 85, color: '#991b1b', zoneY: [1950, 2500], hostile: true, dmg: 34, bossHp: 220 }
+    };
+
+    function spawnCreature(forceType = null) {
+      const keys = Object.keys(CREATURE_TYPES);
+      let typeKey = forceType;
+
+      if (!typeKey) {
+        const roll = Math.random();
+        if (roll < 0.28) typeKey = 'SARDINE';
+        else if (roll < 0.46) typeKey = 'CLOWNFISH';
+        else if (roll < 0.60) typeKey = 'MACKEREL';
+        else if (roll < 0.72) typeKey = 'TUNA';
+        else if (roll < 0.80) typeKey = 'STINGRAY';
+        else if (roll < 0.87) typeKey = 'OCTOPUS';
+        else if (roll < 0.92) typeKey = 'TURTLE';
+        else if (roll < 0.96) typeKey = 'JELLYFISH';
+        else if (roll < 0.988) typeKey = 'BIG_SHARK';
+        else typeKey = 'WHALE';
+      }
+
+      const cfg = CREATURE_TYPES[typeKey];
+      const x = 120 + Math.random() * (WORLD_W - 240);
+      const y = cfg.zoneY[0] + Math.random() * (cfg.zoneY[1] - cfg.zoneY[0]);
+      const dir = Math.random() < 0.5 ? 1 : -1;
+
+      creatures.push({
+        type: typeKey,
+        x, y,
+        vx: dir * cfg.spd * (0.8 + Math.random() * 0.4),
+        vy: (Math.random() - 0.5) * 35,
+        r: cfg.r,
+        phase: Math.random() * Math.PI * 2,
+        hp: cfg.bossHp || 1,
+        maxHp: cfg.bossHp || 1
+      });
+    }
+
+    function populateOcean() {
+      creatures = [];
+      mines = [];
+      for (let i = 0; i < 115; i++) spawnCreature();
+      for (let b = 0; b < 3; b++) spawnCreature('ABYSS_BOSS');
+
+      // Miny podwodne w głębszych strefach
+      for (let m = 0; m < 28; m++) {
+        mines.push({
+          x: 250 + Math.random() * (WORLD_W - 500),
+          y: 950 + Math.random() * (WORLD_H - 1050),
+          r: 18,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. STEROWANIE MOBILNE (WIRTUALNY JOYSTICK + BOOST + MULTI-TOUCH)
+    // =========================================================================
+    const joy = { active: false, id: null, startX: 0, startY: 0, curX: 0, curY: 0, dx: 0, dy: 0 };
+    let isBoosting = false;
+
+    canvas.addEventListener('pointerdown', e => {
+      initAudio();
+      if (!isRunning || isPaused || isGameOver) return;
+      // Lewa strona ekranu aktywuje wirtualny joystick
+      if (e.clientX < W * 0.65 && !joy.active) {
+        joy.active = true;
+        joy.id = e.pointerId;
+        joy.startX = joy.curX = e.clientX;
+        joy.startY = joy.curY = e.clientY;
+        joy.dx = 0;
+        joy.dy = 0;
+      }
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (joy.active && e.pointerId === joy.id) {
+        joy.curX = e.clientX;
+        joy.curY = e.clientY;
+        const maxDist = 56;
+        const rawX = joy.curX - joy.startX;
+        const rawY = joy.curY - joy.startY;
+        const dist = Math.hypot(rawX, rawY);
+        if (dist > 4) {
+          const clamped = Math.min(dist, maxDist);
+          joy.dx = (rawX / dist) * (clamped / maxDist);
+          joy.dy = (rawY / dist) * (clamped / maxDist);
+        } else {
+          joy.dx = 0;
+          joy.dy = 0;
+        }
+      }
+    });
+
+    function releaseJoystick(e) {
+      if (joy.active && e.pointerId === joy.id) {
+        joy.active = false;
+        joy.id = null;
+        joy.dx = 0;
+        joy.dy = 0;
+      }
+    }
+    canvas.addEventListener('pointerup', releaseJoystick);
+    canvas.addEventListener('pointercancel', releaseJoystick);
+
+    const btnBoost = document.getElementById('btnBoost');
+    btnBoost.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      initAudio();
+      isBoosting = true;
+      btnBoost.classList.add('boosting');
+    });
+    const stopBoost = () => { isBoosting = false; btnBoost.classList.remove('boosting'); };
+    btnBoost.addEventListener('pointerup', stopBoost);
+    btnBoost.addEventListener('pointercancel', stopBoost);
+    btnBoost.addEventListener('pointerleave', stopBoost);
+
+    // =========================================================================
+    // 6. UMIEJĘTNOŚCI SPECJALNE REKINA
+    // =========================================================================
+    function useSkill(name) {
+      if (!isRunning || isPaused || isGameOver || skillCD[name] > 0) return;
+      initAudio();
+      const skillMult = 1 + (saveData.upgrades.skills - 1) * 0.14;
+      const cdFactor = Math.max(0.55, 1 - (saveData.upgrades.skills - 1) * 0.07);
+
+      if (name === 'MEGABITE') {
+        skillCD.MEGABITE = 7 * cdFactor;
+        shark.biteAnim = 0.45;
+        playBiteSound(true);
+        const biteRange = shark.radius * 2.5;
+        const jawDamage = 45 + saveData.upgrades.jaw * 28 + shark.evo * 12;
+        addFloatText(shark.x, shark.y - shark.radius - 14, '🦷 MEGA BITE!', '#fbbf24');
+
+        for (let i = creatures.length - 1; i >= 0; i--) {
+          const c = creatures[i];
+          if (Math.hypot(c.x - shark.x, c.y - shark.y) <= biteRange + c.r) {
+            if (c.type === 'ABYSS_BOSS') {
+              c.hp -= jawDamage;
+              spawnBloodParticles(c.x, c.y, 16);
+              addFloatText(c.x, c.y - 20, `-${jawDamage} HP`, '#fb7185');
+              if (c.hp <= 0) consumeCreature(i);
+            } else if (c.type !== 'JELLYFISH') {
+              consumeCreature(i);
+            }
+          }
+        }
+      } else if (name === 'BLOODRUSH') {
+        skillCD.BLOODRUSH = 14 * cdFactor;
+        shark.bloodRushTimer = 5.5 * skillMult;
+        playEvoSound();
+        showBanner('🩸 BLOOD RUSH! Zwiększona szybkość i regeneracja!', 2200);
+      } else if (name === 'SONAR') {
+        skillCD.SONAR = 10 * cdFactor;
+        shark.sonarTimer = 7.0 * skillMult;
+        playSonarSound();
+        showBanner('📡 SONAR AKTYWNY! Wykryto ławice i bossów!', 2000);
+      } else if (name === 'FRENZY') {
+        skillCD.FRENZY = 18 * cdFactor;
+        shark.frenzyTimer = 5.0 * skillMult;
+        playEvoSound();
+        showBanner('⚡ FRENZY! Pożerasz wszystko na swojej drodze!', 2200);
+      }
+    }
+
+    // =========================================================================
+    // 7. MECHANIKA ZJADANIA, WZROSTU I EWOLUCJI
+    // =========================================================================
+    function consumeCreature(idx) {
+      const c = creatures[idx];
+      if (!c) return;
+      const cfg = CREATURE_TYPES[c.type];
+      creatures.splice(idx, 1);
+
+      shark.biteAnim = 0.28;
+      shark.eatenCount++;
+      playBiteSound(c.r >= 28);
+      spawnBloodParticles(c.x, c.y, c.r >= 28 ? 18 : 10);
+
+      const xpGain = cfg.xp;
+      const coinGain = cfg.coins;
+      shark.xp += xpGain;
+      shark.score += xpGain * 2;
+      saveData.coins += coinGain;
+
+      if (shark.score > saveData.bestScore) saveData.bestScore = shark.score;
+
+      // Regeneracja głodu i zdrowia po posiłku
+      shark.hunger = Math.min(100, shark.hunger + 8 + c.r * 0.45);
+      shark.hp = Math.min(shark.maxHp, shark.hp + 4 + c.r * 0.25);
+
+      // Stopniowy wzrost rekina w ramach bieżącego etapu
+      shark.growthBonus = Math.min(14, shark.growthBonus + 0.18);
+      updateSharkSize();
+
+      addFloatText(c.x, c.y, `+${xpGain} XP  +${coinGain}🪙`, '#fef08a');
+
+      // Sprawdzenie awansu do kolejnej ewolucji (1..10)
+      if (shark.evo < 10) {
+        const nextEvo = EVOLUTIONS[shark.evo];
+        if (shark.xp >= nextEvo.xpReq) {
+          shark.evo++;
+          shark.growthBonus = 0;
+          if (shark.evo > saveData.maxEvo) saveData.maxEvo = shark.evo;
+          updateSharkSize();
+          shark.hp = shark.maxHp;
+          shark.hunger = 100;
+          playEvoSound();
+          spawnBloodParticles(shark.x, shark.y, 32);
+          showBanner(`🌟 EWOLUCJA! ${nextEvo.lvl}. ${nextEvo.name.toUpperCase()} (${nextEvo.meters})!`, 3200);
+        }
+      }
+
+      persistSave();
+      // Uzupełnienie ekosystemu
+      spawnCreature(c.type === 'ABYSS_BOSS' ? 'ABYSS_BOSS' : null);
+    }
+
+    function updateSharkSize() {
+      const evoCfg = EVOLUTIONS[shark.evo - 1];
+      const sizeUpgradeMult = 1 + (saveData.upgrades.maxSize - 1) * 0.06;
+      shark.radius = (evoCfg.baseR + shark.growthBonus) * sizeUpgradeMult;
+      shark.maxHp = 100 + (shark.evo - 1) * 28 + (saveData.upgrades.stamina - 1) * 25;
+    }
+
+    function damageShark(dmg, label) {
+      if (shark.invuln > 0 || shark.frenzyTimer > 0) return;
+      shark.hp = Math.max(0, shark.hp - dmg);
+      shark.invuln = 1.0;
+      playBoomSound();
+      spawnBloodParticles(shark.x, shark.y, 16);
+      addFloatText(shark.x, shark.y - 20, `${label} -${dmg} HP`, '#fb7185');
+      if (shark.hp <= 0) {
+        endGame('Twój rekin odniósł zbyt ciężkie obrażenia w głębinach!');
+      }
+    }
+
+    // =========================================================================
+    // 8. ZARZĄDZANIE GRĄ, SKLEPEM I INTERFEJSEM
+    // =========================================================================
+    function startGame() {
+      initAudio();
+      shark.x = 1200;
+      shark.y = 460;
+      shark.vx = 0;
+      shark.vy = 0;
+      shark.angle = 0;
+      shark.evo = 1;
+      shark.xp = 0;
+      shark.score = 0;
+      shark.eatenCount = 0;
+      shark.growthBonus = 0;
+      shark.hunger = 100;
+      shark.boost = 100;
+      shark.invuln = 0;
+      shark.bloodRushTimer = 0;
+      shark.frenzyTimer = 0;
+      shark.sonarTimer = 0;
+
+      skillCD.MEGABITE = 0;
+      skillCD.BLOODRUSH = 0;
+      skillCD.SONAR = 0;
+      skillCD.FRENZY = 0;
+
+      updateSharkSize();
+      shark.hp = shark.maxHp;
+
+      particles = [];
+      floatTexts = [];
+      populateOcean();
+
+      isRunning = true;
+      isPaused = false;
+      isGameOver = false;
+      closeModals();
+      showBanner('🌊 Strefa 1: Słoneczna Rafa Koralowa – Poluj na małe ryby!', 2600);
+    }
+
+    function endGame(reason) {
+      isRunning = false;
+      isGameOver = true;
+      persistSave();
+      const evoCfg = EVOLUTIONS[shark.evo - 1];
+      document.getElementById('overTitle').textContent = '💀 KONIEC POLOWANIA';
+      document.getElementById('overDesc').textContent =
+        `${reason} Osiągnięto: ${evoCfg.lvl}. ${evoCfg.name} (${evoCfg.meters}) • Wynik: ${shark.score} pkt • Zjedzone ryby: ${shark.eatenCount}.`;
+      document.getElementById('gameOverModal').classList.add('show');
+    }
+
+    function togglePause() {
+      if (!isRunning || isGameOver) return;
+      isPaused = !isPaused;
+      document.getElementById('pauseModal').classList.toggle('show', isPaused);
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('show'));
+    }
+
+    let modalBeforeShop = 'startModal';
+    function openShop() {
+      if (document.getElementById('pauseModal').classList.contains('show')) modalBeforeShop = 'pauseModal';
+      else if (document.getElementById('gameOverModal').classList.contains('show')) modalBeforeShop = 'gameOverModal';
+      else modalBeforeShop = 'startModal';
+      closeModals();
+      renderShop();
+      document.getElementById('shopModal').classList.add('show');
+    }
+
+    function closeShop() {
+      closeModals();
+      refreshStartUI();
+      document.getElementById(modalBeforeShop).classList.add('show');
+    }
+
+    function renderShop() {
+      document.getElementById('shopCoins').textContent = saveData.coins;
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = '';
+
+      UPGRADE_DEFS.forEach(u => {
+        const lvl = saveData.upgrades[u.id] || 1;
+        const cost = lvl * u.baseCost;
+        const card = document.createElement('div');
+        card.className = 'upg-card';
+        card.innerHTML = `
+          <h4>${u.name} (Poz. ${lvl}/10)</h4>
+          <p>${u.desc}</p>
+          <button class="cta-btn gold" ${lvl >= 10 || saveData.coins < cost ? 'disabled' : ''}>
+            ${lvl >= 10 ? 'MAX' : `Ulepsz (${cost} 🪙)`}
+          </button>
+        `;
+        card.querySelector('button').onclick = () => {
+          if (lvl >= 10 || saveData.coins < cost) return;
+          saveData.coins -= cost;
+          saveData.upgrades[u.id] = lvl + 1;
+          updateSharkSize();
+          playEvoSound();
+          persistSave();
+          renderShop();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function refreshStartUI() {
+      document.getElementById('startBest').textContent = saveData.bestScore;
+      document.getElementById('startMaxEvo').textContent = saveData.maxEvo;
+      document.getElementById('startCoins').textContent = saveData.coins;
+
+      const list = document.getElementById('evoChipsList');
+      list.innerHTML = '';
+      EVOLUTIONS.forEach(e => {
+        const chip = document.createElement('span');
+        chip.className = 'evo-chip' + (e.lvl <= saveData.maxEvo ? ' unlocked' : '');
+        chip.textContent = `${e.lvl}. ${e.name}`;
+        list.appendChild(chip);
+      });
+    }
+
+    let bannerTimeout = null;
+    function showBanner(text, duration = 2400) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function spawnBloodParticles(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 140;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 2 + Math.random() * 3.5,
+          color: i % 3 === 0 ? '#fef08a' : '#f43f5e',
+          life: 0.45 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function addFloatText(x, y, text, color) {
+      floatTexts.push({ x, y, text, color, life: 0.9 });
+    }
+
+    // =========================================================================
+    // 9. PĘTLA SYMULACJI I RENDEROWANIA 2D
+    // =========================================================================
+    let lastZoneName = 'Rafa';
+    let lastTime = performance.now();
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (isRunning && !isPaused && !isGameOver) {
+        updateSimulation(dt);
+      }
+      renderWorld();
+    }
+
+    function updateSimulation(dt) {
+      const evoCfg = EVOLUTIONS[shark.evo - 1];
+      const speedUpgrade = 1 + (saveData.upgrades.speed - 1) * 0.08;
+      const boostCapMult = 1 + (saveData.upgrades.boostCap - 1) * 0.14;
+
+      if (shark.biteAnim > 0) shark.biteAnim = Math.max(0, shark.biteAnim - dt);
+      if (shark.invuln > 0) shark.invuln = Math.max(0, shark.invuln - dt);
+      if (shark.bloodRushTimer > 0) shark.bloodRushTimer = Math.max(0, shark.bloodRushTimer - dt);
+      if (shark.frenzyTimer > 0) shark.frenzyTimer = Math.max(0, shark.frenzyTimer - dt);
+      if (shark.sonarTimer > 0) shark.sonarTimer = Math.max(0, shark.sonarTimer - dt);
+
+      Object.keys(skillCD).forEach(k => {
+        if (skillCD[k] > 0) skillCD[k] = Math.max(0, skillCD[k] - dt);
+      });
+
+      // Głód rośnie wraz z etapem ewolucji
+      const hungerDrain = (2.1 + shark.evo * 0.25) / (1 + (saveData.upgrades.stamina - 1) * 0.08);
+      shark.hunger = Math.max(0, shark.hunger - hungerDrain * dt);
+      if (shark.hunger <= 0) {
+        shark.hp -= 12 * dt;
+        if (shark.hp <= 0) {
+          endGame('Rekin padł z głodu! Pamiętaj, aby regularnie polować na ryby.');
+          return;
+        }
+      }
+
+      // Przyspieszenie BOOST
+      let boostMult = 1.0;
+      if (isBoosting && shark.boost > 2 && (Math.abs(joy.dx) > 0.05 || Math.abs(joy.dy) > 0.05)) {
+        boostMult = 1.72;
+        shark.boost = Math.max(0, shark.boost - (32 / boostCapMult) * dt);
+        if (Math.random() < 0.45) {
+          bubbles.push({
+            x: shark.x - Math.cos(shark.angle) * shark.radius,
+            y: shark.y - Math.sin(shark.angle) * shark.radius,
+            r: 2 + Math.random() * 4,
+            vy: -45 - Math.random() * 40,
+            life: 1.1
+          });
+        }
+      } else {
+        shark.boost = Math.min(100, shark.boost + 16 * boostCapMult * dt);
+      }
+
+      if (shark.bloodRushTimer > 0) boostMult *= 1.3;
+      if (shark.frenzyTimer > 0) boostMult *= 1.25;
+
+      const baseSpeed = 240 * evoCfg.speedMult * speedUpgrade * boostMult;
+      const targetVx = joy.dx * baseSpeed;
+      const targetVy = joy.dy * baseSpeed;
+
+      shark.vx += (targetVx - shark.vx) * Math.min(1, dt * 8);
+      shark.vy += (targetVy - shark.vy) * Math.min(1, dt * 8);
+
+      shark.x = Math.max(shark.radius + 10, Math.min(WORLD_W - shark.radius - 10, shark.x + shark.vx * dt));
+      shark.y = Math.max(95 + shark.radius, Math.min(WORLD_H - shark.radius - 10, shark.y + shark.vy * dt));
+
+      const spdNow = Math.hypot(shark.vx, shark.vy);
+      if (spdNow > 12) {
+        const desired = Math.atan2(shark.vy, shark.vx);
+        let diff = desired - shark.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        shark.angle += diff * Math.min(1, dt * 10);
+      }
+      shark.tailPhase += dt * (6 + spdNow * 0.045);
+
+      // Płynna kamera za rekinem
+      cam.x = Math.max(0, Math.min(WORLD_W - W, shark.x - W / 2));
+      cam.y = Math.max(0, Math.min(WORLD_H - H, shark.y - H / 2));
+
+      // Podwodne bąbelki dźwiękowe
+      ambientTimer -= dt;
+      if (ambientTimer <= 0) {
+        playBubbleSound();
+        ambientTimer = 1.8 + Math.random() * 2.2;
+      }
+
+      // Strefy głębokości
+      let zoneName = 'Rafa Koralowa';
+      if (shark.y > 1850) zoneName = 'Mroczna Głębia';
+      else if (shark.y > 1050) zoneName = 'Wraki i Jaskinie';
+      if (zoneName !== lastZoneName) {
+        lastZoneName = zoneName;
+        showBanner(`🧭 Wpłynąłeś do strefy: ${zoneName}`, 2000);
+      }
+
+      // Ruch stworzeń i kolizje z rekinem
+      let nearBoss = false;
+      for (let i = creatures.length - 1; i >= 0; i--) {
+        const c = creatures[i];
+        const cfg = CREATURE_TYPES[c.type];
+        c.phase += dt * 4;
+
+        const distToShark = Math.hypot(c.x - shark.x, c.y - shark.y);
+        if (c.type === 'ABYSS_BOSS' && distToShark < 650) nearBoss = true;
+
+        // Zachowania AI: ośmiornice i mniejsze ryby uciekają, duże rekiny i bossowie gonią
+        if (cfg.hostile && c.type !== 'JELLYFISH' && distToShark < 440 && shark.frenzyTimer <= 0) {
+          if (shark.evo < cfg.minEvo) {
+            const ang = Math.atan2(shark.y - c.y, shark.x - c.x);
+            c.vx = Math.cos(ang) * cfg.spd * 1.18;
+            c.vy = Math.sin(ang) * cfg.spd * 1.18;
+          } else {
+            const ang = Math.atan2(c.y - shark.y, c.x - shark.x);
+            c.vx = Math.cos(ang) * cfg.spd * 1.1;
+            c.vy = Math.sin(ang) * cfg.spd * 1.1;
+          }
+        } else if (c.type === 'OCTOPUS' && distToShark < 240) {
+          const ang = Math.atan2(c.y - shark.y, c.x - shark.x);
+          c.vx = Math.cos(ang) * cfg.spd * 1.35;
+          c.vy = Math.sin(ang) * cfg.spd * 1.35;
+        }
+
+        c.x += c.vx * dt;
+        c.y += (c.vy + Math.sin(c.phase) * 18) * dt;
+
+        if (c.x < 50) { c.x = 50; c.vx = Math.abs(c.vx); }
+        if (c.x > WORLD_W - 50) { c.x = WORLD_W - 50; c.vx = -Math.abs(c.vx); }
+        if (c.y < cfg.zoneY[0]) { c.y = cfg.zoneY[0]; c.vy = Math.abs(c.vy); }
+        if (c.y > cfg.zoneY[1]) { c.y = cfg.zoneY[1]; c.vy = -Math.abs(c.vy); }
+
+        // Kolizja z paszczą rekina
+        if (distToShark <= shark.radius + c.r * 0.85) {
+          if (c.type === 'JELLYFISH') {
+            if (shark.frenzyTimer > 0) {
+              consumeCreature(i);
+            } else {
+              damageShark(cfg.dmg, '⚡ Meduza!');
+            }
+          } else if (shark.evo >= cfg.minEvo || shark.frenzyTimer > 0) {
+            if (c.type === 'ABYSS_BOSS' && c.hp > 1 && shark.frenzyTimer <= 0) {
+              const biteDmg = 28 + saveData.upgrades.jaw * 18;
+              c.hp -= biteDmg;
+              shark.biteAnim = 0.25;
+              playBiteSound(true);
+              spawnBloodParticles(c.x, c.y, 12);
+              addFloatText(c.x, c.y - 24, `Ugryzienie -${biteDmg}`, '#fbbf24');
+              // Odrzut po ugryzieniu bossa
+              const pushAng = Math.atan2(shark.y - c.y, shark.x - c.x);
+              shark.vx = Math.cos(pushAng) * 260;
+              shark.vy = Math.sin(pushAng) * 260;
+              if (c.hp <= 0) consumeCreature(i);
+            } else {
+              consumeCreature(i);
+            }
+          } else {
+            // Stworzenie jest za duże – odpycha i rani gracza
+            const pushAng = Math.atan2(shark.y - c.y, shark.x - c.x);
+            shark.vx = Math.cos(pushAng) * 320;
+            shark.vy = Math.sin(pushAng) * 320;
+            if (cfg.hostile) {
+              damageShark(cfg.dmg || 18, `🦈 ${cfg.name}!`);
+            } else {
+              addFloatText(shark.x, shark.y - shark.radius - 10, `Wymaga ewolucji ${cfg.minEvo}!`, '#94a3b8');
+            }
+          }
+        }
+      }
+
+      // Pulsujący rytm podczas walki z bossem głębinowym
+      if (nearBoss && !isMuted && audioCtx) {
+        bossMusicTimer -= dt;
+        if (bossMusicTimer <= 0) {
+          bossMusicTimer = 0.48;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(65, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.22);
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.25);
+        }
+      }
+
+      // Kolizje z minami podwodnymi
+      for (let m = mines.length - 1; m >= 0; m--) {
+        const mine = mines[m];
+        mine.phase += dt * 2.2;
+        if (Math.hypot(mine.x - shark.x, mine.y - shark.y) <= shark.radius + mine.r) {
+          mines.splice(m, 1);
+          damageShark(28, '💣 MINA!');
+          // Odradzanie miny w innym miejscu
+          mines.push({
+            x: 250 + Math.random() * (WORLD_W - 500),
+            y: 950 + Math.random() * (WORLD_H - 1050),
+            r: 18, phase: 0
+          });
+        }
+      }
+
+      // Cząsteczki, bąbelki i napisy
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        bubbles[i].y += bubbles[i].vy * dt;
+        bubbles[i].life -= dt;
+        if (bubbles[i].life <= 0) bubbles.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        floatTexts[i].y -= 36 * dt;
+        floatTexts[i].life -= dt;
+        if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
+      }
+
+      updateHUD(zoneName);
+    }
+
+    function updateHUD(zoneName) {
+      const evoCfg = EVOLUTIONS[shark.evo - 1];
+      document.getElementById('hudEvoName').textContent = `${evoCfg.lvl}. ${evoCfg.name}`;
+      document.getElementById('hudSize').textContent = `${(parseFloat(evoCfg.meters) + shark.growthBonus * 0.08).toFixed(1)}m`;
+      document.getElementById('hudCoins').textContent = saveData.coins;
+      document.getElementById('hudEaten').textContent = shark.eatenCount;
+      document.getElementById('hudZone').textContent = zoneName;
+
+      document.getElementById('txtHp').textContent = `${Math.ceil(shark.hp)}/${shark.maxHp}`;
+      document.getElementById('barHp').style.width = `${(shark.hp / shark.maxHp) * 100}%`;
+
+      document.getElementById('txtHunger').textContent = `${Math.ceil(shark.hunger)}%`;
+      document.getElementById('barHunger').style.width = `${shark.hunger}%`;
+
+      if (shark.evo < 10) {
+        const prevReq = evoCfg.xpReq;
+        const nextReq = EVOLUTIONS[shark.evo].xpReq;
+        const pct = Math.min(100, Math.max(0, ((shark.xp - prevReq) / (nextReq - prevReq)) * 100));
+        document.getElementById('txtXp').textContent = `${Math.floor(pct)}%`;
+        document.getElementById('barXp').style.width = `${pct}%`;
+      } else {
+        document.getElementById('txtXp').textContent = 'MAX';
+        document.getElementById('barXp').style.width = '100%';
+      }
+
+      document.getElementById('txtBoost').textContent = `${Math.round(shark.boost)}%`;
+
+      // Aktualizacja przycisków umiejętności
+      const updateSkillBtn = (btnId, cdId, cdVal, activeTimer) => {
+        const btn = document.getElementById(btnId);
+        const span = document.getElementById(cdId);
+        btn.disabled = cdVal > 0;
+        btn.classList.toggle('active', activeTimer > 0);
+        if (activeTimer > 0) span.textContent = `${activeTimer.toFixed(1)}s`;
+        else if (cdVal > 0) span.textContent = `${Math.ceil(cdVal)}s`;
+        else span.textContent = 'GOTOWE';
+      };
+
+      updateSkillBtn('btnMegaBite', 'cdMegaBite', skillCD.MEGABITE, 0);
+      updateSkillBtn('btnBloodRush', 'cdBloodRush', skillCD.BLOODRUSH, shark.bloodRushTimer);
+      updateSkillBtn('btnSonar', 'cdSonar', skillCD.SONAR, shark.sonarTimer);
+      updateSkillBtn('btnFrenzy', 'cdFrenzy', skillCD.FRENZY, shark.frenzyTimer);
+    }
+
+    // =========================================================================
+    // 10. RYSOWANIE OCEANU, STWORZEŃ, REKINA I RADARU SONARU
+    // =========================================================================
+    function renderWorld() {
+      // Gradient wody zależny od głębokości kamery
+      const depthRatio = Math.min(1, cam.y / (WORLD_H - H));
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      if (depthRatio < 0.4) {
+        grad.addColorStop(0, '#0ea5e9');
+        grad.addColorStop(0.5, '#0369a1');
+        grad.addColorStop(1, '#0c4a6e');
+      } else if (depthRatio < 0.75) {
+        grad.addColorStop(0, '#0369a1');
+        grad.addColorStop(1, '#082f49');
+      } else {
+        grad.addColorStop(0, '#082f49');
+        grad.addColorStop(1, '#020617');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.translate(-cam.x, -cam.y);
+
+      // Promienie słoneczne z powierzchni oceanu
+      if (cam.y < 950) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+        for (let r = 0; r < 14; r++) {
+          const rx = r * 340 + 80;
+          ctx.beginPath();
+          ctx.moveTo(rx, 80);
+          ctx.lineTo(rx + 120, 80);
+          ctx.lineTo(rx + 280, 920);
+          ctx.lineTo(rx - 90, 920);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Linia tafli wody u góry świata
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.25)';
+      ctx.fillRect(0, 0, WORLD_W, 92);
+
+      // Podwodne jaskinie w tle
+      caves.forEach(cv => {
+        if (cv.x + cv.r < cam.x || cv.x - cv.r > cam.x + W) return;
+        ctx.fillStyle = '#09111e';
+        ctx.beginPath();
+        ctx.arc(cv.x, cv.y, cv.r, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#02040a';
+        ctx.beginPath();
+        ctx.arc(cv.x, cv.y, cv.r * 0.65, Math.PI, 0);
+        ctx.fill();
+      });
+
+      // Wraki statków
+      shipwrecks.forEach(sw => {
+        if (sw.x + 180 < cam.x || sw.x - 180 > cam.x + W) return;
+        ctx.save();
+        ctx.translate(sw.x, sw.y);
+        ctx.rotate(sw.tilt);
+        ctx.fillStyle = 'rgba(30, 27, 24, 0.72)';
+        ctx.beginPath();
+        ctx.moveTo(-110, -20);
+        ctx.lineTo(110, -20);
+        ctx.lineTo(80, 35);
+        ctx.lineTo(-80, 35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillRect(-10, -95, 10, 75);
+        ctx.fillRect(-45, -75, 80, 7);
+        ctx.restore();
+      });
+
+      // Rafy koralowe
+      corals.forEach(cr => {
+        if (cr.x + cr.r < cam.x || cr.x - cr.r > cam.x + W || cr.y + cr.r < cam.y || cr.y - cr.r > cam.y + H) return;
+        ctx.fillStyle = cr.color;
+        ctx.globalAlpha = 0.68;
+        ctx.beginPath();
+        ctx.arc(cr.x, cr.y, cr.r, Math.PI, 0);
+        ctx.arc(cr.x - cr.r * 0.6, cr.y, cr.r * 0.65, Math.PI, 0);
+        ctx.arc(cr.x + cr.r * 0.6, cr.y, cr.r * 0.7, Math.PI, 0);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      // Wodorosty
+      const tSec = performance.now() / 1000;
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+      ctx.lineWidth = 5;
+      seaweeds.forEach(sw => {
+        if (sw.x < cam.x - 40 || sw.x > cam.x + W + 40 || sw.y < cam.y - 120 || sw.y > cam.y + H + 40) return;
+        const sway = Math.sin(tSec * 2 + sw.phase) * 16;
+        ctx.beginPath();
+        ctx.moveTo(sw.x, sw.y);
+        ctx.quadraticCurveTo(sw.x + sway, sw.y - sw.h * 0.5, sw.x - sway * 0.6, sw.y - sw.h);
+        ctx.stroke();
+      });
+
+      // Miny podwodne
+      mines.forEach(m => {
+        if (m.x < cam.x - 50 || m.x > cam.x + W + 50 || m.y < cam.y - 50 || m.y > cam.y + H + 50) return;
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3;
+        for (let s = 0; s < 8; s++) {
+          const a = (Math.PI * 2 * s) / 8 + m.phase * 0.2;
+          ctx.beginPath();
+          ctx.moveTo(m.x + Math.cos(a) * m.r, m.y + Math.sin(a) * m.r);
+          ctx.lineTo(m.x + Math.cos(a) * (m.r + 7), m.y + Math.sin(a) * (m.r + 7));
+          ctx.stroke();
+        }
+        ctx.fillStyle = Math.sin(m.phase * 4) > 0 ? '#ef4444' : '#7f1d1d';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Stworzenia morskie
+      creatures.forEach(c => {
+        if (c.x < cam.x - 100 || c.x > cam.x + W + 100 || c.y < cam.y - 100 || c.y > cam.y + H + 100) return;
+        drawCreature(c);
+      });
+
+      // Bąbelki i cząsteczki
+      bubbles.forEach(b => {
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life * 1.5);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Rekin gracza
+      drawPlayerShark();
+
+      // Teksty punktowe
+      floatTexts.forEach(ft => {
+        ctx.globalAlpha = Math.min(1, ft.life * 1.3);
+        ctx.fillStyle = ft.color;
+        ctx.font = '900 14px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+
+      // Wirtualny joystick na ekranie (HUD)
+      if (joy.active) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(joy.startX, joy.startY, 54, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.beginPath();
+        ctx.arc(joy.startX + joy.dx * 54, joy.startY + joy.dy * 54, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Mini-radar Sonaru w prawym górnym rogu pod HUD
+      if (shark.sonarTimer > 0) {
+        drawSonarRadar();
+      }
+    }
+
+    function drawCreature(c) {
+      const cfg = CREATURE_TYPES[c.type];
+      const canEat = shark.evo >= cfg.minEvo || shark.frenzyTimer > 0;
+      const facing = c.vx >= 0 ? 1 : -1;
+
+      ctx.save();
+      ctx.translate(c.x, c.y);
+
+      // Obwódka ostrzegawcza dla stworzeń zbyt dużych do zjedzenia
+      if (!canEat && c.type !== 'JELLYFISH') {
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, c.r + 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if (c.type === 'JELLYFISH') {
+        ctx.fillStyle = cfg.color;
+        ctx.beginPath();
+        ctx.arc(0, -4, c.r, Math.PI, 0);
+        ctx.fill();
+        ctx.strokeStyle = '#fbcfe8';
+        ctx.lineWidth = 2;
+        for (let t = -2; t <= 2; t++) {
+          ctx.beginPath();
+          ctx.moveTo(t * 6, -4);
+          ctx.lineTo(t * 6 + Math.sin(c.phase + t) * 5, c.r + 8);
+          ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+
+      ctx.scale(facing, 1);
+      const tailWag = Math.sin(c.phase * 2) * (c.r * 0.25);
+
+      // Ogon
+      ctx.fillStyle = cfg.color;
+      ctx.beginPath();
+      ctx.moveTo(-c.r * 0.85, 0);
+      ctx.lineTo(-c.r * 1.45, -c.r * 0.5 + tailWag);
+      ctx.lineTo(-c.r * 1.45, c.r * 0.5 + tailWag);
+      ctx.closePath();
+      ctx.fill();
+
+      // Korpus
+      ctx.beginPath();
+      ctx.ellipse(0, 0, c.r, c.r * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Oko
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(c.r * 0.48, -c.r * 0.14, Math.max(2.5, c.r * 0.14), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(c.r * 0.52, -c.r * 0.14, Math.max(1.3, c.r * 0.07), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pasek HP dla bossa Lewiatana
+      if (c.type === 'ABYSS_BOSS') {
+        ctx.scale(facing, 1);
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(-45, -c.r - 16, 90, 8);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-45, -c.r - 16, 90 * (c.hp / c.maxHp), 8);
+      }
+
+      ctx.restore();
+    }
+
+    function drawPlayerShark() {
+      const evoCfg = EVOLUTIONS[shark.evo - 1];
+      const r = shark.radius;
+      const tailWag = Math.sin(shark.tailPhase) * (r * 0.34);
+      const jawOpen = shark.biteAnim > 0 ? 0.48 : 0.12;
+
+      ctx.save();
+      ctx.translate(shark.x, shark.y);
+      ctx.rotate(shark.angle);
+      if (Math.abs(shark.angle) > Math.PI / 2) ctx.scale(1, -1);
+
+      if (shark.invuln > 0 && Math.floor(shark.invuln * 14) % 2 === 0) {
+        ctx.globalAlpha = 0.5;
+      }
+
+      // Aura umiejętności (Frenzy / Blood Rush / Bioluminescencja)
+      if (shark.frenzyTimer > 0 || shark.bloodRushTimer > 0 || evoCfg.glow) {
+        ctx.shadowColor = shark.frenzyTimer > 0 ? '#fbbf24' : (shark.bloodRushTimer > 0 ? '#ef4444' : evoCfg.glow);
+        ctx.shadowBlur = 18;
+      }
+
+      // Ogon rekina
+      ctx.fillStyle = evoCfg.color;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.9, 0);
+      ctx.lineTo(-r * 1.75, -r * 0.68 + tailWag);
+      ctx.lineTo(-r * 1.4, tailWag * 0.5);
+      ctx.lineTo(-r * 1.7, r * 0.58 + tailWag);
+      ctx.closePath();
+      ctx.fill();
+
+      // Płetwa grzbietowa
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.15, -r * 0.45);
+      ctx.lineTo(-r * 0.45, -r * 1.05);
+      ctx.lineTo(r * 0.22, -r * 0.45);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tułów rekina
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 1.15, r * 0.54, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Jasny brzuch
+      ctx.fillStyle = evoCfg.belly;
+      ctx.beginPath();
+      ctx.ellipse(r * 0.05, r * 0.22, r * 0.95, r * 0.26, 0, 0, Math.PI);
+      ctx.fill();
+
+      // Prehistoryczne płyty pancerne dla ewolucji 8-10
+      if (evoCfg.ancient) {
+        ctx.strokeStyle = evoCfg.glow || '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.5, -r * 0.28);
+        ctx.lineTo(r * 0.4, -r * 0.28);
+        ctx.stroke();
+      }
+
+      // Animowana paszcza i zęby
+      ctx.fillStyle = '#7f1d1d';
+      ctx.beginPath();
+      ctx.moveTo(r * 0.45, r * 0.08);
+      ctx.lineTo(r * 1.12, -r * jawOpen * 0.4);
+      ctx.lineTo(r * 1.05, r * (0.22 + jawOpen * 0.6));
+      ctx.closePath();
+      ctx.fill();
+
+      // Białe zęby
+      ctx.fillStyle = '#ffffff';
+      for (let t = 0; t < 4; t++) {
+        const tx = r * (0.58 + t * 0.11);
+        ctx.beginPath();
+        ctx.moveTo(tx, r * 0.06);
+        ctx.lineTo(tx + 3, r * 0.16);
+        ctx.lineTo(tx + 6, r * 0.06);
+        ctx.fill();
+      }
+
+      // Głowa młota (etap 6) lub klasyczne oko drapieżnika
+      if (evoCfg.hammer) {
+        ctx.fillStyle = evoCfg.color;
+        ctx.fillRect(r * 0.72, -r * 0.68, r * 0.26, r * 1.36);
+      }
+
+      ctx.fillStyle = shark.bloodRushTimer > 0 ? '#ef4444' : '#fef08a';
+      ctx.beginPath();
+      ctx.arc(r * 0.62, -r * 0.2, Math.max(3, r * 0.11), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawSonarRadar() {
+      const rw = 110, rh = 64;
+      const rx = W - rw - 12, ry = 92;
+      ctx.save();
+      ctx.fillStyle = 'rgba(2, 16, 32, 0.82)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeRect(rx, ry, rw, rh);
+
+      creatures.forEach(c => {
+        const px = rx + (c.x / WORLD_W) * rw;
+        const py = ry + (c.y / WORLD_H) * rh;
+        ctx.fillStyle = c.type === 'ABYSS_BOSS' ? '#ef4444' : '#34d399';
+        ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+      });
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(rx + (shark.x / WORLD_W) * rw, ry + (shark.y / WORLD_H) * rh, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    refreshStartUI();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
