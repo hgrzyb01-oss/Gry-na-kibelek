@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BALLOON SHOOTER 🎈</title>
+  <style>
+    :root {
+      --bg1: #0b132b;
+      --bg2: #1c2541;
+      --panel: rgba(13, 20, 40, 0.92);
+      --border: rgba(56, 189, 248, 0.35);
+      --gold: #fbbf24;
+      --accent: #38bdf8;
+      --red: #fb7185;
+      --green: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg1);
+      color: var(--text);
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* GÓRNY INTERFEJS HUD */
+    .hud-top {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      pointer-events: auto;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24);
+      transition: width 0.15s ease;
+    }
+
+    /* PASEK SPECJALNYCH BRONI */
+    .weapon-bar {
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      bottom: 92px;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      z-index: 11;
+      pointer-events: none;
+    }
+
+    .w-btn {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 54px;
+    }
+
+    .w-btn.active {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .w-btn small {
+      font-size: 0.62rem;
+      color: var(--accent);
+    }
+
+    /* DOLNE STEROWANIE MOBILNE */
+    .controls-bottom {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .fire-btn {
+      pointer-events: auto;
+      width: 140px;
+      height: 68px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      border: 2px solid #fef08a;
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.55);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .fire-btn:active, .fire-btn.firing {
+      transform: scale(0.94);
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+    }
+
+    .bomb-btn {
+      pointer-events: auto;
+      height: 64px;
+      padding: 0 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      border: 2px solid #f5d0fe;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(236, 72, 153, 0.45);
+      touch-action: none;
+    }
+
+    .bomb-btn:disabled {
+      opacity: 0.45;
+      filter: grayscale(1);
+    }
+
+    .aim-hint {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 0.68rem;
+      color: var(--muted);
+      max-width: 125px;
+      text-align: center;
+    }
+
+    /* MODALE */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 22, 0.92);
+      backdrop-filter: blur(6px);
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 8px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.15rem;
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .box-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .box-card h4 { font-size: 0.84rem; color: #fff; }
+    .box-card p { font-size: 0.72rem; color: var(--muted); line-height: 1.3; }
+
+    .cta-btn {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #04101c;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .cta-btn.gold {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+    }
+
+    .cta-btn:disabled {
+      background: #334155;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .sec-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- GÓRNY HUD -->
+  <div class="hud-top">
+    <div class="hud-row">
+      <div class="stat-pill">
+        <span style="color:var(--gold);">🏆 <span id="hudScore">0</span></span>
+        <span style="color:var(--muted);">| Rekord: <span id="hudBest">0</span></span>
+      </div>
+      <div class="stat-pill">
+        <span style="color:var(--accent);" id="hudModeLvl">Poz. 1/20</span>
+        <span>🎈 <span id="hudPopped">0</span></span>
+      </div>
+      <div style="display:flex; gap:5px; pointer-events:auto;">
+        <button class="hud-btn" onclick="openShop()">🛒 Sklep</button>
+        <button class="hud-btn" id="btnMute" onclick="toggleMute()">🔊</button>
+        <button class="hud-btn" onclick="togglePause()">⏸</button>
+      </div>
+    </div>
+
+    <div class="hud-row">
+      <div class="stat-pill">
+        <span style="color:var(--red);">❤️ <span id="hudLives">5</span></span>
+        <span style="color:var(--gold);">🪙 <span id="hudCoins">0</span></span>
+        <span style="color:var(--green);" id="hudCombo"></span>
+      </div>
+      <div class="stat-pill" id="hudTimerBox" style="display:none; color:var(--gold);">
+        ⏱️ <span id="hudTimer">60.0s</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-fill" id="hudProgress"></div>
+    </div>
+  </div>
+
+  <!-- WYBÓR SPECJALNYCH BRONI -->
+  <div class="weapon-bar" id="weaponBar">
+    <button class="w-btn active" data-w="STANDARD" onclick="selectWeapon('STANDARD')">🔵 STANDARD<small>∞</small></button>
+    <button class="w-btn" data-w="RAPID" onclick="selectWeapon('RAPID')">⚡ RAPID<small id="ammoRapid">0</small></button>
+    <button class="w-btn" data-w="SHOTGUN" onclick="selectWeapon('SHOTGUN')">💥 SHOTGUN<small id="ammoShotgun">0</small></button>
+    <button class="w-btn" data-w="LASER" onclick="selectWeapon('LASER')">🔦 LASER<small id="ammoLaser">0</small></button>
+    <button class="w-btn" data-w="ROCKET" onclick="selectWeapon('ROCKET')">🚀 ROCKET<small id="ammoRocket">0</small></button>
+  </div>
+
+  <!-- DOLNE STEROWANIE -->
+  <div class="controls-bottom">
+    <button class="bomb-btn" id="btnMegaBomb" onclick="useMegaBomb()">💣 MEGA BOMB (<span id="ammoBomb">1</span>)</button>
+    <div class="aim-hint">👆 Dotknij balon lub przeciągnij palcem, aby celować</div>
+    <button class="fire-btn" id="btnFire">🔥 FIRE</button>
+  </div>
+
+  <!-- MODAL STARTOWY / WYBÓR TRYBU -->
+  <div class="modal-overlay show" id="startModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🎈 BALLOON SHOOTER</h2>
+        <a href="index.html" class="sec-btn">⬅ Portal</a>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); line-height:1.4;">
+        Przebijaj kolorowe balony, słuchaj soczystych odgłosów <b>POP!</b>, zbieraj monety i ulepszaj swoje działko! Uważaj na czarne balony-bomby.
+      </p>
+
+      <div class="vol-row">
+        <span>🔊 Głośność efektów POP:</span>
+        <input type="range" id="volSliderStart" min="0" max="100" value="85" oninput="setVolume(this.value)" />
+        <span id="volLabelStart">85%</span>
+      </div>
+
+      <div style="font-size:0.8rem; font-weight:800; color:var(--accent);">Wybierz tryb gry:</div>
+      <div class="grid-2">
+        <div class="box-card">
+          <h4>🗺️ CAMPAIGN (20 Poziomów)</h4>
+          <p>Przechodź kolejne etapy o rosnącej trudności. Odblokowano: <b id="unlockedLvlTxt">1/20</b></p>
+          <button class="cta-btn gold" onclick="startGame('CAMPAIGN')">Graj Kampanię</button>
+        </div>
+        <div class="box-card">
+          <h4>🛡️ SURVIVAL</h4>
+          <p>Niekończące się fale balonów. Przetrwaj jak najdłużej!</p>
+          <button class="cta-btn" onclick="startGame('SURVIVAL')">Graj Survival</button>
+        </div>
+        <div class="box-card">
+          <h4>⏱️ TIME ATTACK (60s)</h4>
+          <p>Masz dokładnie 60 sekund na zdobycie rekordu punktów!</p>
+          <button class="cta-btn" onclick="startGame('TIME_ATTACK')">Graj na Czas</button>
+        </div>
+        <div class="box-card">
+          <h4>🌪️ BALLOON STORM</h4>
+          <p>Szalone, ogromne fale balonów i grad bonusów!</p>
+          <button class="cta-btn" onclick="startGame('STORM')">Graj Burzę</button>
+        </div>
+      </div>
+
+      <button class="sec-btn" onclick="openShop()">🛒 Otwórz Sklep i Ulepszenia Działka (🪙 <span id="startCoins">0</span>)</button>
+    </div>
+  </div>
+
+  <!-- MODAL SKLEPU I ULEPSZEŃ -->
+  <div class="modal-overlay" id="shopModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🛒 SKLEP, DZIAŁKA I SKÓRKI</h2>
+        <button class="sec-btn" onclick="closeShop()">✕ Zamknij</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:900;">
+        <span style="color:var(--gold);">🪙 Twoje Monety: <span id="shopCoins">0</span></span>
+        <span style="color:var(--accent);">Poziom: <span id="shopMaxLvl">1</span>/20</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="box-card">
+          <h4>⚡ Szybkostrzelność (Poz. <span id="upgRateLvl">1</span>/8)</h4>
+          <p>Skraca czas przeładowania między kolejnymi strzałami.</p>
+          <button class="cta-btn gold" id="btnUpgRate" onclick="buyUpgrade('fireRate')">Ulepsz (50 🪙)</button>
+        </div>
+        <div class="box-card">
+          <h4>💥 Siła Pocisków (Poz. <span id="upgPowLvl">1</span>/8)</h4>
+          <p>Zwiększa obrażenia zadawane balonowym pancerzom.</p>
+          <button class="cta-btn gold" id="btnUpgPow" onclick="buyUpgrade('power')">Ulepsz (60 🪙)</button>
+        </div>
+      </div>
+
+      <div style="font-size:0.8rem; font-weight:800; color:var(--accent);">Odblokuj nowe działka:</div>
+      <div class="grid-2" id="cannonsGrid"></div>
+
+      <div style="font-size:0.8rem; font-weight:800; color:var(--accent);">Skórki działka:</div>
+      <div class="grid-2" id="skinsGrid"></div>
+
+      <div class="box-card">
+        <h4>💣 Zapasy Broni Specjalnych</h4>
+        <p>Dokup pakiet amunicji (Rapid +40, Shotgun +15, Laser +10, Rocket +6, Mega Bomb +1).</p>
+        <button class="cta-btn" id="btnBuyAmmo" onclick="buyAmmoPack()">Kup Pakiet Broni (80 🪙)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PAUZY -->
+  <div class="modal-overlay" id="pauseModal">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-head">
+        <h2>⏸ PAUZA</h2>
+        <button class="sec-btn" onclick="togglePause()">▶ Wznów</button>
+      </div>
+      <div class="vol-row">
+        <span>🔊 Głośność:</span>
+        <input type="range" id="volSliderPause" min="0" max="100" value="85" oninput="setVolume(this.value)" />
+        <span id="volLabelPause">85%</span>
+      </div>
+      <button class="cta-btn gold" onclick="openShop()">🛒 Sklep i Ulepszenia</button>
+      <button class="sec-btn" onclick="returnToMenu()">🏠 Menu główne i wybór trybu</button>
+    </div>
+  </div>
+
+  <!-- MODAL KOŃCA RUNY / POZIOMU -->
+  <div class="modal-overlay" id="endModal">
+    <div class="modal-card" style="text-align:center;">
+      <h2 id="endTitle" style="font-size:1.45rem; color:var(--gold);">POZIOM UKOŃCZONY!</h2>
+      <p id="endDesc" style="font-size:0.86rem; color:var(--muted); line-height:1.45;"></p>
+      <button class="cta-btn gold" id="endNextBtn" onclick="nextLevelOrRestart()">▶ NASTĘPNY POZIOM</button>
+      <button class="sec-btn" onclick="openShop()">🛒 Ulepsz działko w sklepie</button>
+      <button class="sec-btn" onclick="returnToMenu()">🏠 Zmień tryb gry</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. REALISTYCZNY GENERATOR DŹWIĘKÓW WEB AUDIO API (10 WARIANTÓW POP!)
+    // =========================================================================
+    let audioCtx = null;
+    let comboPitchBoost = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function getMasterGain() {
+      if (!audioCtx || saveData.muted || saveData.volume <= 0) return 0;
+      return saveData.volume / 100;
+    }
+
+    // 10 różnych wariantów pękania balonów: POP, PAK, PSTRYK, BANG, PLOP, gumowy trzask itd.
+    function playBalloonPopSound(balloonType = 'RED') {
+      const vol = getMasterGain();
+      if (vol <= 0) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const variant = Math.floor(Math.random() * 10);
+      const pitchShift = 1 + Math.min(0.45, comboPitchBoost * 0.03) + (Math.random() * 0.18 - 0.09);
+
+      // Szum gumowego trzasku (krótki impuls białego szumu przez filtr pasmowy)
+      const bufferSize = Math.floor(audioCtx.sampleRate * (0.045 + (variant % 4) * 0.015));
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      const noiseGain = audioCtx.createGain();
+
+      // Oscylator bańki powietrza ("POP" / "PLOP" / "PAK")
+      const osc = audioCtx.createOscillator();
+      const oscGain = audioCtx.createGain();
+
+      switch (variant) {
+        case 0: // Klasyczne soczyste POP!
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(680 * pitchShift, now + 0.055);
+          filter.type = 'bandpass'; filter.frequency.value = 1800;
+          break;
+        case 1: // Ostry PAK!
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(380 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(95 * pitchShift, now + 0.06);
+          filter.type = 'highpass'; filter.frequency.value = 2400;
+          break;
+        case 2: // Wysoki PSTRYK!
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(1250 * pitchShift, now + 0.038);
+          filter.type = 'bandpass'; filter.frequency.value = 3200;
+          break;
+        case 3: // Głębokie BANG! (duży balon)
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(170 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(48 * pitchShift, now + 0.11);
+          filter.type = 'lowpass'; filter.frequency.value = 1100;
+          break;
+        case 4: // Mokre PLOP!
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(190 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(540 * pitchShift, now + 0.075);
+          filter.type = 'bandpass'; filter.frequency.value = 1200;
+          break;
+        case 5: // Gumowy trzask (rubber snap)
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(310 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(85 * pitchShift, now + 0.05);
+          filter.type = 'bandpass'; filter.frequency.value = 2700;
+          break;
+        case 6: // Podwójny PYK-PYK
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(300 * pitchShift, now);
+          osc.frequency.setValueAtTime(490 * pitchShift, now + 0.025);
+          osc.frequency.exponentialRampToValueAtTime(130 * pitchShift, now + 0.07);
+          filter.type = 'highpass'; filter.frequency.value = 1900;
+          break;
+        case 7: // Cienki balonowy strzał
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(450 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(980 * pitchShift, now + 0.045);
+          filter.type = 'bandpass'; filter.frequency.value = 2900;
+          break;
+        case 8: // Niski rezonansowy BUMP-POP
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(420 * pitchShift, now + 0.065);
+          filter.type = 'bandpass'; filter.frequency.value = 1500;
+          break;
+        default: // Chrupnięcie lateksu
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(280 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(620 * pitchShift, now + 0.042);
+          filter.type = 'highpass'; filter.frequency.value = 2100;
+          break;
+      }
+
+      oscGain.gain.setValueAtTime(0.32 * vol, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      noiseGain.gain.setValueAtTime(0.42 * vol, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+      osc.connect(oscGain);
+      oscGain.connect(audioCtx.destination);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.1);
+      noise.start(now);
+      noise.stop(now + 0.09);
+    }
+
+    function playShootSound(weapon) {
+      const vol = getMasterGain();
+      if (vol <= 0) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (weapon === 'LASER') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(1100, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.14);
+        gain.gain.setValueAtTime(0.18 * vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now); osc.stop(now + 0.16);
+      } else if (weapon === 'ROCKET') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(90, now + 0.22);
+        gain.gain.setValueAtTime(0.22 * vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+        osc.start(now); osc.stop(now + 0.24);
+      } else if (weapon === 'SHOTGUN') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
+        gain.gain.setValueAtTime(0.22 * vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.start(now); osc.stop(now + 0.14);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.07);
+        gain.gain.setValueAtTime(0.14 * vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.start(now); osc.stop(now + 0.08);
+      }
+    }
+
+    function playBonusSound() {
+      const vol = getMasterGain();
+      if (vol <= 0) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+        g.gain.setValueAtTime(0.16 * vol, now + idx * 0.055);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.14);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + idx * 0.055);
+        osc.stop(now + idx * 0.055 + 0.15);
+      });
+    }
+
+    function playExplosionSound() {
+      const vol = getMasterGain();
+      if (vol <= 0) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.exponentialRampToValueAtTime(28, now + 0.38);
+      g.gain.setValueAtTime(0.35 * vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.42);
+    }
+
+    function playLevelUpSound() {
+      const vol = getMasterGain();
+      if (vol <= 0) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [440, 554.37, 659.25, 880].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.09);
+        g.gain.setValueAtTime(0.22 * vol, now + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + i * 0.09);
+        osc.stop(now + i * 0.09 + 0.26);
+      });
+    }
+
+    // =========================================================================
+    // 2. ZAPIS POSTĘPÓW W LOCALSTORAGE (SKLEP, DZIAŁKA, SKÓRKI, REKORDY)
+    // =========================================================================
+    const SAVE_KEY = 'balloon_shooter_save_v1';
+    const CANNONS = [
+      { id: 'classic', name: 'Klasyczne Działko', desc: 'Solidna pojedyncza lufa.', price: 0, barrels: 1 },
+      { id: 'twin', name: 'Podwójna Lufa', desc: 'Wystrzeliwuje 2 pociski naraz!', price: 140, barrels: 2 },
+      { id: 'plasma', name: 'Działo Plazmowe', desc: 'Szybkie energetyczne kule (+25% prędkości).', price: 320, barrels: 2 },
+      { id: 'dragon', name: 'Złoty Smok', desc: 'Potrójna salwa i premia +20% monet!', price: 600, barrels: 3 }
+    ];
+
+    const SKINS = [
+      { id: 'steel', name: 'Stalowy Błękit', primary: '#38bdf8', secondary: '#0284c7', price: 0 },
+      { id: 'crimson', name: 'Karmazynowy Ogień', primary: '#fb7185', secondary: '#e11d48', price: 90 },
+      { id: 'emerald', name: 'Szmaragdowy Las', primary: '#34d399', secondary: '#059669', price: 150 },
+      { id: 'royal', name: 'Królewskie Złoto', primary: '#fbbf24', secondary: '#d97706', price: 260 }
+    ];
+
+    let saveData = {
+      bestScore: 0,
+      unlockedLevel: 1,
+      coins: 50,
+      fireRateLvl: 1,
+      powerLvl: 1,
+      ownedCannons: ['classic'],
+      equippedCannon: 'classic',
+      ownedSkins: ['steel'],
+      equippedSkin: 'steel',
+      volume: 85,
+      muted: false
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function persistSave() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+      } catch (e) {}
+    }
+
+    loadSave();
+
+    // =========================================================================
+    // 3. INICJALIZACJA CANVAS I STANU ROZGRYWKI
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let gameMode = 'CAMPAIGN';
+    let currentLevel = 1;
+    let isRunning = false;
+    let isPaused = false;
+    let isGameOver = false;
+
+    let score = 0;
+    let lives = 5;
+    let poppedInLevel = 0;
+    let totalPopped = 0;
+    let targetPopCount = 20;
+    let modeTimer = 60;
+    let stormWave = 1;
+
+    let cannonAngle = -Math.PI / 2;
+    let cannonRecoil = 0;
+    let fireCooldown = 0;
+    let isFiring = false;
+    let shakeTimer = 0;
+
+    let activeWeapon = 'STANDARD';
+    let ammo = { RAPID: 25, SHOTGUN: 8, LASER: 5, ROCKET: 3, BOMB: 1 };
+
+    let balloons = [];
+    let bullets = [];
+    let particles = [];
+    let rubberPieces = [];
+    let floatingTexts = [];
+    let laserBeams = [];
+    let clouds = [];
+
+    for (let i = 0; i < 7; i++) {
+      clouds.push({
+        x: Math.random() * W,
+        y: 60 + Math.random() * (H * 0.45),
+        r: 35 + Math.random() * 45,
+        spd: 10 + Math.random() * 14
+      });
+    }
+
+    // =========================================================================
+    // 4. RODZAJE BALONÓW I FIZYKA RUCHU
+    // =========================================================================
+    const BALLOON_TYPES = {
+      RED:     { color: '#ef4444', hi: '#fca5a5', pts: 10, hp: 1, r: 24, spd: 85 },
+      BLUE:    { color: '#3b82f6', hi: '#93c5fd', pts: 20, hp: 1, r: 21, spd: 145 },
+      GOLD:    { color: '#f59e0b', hi: '#fef08a', pts: 100, hp: 1, r: 19, spd: 165 },
+      GREEN:   { color: '#10b981', hi: '#6ee7b7', pts: 25, hp: 1, r: 23, spd: 105 },
+      BLACK:   { color: '#1e293b', hi: '#64748b', pts: 0,  hp: 1, r: 26, spd: 95 },
+      RAINBOW: { color: '#ec4899', hi: '#fbcfe8', pts: 50, hp: 1, r: 23, spd: 130 },
+      ARMORED: { color: '#64748b', hi: '#e2e8f0', pts: 60, hp: 3, r: 29, spd: 70 }
+    };
+
+    function spawnBalloon() {
+      const margin = 42;
+      const x = margin + Math.random() * (W - margin * 2);
+      const y = H + 35;
+
+      // Dobór typu balonu zależnie od poziomu i trybu
+      const roll = Math.random();
+      let type = 'RED';
+
+      if (roll < 0.06) type = 'GOLD';
+      else if (roll < 0.13) type = 'GREEN';
+      else if (roll < 0.21) type = 'RAINBOW';
+      else if (roll < 0.33 && (currentLevel >= 2 || gameMode !== 'CAMPAIGN')) type = 'BLACK';
+      else if (roll < 0.48 && (currentLevel >= 3 || gameMode !== 'CAMPAIGN')) type = 'ARMORED';
+      else if (roll < 0.72) type = 'BLUE';
+
+      const cfg = BALLOON_TYPES[type];
+      const levelSpeedMult = 1 + (currentLevel - 1) * 0.045 + (gameMode === 'STORM' ? 0.35 : 0);
+      const armorHp = type === 'ARMORED' ? (2 + Math.floor(currentLevel / 5)) : 1;
+
+      balloons.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 90,
+        vy: -(cfg.spd * levelSpeedMult),
+        r: cfg.r,
+        type,
+        hp: armorHp,
+        maxHp: armorHp,
+        wobblePhase: Math.random() * Math.PI * 2,
+        hue: Math.random() * 360,
+        hitFlash: 0
+      });
+    }
+
+    // =========================================================================
+    // 5. STEROWANIE DOTYKOWE I MYSZKĄ (CELOWANIE + FIRE + DOTYK W BALON)
+    // =========================================================================
+    function getCannonPos() {
+      return { x: W / 2, y: H - 46 };
+    }
+
+    function aimAt(clientX, clientY) {
+      const c = getCannonPos();
+      const dx = clientX - c.x;
+      const dy = clientY - c.y;
+      let ang = Math.atan2(dy, dx);
+      // Ograniczenie kąta celowania w górną półsferę (-165° do -15°)
+      if (ang > -0.22 && ang < Math.PI / 2) ang = -0.22;
+      if (ang >= Math.PI / 2 || ang < -Math.PI + 0.22) ang = -Math.PI + 0.22;
+      cannonAngle = ang;
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      initAudio();
+      if (!isRunning || isPaused || isGameOver) return;
+      aimAt(e.clientX, e.clientY);
+      // Dotknięcie bezpośrednio na planszy oddaje natychmiastowy strzał w tym kierunku
+      tryFire();
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!isRunning || isPaused || isGameOver) return;
+      if (e.buttons > 0 || e.pointerType === 'touch') {
+        aimAt(e.clientX, e.clientY);
+      }
+    });
+
+    const btnFire = document.getElementById('btnFire');
+    btnFire.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      initAudio();
+      isFiring = true;
+      btnFire.classList.add('firing');
+      tryFire();
+    });
+
+    const stopFiring = () => {
+      isFiring = false;
+      btnFire.classList.remove('firing');
+    };
+    btnFire.addEventListener('pointerup', stopFiring);
+    btnFire.addEventListener('pointercancel', stopFiring);
+    btnFire.addEventListener('pointerleave', stopFiring);
+
+    // =========================================================================
+    // 6. STRZELANIE, BRONIE SPECJALNE I KOLIZJE
+    // =========================================================================
+    function selectWeapon(w) {
+      if (w !== 'STANDARD' && (ammo[w] || 0) <= 0) {
+        addFloatingText(W / 2, H - 130, 'Brak amunicji!', '#fb7185');
+        return;
+      }
+      activeWeapon = w;
+      updateWeaponBar();
+    }
+
+    function tryFire() {
+      if (!isRunning || isPaused || isGameOver || fireCooldown > 0) return;
+
+      const cannonCfg = CANNONS.find(c => c.id === saveData.equippedCannon) || CANNONS[0];
+      const baseRate = Math.max(0.11, 0.34 - (saveData.fireRateLvl - 1) * 0.028);
+      const dmg = 1 + Math.floor((saveData.powerLvl - 1) * 0.6);
+      const bulletSpd = cannonCfg.id === 'plasma' ? 880 : 720;
+      const cPos = getCannonPos();
+      const muzzleX = cPos.x + Math.cos(cannonAngle) * 44;
+      const muzzleY = cPos.y + Math.sin(cannonAngle) * 44;
+
+      if (activeWeapon === 'RAPID') {
+        if (ammo.RAPID <= 0) { activeWeapon = 'STANDARD'; updateWeaponBar(); return; }
+        ammo.RAPID--;
+        fireCooldown = baseRate * 0.42;
+        spawnBullet(muzzleX, muzzleY, cannonAngle + (Math.random() - 0.5) * 0.06, bulletSpd * 1.15, dmg, '#38bdf8', 5, false);
+        playShootSound('STANDARD');
+      } else if (activeWeapon === 'SHOTGUN') {
+        if (ammo.SHOTGUN <= 0) { activeWeapon = 'STANDARD'; updateWeaponBar(); return; }
+        ammo.SHOTGUN--;
+        fireCooldown = baseRate * 1.25;
+        for (let i = -2; i <= 2; i++) {
+          spawnBullet(muzzleX, muzzleY, cannonAngle + i * 0.11, bulletSpd * 0.92, dmg, '#fbbf24', 5, false);
+        }
+        playShootSound('SHOTGUN');
+      } else if (activeWeapon === 'LASER') {
+        if (ammo.LASER <= 0) { activeWeapon = 'STANDARD'; updateWeaponBar(); return; }
+        ammo.LASER--;
+        fireCooldown = baseRate * 1.1;
+        fireLaserBeam(muzzleX, muzzleY, cannonAngle, dmg + 2);
+        playShootSound('LASER');
+      } else if (activeWeapon === 'ROCKET') {
+        if (ammo.ROCKET <= 0) { activeWeapon = 'STANDARD'; updateWeaponBar(); return; }
+        ammo.ROCKET--;
+        fireCooldown = baseRate * 1.35;
+        spawnBullet(muzzleX, muzzleY, cannonAngle, 560, dmg + 3, '#f97316', 9, true);
+        playShootSound('ROCKET');
+      } else {
+        // STANDARD z uwzględnieniem liczby luf działka
+        fireCooldown = baseRate;
+        const barrels = cannonCfg.barrels;
+        for (let b = 0; b < barrels; b++) {
+          const offset = (b - (barrels - 1) / 2) * 0.08;
+          spawnBullet(muzzleX, muzzleY, cannonAngle + offset, bulletSpd, dmg, '#fef08a', 5, false);
+        }
+        playShootSound('STANDARD');
+      }
+
+      if (activeWeapon !== 'STANDARD' && ammo[activeWeapon] <= 0) {
+        activeWeapon = 'STANDARD';
+      }
+      cannonRecoil = 9;
+      updateWeaponBar();
+    }
+
+    function spawnBullet(x, y, ang, spd, dmg, color, r, isRocket) {
+      bullets.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        dmg, color, r, isRocket
+      });
+    }
+
+    function fireLaserBeam(x1, y1, ang, dmg) {
+      const len = Math.max(W, H) * 1.3;
+      const x2 = x1 + Math.cos(ang) * len;
+      const y2 = y1 + Math.sin(ang) * len;
+      laserBeams.push({ x1, y1, x2, y2, life: 0.18 });
+
+      // Kolizja odcinek-okrąg z każdym balonem na linii lasera
+      for (let i = balloons.length - 1; i >= 0; i--) {
+        const b = balloons[i];
+        if (distToSegment(b.x, b.y, x1, y1, x2, y2) <= b.r + 8) {
+          hitBalloon(i, dmg, true);
+        }
+      }
+    }
+
+    function useMegaBomb() {
+      if (!isRunning || isPaused || isGameOver || ammo.BOMB <= 0) return;
+      initAudio();
+      ammo.BOMB--;
+      shakeTimer = 0.45;
+      playExplosionSound();
+      addFloatingText(W / 2, H / 2, '💣 MEGA BOMB!', '#f472b6');
+
+      for (let i = balloons.length - 1; i >= 0; i--) {
+        if (balloons[i].type !== 'BLACK') {
+          hitBalloon(i, 99, true);
+        } else {
+          // Czarne balony są bezpiecznie usuwane bez kary
+          spawnPopEffect(balloons[i].x, balloons[i].y, '#64748b', 10);
+          balloons.splice(i, 1);
+        }
+      }
+      updateWeaponBar();
+    }
+
+    function hitBalloon(index, dmg, ignoreBlackPenalty = false) {
+      const b = balloons[index];
+      if (!b) return;
+
+      b.hp -= dmg;
+      b.hitFlash = 0.12;
+
+      if (b.hp > 0) {
+        // Pancerz wytrzymał uderzenie
+        playBalloonPopSound('ARMORED');
+        spawnPopEffect(b.x, b.y, '#cbd5e1', 5);
+        addFloatingText(b.x, b.y - 12, `Pancerz: ${b.hp}`, '#e2e8f0');
+        return;
+      }
+
+      // Balon pęka!
+      balloons.splice(index, 1);
+      playBalloonPopSound(b.type);
+
+      if (b.type === 'BLACK' && !ignoreBlackPenalty) {
+        lives = Math.max(0, lives - 1);
+        comboPitchBoost = 0;
+        shakeTimer = 0.35;
+        playExplosionSound();
+        spawnPopEffect(b.x, b.y, '#1e293b', 22);
+        addFloatingText(b.x, b.y, '💥 BOMBA! -1 Życie', '#fb7185');
+        if (lives <= 0) endGame(false);
+        return;
+      }
+
+      comboPitchBoost++;
+      poppedInLevel++;
+      totalPopped++;
+
+      const cfg = BALLOON_TYPES[b.type];
+      const earnedPts = cfg.pts + Math.min(50, comboPitchBoost * 2);
+      score += earnedPts;
+
+      const coinMult = saveData.equippedCannon === 'dragon' ? 1.2 : 1.0;
+      const earnedCoins = Math.max(1, Math.round((earnedPts / 12) * coinMult));
+      saveData.coins += earnedCoins;
+
+      if (score > saveData.bestScore) saveData.bestScore = score;
+
+      // Specjalne właściwości balonów
+      if (b.type === 'GREEN') {
+        lives = Math.min(8, lives + 1);
+        playBonusSound();
+        addFloatingText(b.x, b.y, '❤️ +1 ŻYCIE!', '#34d399');
+      } else if (b.type === 'RAINBOW') {
+        playBonusSound();
+        const rewards = ['RAPID', 'SHOTGUN', 'LASER', 'ROCKET', 'BOMB'];
+        const pick = rewards[Math.floor(Math.random() * rewards.length)];
+        if (pick === 'RAPID') ammo.RAPID += 20;
+        if (pick === 'SHOTGUN') ammo.SHOTGUN += 6;
+        if (pick === 'LASER') ammo.LASER += 4;
+        if (pick === 'ROCKET') ammo.ROCKET += 3;
+        if (pick === 'BOMB') ammo.BOMB += 1;
+        updateWeaponBar();
+        addFloatingText(b.x, b.y, `🌈 BONUS: ${pick}!`, '#f472b6');
+      } else if (b.type === 'GOLD') {
+        playBonusSound();
+        saveData.coins += 15;
+        addFloatingText(b.x, b.y, `👑 +${earnedPts} pkt & +15 🪙`, '#fbbf24');
+      } else {
+        addFloatingText(b.x, b.y, `+${earnedPts}`, cfg.hi);
+      }
+
+      spawnPopEffect(b.x, b.y, cfg.color, b.type === 'GOLD' || b.type === 'RAINBOW' ? 24 : 14);
+      persistSave();
+
+      // Sprawdzenie ukończenia poziomu w kampanii
+      if (gameMode === 'CAMPAIGN' && poppedInLevel >= targetPopCount) {
+        levelCompleted();
+      }
+    }
+
+    function triggerRocketExplosion(x, y, dmg) {
+      playExplosionSound();
+      shakeTimer = 0.25;
+      spawnPopEffect(x, y, '#f97316', 28);
+      for (let i = balloons.length - 1; i >= 0; i--) {
+        const b = balloons[i];
+        if (Math.hypot(b.x - x, b.y - y) <= 115) {
+          hitBalloon(i, dmg, true);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. EFEKTY CZĄSTECZKOWE, KAWAŁKI GUMY I KONFETTI
+    // =========================================================================
+    function spawnPopEffect(x, y, color, count) {
+      // Kawałki pękniętej gumy balonu
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
+        const spd = 90 + Math.random() * 140;
+        rubberPieces.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 40,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 14,
+          color,
+          life: 0.45
+        });
+      }
+
+      // Cząsteczki i konfetti
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * 210;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 2.5 + Math.random() * 3.5,
+          color: count > 18 ? `hsl(${Math.random() * 360}, 90%, 60%)` : color,
+          life: 0.35 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color) {
+      floatingTexts.push({ x, y, text, color, life: 0.85 });
+    }
+
+    // =========================================================================
+    // 8. ZARZĄDZANIE TRYBAMI GRY, POZIOMAMI I SKLEPEM
+    // =========================================================================
+    function startGame(mode, levelOverride = null) {
+      initAudio();
+      gameMode = mode;
+      currentLevel = levelOverride || (mode === 'CAMPAIGN' ? saveData.unlockedLevel : 1);
+      score = 0;
+      lives = 5;
+      poppedInLevel = 0;
+      totalPopped = 0;
+      comboPitchBoost = 0;
+      targetPopCount = 15 + currentLevel * 5;
+      modeTimer = 60.0;
+      stormWave = 1;
+
+      ammo = { RAPID: 30, SHOTGUN: 10, LASER: 6, ROCKET: 4, BOMB: 1 };
+      activeWeapon = 'STANDARD';
+
+      balloons = [];
+      bullets = [];
+      particles = [];
+      rubberPieces = [];
+      floatingTexts = [];
+      laserBeams = [];
+
+      isRunning = true;
+      isPaused = false;
+      isGameOver = false;
+      closeAllModals();
+      updateWeaponBar();
+      updateHUD();
+    }
+
+    function levelCompleted() {
+      isRunning = false;
+      playLevelUpSound();
+      const bonusCoins = 25 + currentLevel * 10;
+      saveData.coins += bonusCoins;
+
+      if (currentLevel < 20 && currentLevel >= saveData.unlockedLevel) {
+        saveData.unlockedLevel = currentLevel + 1;
+      }
+      persistSave();
+
+      const isFinal = currentLevel >= 20;
+      document.getElementById('endTitle').textContent = isFinal ? '👑 MISTRZ BALONÓW! (20/20)' : `🎉 POZIOM ${currentLevel} UKOŃCZONY!`;
+      document.getElementById('endDesc').textContent = isFinal
+        ? `Ukończyłeś wszystkie 20 poziomów kampanii! Twój wynik: ${score} pkt. Nagroda: +${bonusCoins} 🪙.`
+        : `Przebiłeś wszystkie wymagane balony! Nagroda za etap: +${bonusCoins} 🪙. Przygotuj się na poziom ${currentLevel + 1}!`;
+
+      const nextBtn = document.getElementById('endNextBtn');
+      nextBtn.textContent = isFinal ? '🔄 ZAGRAJ OD POZIOMU 1' : `▶ POZIOM ${currentLevel + 1}`;
+      nextBtn.onclick = () => startGame('CAMPAIGN', isFinal ? 1 : currentLevel + 1);
+
+      document.getElementById('endModal').classList.add('show');
+    }
+
+    function endGame(won) {
+      isRunning = false;
+      isGameOver = true;
+      persistSave();
+      document.getElementById('endTitle').textContent = won ? '🏆 CZAS MINĄŁ – ŚWIETNY WYNIK!' : '💥 KONIEC GRY!';
+      document.getElementById('endDesc').textContent =
+        `Twój wynik: ${score} pkt (Rekord: ${saveData.bestScore} pkt) • Przebite balony: ${totalPopped}.`;
+      const nextBtn = document.getElementById('endNextBtn');
+      nextBtn.textContent = '🔄 ZAGRAJ PONOWNIE';
+      nextBtn.onclick = () => startGame(gameMode, currentLevel);
+      document.getElementById('endModal').classList.add('show');
+    }
+
+    function togglePause() {
+      if (!isRunning || isGameOver) return;
+      isPaused = !isPaused;
+      document.getElementById('pauseModal').classList.toggle('show', isPaused);
+    }
+
+    function returnToMenu() {
+      isRunning = false;
+      isPaused = false;
+      closeAllModals();
+      refreshStartModal();
+      document.getElementById('startModal').classList.add('show');
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('show'));
+    }
+
+    function setVolume(val) {
+      saveData.volume = Number(val);
+      saveData.muted = saveData.volume === 0;
+      document.getElementById('volSliderStart').value = saveData.volume;
+      document.getElementById('volSliderPause').value = saveData.volume;
+      document.getElementById('volLabelStart').textContent = `${saveData.volume}%`;
+      document.getElementById('volLabelPause').textContent = `${saveData.volume}%`;
+      document.getElementById('btnMute').textContent = saveData.muted ? '🔇' : '🔊';
+      persistSave();
+    }
+
+    function toggleMute() {
+      saveData.muted = !saveData.muted;
+      document.getElementById('btnMute').textContent = saveData.muted ? '🔇' : '🔊';
+      persistSave();
+    }
+
+    // SKLEP I ULEPSZENIA
+    let modalBeforeShop = 'startModal';
+
+    function openShop() {
+      if (document.getElementById('pauseModal').classList.contains('show')) modalBeforeShop = 'pauseModal';
+      else if (document.getElementById('endModal').classList.contains('show')) modalBeforeShop = 'endModal';
+      else modalBeforeShop = 'startModal';
+
+      closeAllModals();
+      renderShop();
+      document.getElementById('shopModal').classList.add('show');
+    }
+
+    function closeShop() {
+      closeAllModals();
+      refreshStartModal();
+      document.getElementById(modalBeforeShop).classList.add('show');
+    }
+
+    function renderShop() {
+      document.getElementById('shopCoins').textContent = saveData.coins;
+      document.getElementById('shopMaxLvl').textContent = saveData.unlockedLevel;
+      document.getElementById('upgRateLvl').textContent = saveData.fireRateLvl;
+      document.getElementById('upgPowLvl').textContent = saveData.powerLvl;
+
+      const rateCost = saveData.fireRateLvl * 50;
+      const powCost = saveData.powerLvl * 60;
+
+      const btnR = document.getElementById('btnUpgRate');
+      btnR.textContent = saveData.fireRateLvl >= 8 ? 'MAX' : `Ulepsz (${rateCost} 🪙)`;
+      btnR.disabled = saveData.fireRateLvl >= 8 || saveData.coins < rateCost;
+
+      const btnP = document.getElementById('btnUpgPow');
+      btnP.textContent = saveData.powerLvl >= 8 ? 'MAX' : `Ulepsz (${powCost} 🪙)`;
+      btnP.disabled = saveData.powerLvl >= 8 || saveData.coins < powCost;
+
+      document.getElementById('btnBuyAmmo').disabled = saveData.coins < 80;
+
+      // Działka
+      const cGrid = document.getElementById('cannonsGrid');
+      cGrid.innerHTML = '';
+      CANNONS.forEach(c => {
+        const owned = saveData.ownedCannons.includes(c.id);
+        const equipped = saveData.equippedCannon === c.id;
+        const div = document.createElement('div');
+        div.className = 'box-card';
+        div.innerHTML = `
+          <h4>🔫 ${c.name}</h4>
+          <p>${c.desc}</p>
+          <button class="cta-btn ${equipped ? '' : 'gold'}" ${(!owned && saveData.coins < c.price) || equipped ? 'disabled' : ''}>
+            ${equipped ? '✅ ZAŁOŻONE' : (owned ? 'Załóż' : `Kup (${c.price} 🪙)`)}
+          </button>
+        `;
+        div.querySelector('button').onclick = () => {
+          if (owned) {
+            saveData.equippedCannon = c.id;
+          } else if (saveData.coins >= c.price) {
+            saveData.coins -= c.price;
+            saveData.ownedCannons.push(c.id);
+            saveData.equippedCannon = c.id;
+            playBonusSound();
+          }
+          persistSave();
+          renderShop();
+        };
+        cGrid.appendChild(div);
+      });
+
+      // Skórki
+      const sGrid = document.getElementById('skinsGrid');
+      sGrid.innerHTML = '';
+      SKINS.forEach(s => {
+        const owned = saveData.ownedSkins.includes(s.id);
+        const equipped = saveData.equippedSkin === s.id;
+        const div = document.createElement('div');
+        div.className = 'box-card';
+        div.innerHTML = `
+          <h4 style="color:${s.primary};">🎨 ${s.name}</h4>
+          <button class="cta-btn ${equipped ? '' : 'gold'}" ${(!owned && saveData.coins < s.price) || equipped ? 'disabled' : ''}>
+            ${equipped ? '✅ AKTYWNA' : (owned ? 'Wybierz' : `Kup (${s.price} 🪙)`)}
+          </button>
+        `;
+        div.querySelector('button').onclick = () => {
+          if (owned) {
+            saveData.equippedSkin = s.id;
+          } else if (saveData.coins >= s.price) {
+            saveData.coins -= s.price;
+            saveData.ownedSkins.push(s.id);
+            saveData.equippedSkin = s.id;
+            playBonusSound();
+          }
+          persistSave();
+          renderShop();
+        };
+        sGrid.appendChild(div);
+      });
+    }
+
+    function buyUpgrade(type) {
+      if (type === 'fireRate' && saveData.fireRateLvl < 8) {
+        const cost = saveData.fireRateLvl * 50;
+        if (saveData.coins < cost) return;
+        saveData.coins -= cost;
+        saveData.fireRateLvl++;
+        playBonusSound();
+      } else if (type === 'power' && saveData.powerLvl < 8) {
+        const cost = saveData.powerLvl * 60;
+        if (saveData.coins < cost) return;
+        saveData.coins -= cost;
+        saveData.powerLvl++;
+        playBonusSound();
+      }
+      persistSave();
+      renderShop();
+    }
+
+    function buyAmmoPack() {
+      if (saveData.coins < 80) return;
+      saveData.coins -= 80;
+      ammo.RAPID += 40;
+      ammo.SHOTGUN += 15;
+      ammo.LASER += 10;
+      ammo.ROCKET += 6;
+      ammo.BOMB += 1;
+      playBonusSound();
+      persistSave();
+      updateWeaponBar();
+      renderShop();
+    }
+
+    function refreshStartModal() {
+      document.getElementById('unlockedLvlTxt').textContent = `${saveData.unlockedLevel}/20`;
+      document.getElementById('startCoins').textContent = saveData.coins;
+    }
+
+    // =========================================================================
+    // 9. PĘTLA SYMULACJI I RYSOWANIA 2D
+    // =========================================================================
+    function updateWeaponBar() {
+      document.getElementById('ammoRapid').textContent = ammo.RAPID;
+      document.getElementById('ammoShotgun').textContent = ammo.SHOTGUN;
+      document.getElementById('ammoLaser').textContent = ammo.LASER;
+      document.getElementById('ammoRocket').textContent = ammo.ROCKET;
+      document.getElementById('ammoBomb').textContent = ammo.BOMB;
+      document.getElementById('btnMegaBomb').disabled = ammo.BOMB <= 0;
+
+      document.querySelectorAll('.w-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.w === activeWeapon);
+      });
+    }
+
+    function updateHUD() {
+      document.getElementById('hudScore').textContent = score;
+      document.getElementById('hudBest').textContent = saveData.bestScore;
+      document.getElementById('hudPopped').textContent = totalPopped;
+      document.getElementById('hudLives').textContent = lives;
+      document.getElementById('hudCoins').textContent = saveData.coins;
+      document.getElementById('hudCombo').textContent = comboPitchBoost > 2 ? `🔥 x${comboPitchBoost}` : '';
+
+      const timerBox = document.getElementById('hudTimerBox');
+      if (gameMode === 'CAMPAIGN') {
+        timerBox.style.display = 'none';
+        document.getElementById('hudModeLvl').textContent = `Poz. ${currentLevel}/20`;
+        document.getElementById('hudProgress').style.width = `${Math.min(100, (poppedInLevel / targetPopCount) * 100)}%`;
+      } else if (gameMode === 'TIME_ATTACK') {
+        timerBox.style.display = 'flex';
+        document.getElementById('hudTimer').textContent = `${Math.max(0, modeTimer).toFixed(1)}s`;
+        document.getElementById('hudModeLvl').textContent = '⏱️ TIME ATTACK';
+        document.getElementById('hudProgress').style.width = `${(modeTimer / 60) * 100}%`;
+      } else if (gameMode === 'STORM') {
+        timerBox.style.display = 'none';
+        document.getElementById('hudModeLvl').textContent = `🌪️ BURZA (Fala ${stormWave})`;
+        document.getElementById('hudProgress').style.width = `${(poppedInLevel % 25) * 4}%`;
+      } else {
+        timerBox.style.display = 'none';
+        document.getElementById('hudModeLvl').textContent = '🛡️ SURVIVAL';
+        document.getElementById('hudProgress').style.width = `${(poppedInLevel % 20) * 5}%`;
+      }
+    }
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+      if (l2 === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+    }
+
+    let spawnTimer = 0;
+    let lastTime = performance.now();
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Rysowanie dynamicznego tła
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, '#09122c');
+      skyGrad.addColorStop(0.55, '#1d3557');
+      skyGrad.addColorStop(1, '#2a4d69');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Chmury w tle
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      clouds.forEach(cl => {
+        cl.x += cl.spd * dt;
+        if (cl.x - cl.r > W) cl.x = -cl.r;
+        ctx.beginPath();
+        ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
+        ctx.arc(cl.x + cl.r * 0.65, cl.y + 6, cl.r * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (isRunning && !isPaused && !isGameOver) {
+        if (fireCooldown > 0) fireCooldown = Math.max(0, fireCooldown - dt);
+        if (cannonRecoil > 0) cannonRecoil = Math.max(0, cannonRecoil - dt * 38);
+        if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+
+        if (isFiring) tryFire();
+
+        // Obsługa czasu w Time Attack i fal w Storm
+        if (gameMode === 'TIME_ATTACK') {
+          modeTimer -= dt;
+          if (modeTimer <= 0) {
+            endGame(true);
+          }
+        } else if (gameMode === 'STORM') {
+          stormWave = 1 + Math.floor(totalPopped / 25);
+        }
+
+        // Generowanie balonów
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnBalloon();
+          if (gameMode === 'STORM') {
+            spawnBalloon();
+            spawnTimer = Math.max(0.22, 0.55 - stormWave * 0.03);
+          } else {
+            spawnTimer = Math.max(0.32, 1.05 - currentLevel * 0.032);
+          }
+        }
+
+        // Aktualizacja ruchu balonów (unoszenie, dryf i lekkie unikanie pocisków)
+        for (let i = balloons.length - 1; i >= 0; i--) {
+          const b = balloons[i];
+          b.wobblePhase += dt * 3.5;
+          b.hue = (b.hue + dt * 140) % 360;
+          if (b.hitFlash > 0) b.hitFlash -= dt;
+
+          // Ucieczka przed nadlatującymi pociskami (dla szybkich i złotych balonów)
+          if (b.type === 'BLUE' || b.type === 'GOLD') {
+            for (const bul of bullets) {
+              const dist = Math.hypot(bul.x - b.x, bul.y - b.y);
+              if (dist < 110) {
+                b.vx += (b.x < bul.x ? -180 : 180) * dt;
+              }
+            }
+          }
+
+          b.x += (b.vx + Math.sin(b.wobblePhase) * 32) * dt;
+          b.y += b.vy * dt;
+
+          if (b.x < b.r + 10) { b.x = b.r + 10; b.vx = Math.abs(b.vx); }
+          if (b.x > W - b.r - 10) { b.x = W - b.r - 10; b.vx = -Math.abs(b.vx); }
+
+          // Balon uciekł górą ekranu
+          if (b.y + b.r < -20) {
+            balloons.splice(i, 1);
+            if (b.type !== 'BLACK' && gameMode !== 'TIME_ATTACK') {
+              lives = Math.max(0, lives - 1);
+              comboPitchBoost = 0;
+              if (lives <= 0) endGame(false);
+            }
+          }
+        }
+
+        // Aktualizacja pocisków i sprawdzanie kolizji
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const bul = bullets[i];
+          bul.x += bul.vx * dt;
+          bul.y += bul.vy * dt;
+
+          if (bul.x < -30 || bul.x > W + 30 || bul.y < -30 || bul.y > H + 30) {
+            bullets.splice(i, 1);
+            continue;
+          }
+
+          for (let j = balloons.length - 1; j >= 0; j--) {
+            const b = balloons[j];
+            if (Math.hypot(bul.x - b.x, bul.y - b.y) <= b.r + bul.r) {
+              bullets.splice(i, 1);
+              if (bul.isRocket) {
+                triggerRocketExplosion(bul.x, bul.y, bul.dmg);
+              } else {
+                hitBalloon(j, bul.dmg, false);
+              }
+              break;
+            }
+          }
+        }
+
+        // Cząsteczki, kawałki gumy, teksty i lasery
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 260 * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = rubberPieces.length - 1; i >= 0; i--) {
+          const rp = rubberPieces[i];
+          rp.x += rp.vx * dt;
+          rp.y += rp.vy * dt;
+          rp.vy += 420 * dt;
+          rp.rot += rp.vrot * dt;
+          rp.life -= dt;
+          if (rp.life <= 0) rubberPieces.splice(i, 1);
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 48 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        for (let i = laserBeams.length - 1; i >= 0; i--) {
+          laserBeams[i].life -= dt;
+          if (laserBeams[i].life <= 0) laserBeams.splice(i, 1);
+        }
+
+        updateHUD();
+      }
+
+      // Wstrząs ekranu
+      ctx.save();
+      if (shakeTimer > 0) {
+        ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
+      }
+
+      // Rysowanie laserów
+      laserBeams.forEach(lb => {
+        ctx.strokeStyle = `rgba(56, 189, 248, ${lb.life * 5})`;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(lb.x1, lb.y1);
+        ctx.lineTo(lb.x2, lb.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      });
+
+      // Rysowanie balonów (cień, korpus, połysk, sznurek, ikona)
+      balloons.forEach(b => {
+        const cfg = BALLOON_TYPES[b.type];
+        const baseColor = b.type === 'RAINBOW' ? `hsl(${b.hue}, 88%, 55%)` : (b.hitFlash > 0 ? '#ffffff' : cfg.color);
+
+        // Sznurek
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y + b.r * 1.12);
+        ctx.quadraticCurveTo(b.x + Math.sin(b.wobblePhase) * 8, b.y + b.r + 14, b.x, b.y + b.r + 26);
+        ctx.stroke();
+
+        // Cień i kształt balonu
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 5;
+
+        ctx.fillStyle = baseColor;
+        ctx.beginPath();
+        ctx.ellipse(b.x, b.y, b.r * 0.92, b.r * 1.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Pancerz dla balonu pancernego
+        if (b.type === 'ARMORED') {
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(b.x, b.y, b.r * 0.92, b.r * 1.12, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Realistyczny połysk światła na balonie
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(b.x - b.r * 0.32, b.y - b.r * 0.38, b.r * 0.22, b.r * 0.42, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Oznaczenie specjalnych balonów
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 13px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (b.type === 'BLACK') ctx.fillText('💣', b.x, b.y);
+        if (b.type === 'GREEN') ctx.fillText('❤️', b.x, b.y);
+        if (b.type === 'GOLD') ctx.fillText('★', b.x, b.y);
+        if (b.type === 'RAINBOW') ctx.fillText('⚡', b.x, b.y);
+        if (b.type === 'ARMORED') ctx.fillText(`${b.hp}`, b.x, b.y);
+      });
+
+      // Rysowanie pocisków
+      bullets.forEach(bul => {
+        ctx.fillStyle = bul.color;
+        ctx.beginPath();
+        ctx.arc(bul.x, bul.y, bul.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Rysowanie kawałków gumy po pęknięciu
+      rubberPieces.forEach(rp => {
+        ctx.save();
+        ctx.translate(rp.x, rp.y);
+        ctx.rotate(rp.rot);
+        ctx.fillStyle = rp.color;
+        ctx.beginPath();
+        ctx.moveTo(-6, -3);
+        ctx.lineTo(6, -1);
+        ctx.lineTo(2, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Cząsteczki i konfetti
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life * 2);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Rysowanie działka na dole ekranu
+      drawCannon();
+
+      // Unoszące się teksty punktowe
+      floatingTexts.forEach(ft => {
+        ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+        ctx.fillStyle = ft.color;
+        ctx.font = '900 15px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    function drawCannon() {
+      const c = getCannonPos();
+      const skin = SKINS.find(s => s.id === saveData.equippedSkin) || SKINS[0];
+      const cannonCfg = CANNONS.find(cn => cn.id === saveData.equippedCannon) || CANNONS[0];
+
+      // Linia celownika
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.setLineDash([6, 8]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + Math.cos(cannonAngle) * 240, c.y + Math.sin(cannonAngle) * 240);
+      ctx.stroke();
+      ctx.restore();
+
+      // Lufa działka
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(cannonAngle);
+      const rec = -cannonRecoil;
+
+      ctx.fillStyle = skin.secondary;
+      if (cannonCfg.barrels === 1) {
+        ctx.fillRect(rec, -10, 46, 20);
+      } else if (cannonCfg.barrels === 2) {
+        ctx.fillRect(rec, -14, 48, 10);
+        ctx.fillRect(rec, 4, 48, 10);
+      } else {
+        ctx.fillRect(rec, -16, 46, 8);
+        ctx.fillRect(rec, -4, 52, 8);
+        ctx.fillRect(rec, 8, 46, 8);
+      }
+      ctx.restore();
+
+      // Podstawa działka
+      ctx.fillStyle = skin.primary;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 26, Math.PI, 0);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(c.x, c.y - 4, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Inicjalizacja UI przy starcie
+    setVolume(saveData.volume);
+    if (saveData.muted) document.getElementById('btnMute').textContent = '🔇';
+    refreshStartModal();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
