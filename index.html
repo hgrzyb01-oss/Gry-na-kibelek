@@ -6,33 +6,45 @@
     <title>Gry Na Kibelek 🚽</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        a.game-card {
+        /* Kompaktowy przycisk BuyCoffee na górze */
+        .top-coffee-wrap {
+            text-align: center;
+            margin: 0.4rem auto 1rem;
+            padding: 0 1rem;
+        }
+        .top-coffee-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffdd00, #ffb700);
+            color: #000000;
+            font-weight: 800;
             text-decoration: none;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
+            padding: 0.65rem 1.35rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(255, 221, 0, 0.25);
+            transition: transform 0.15s ease;
         }
-        a.game-card.hidden-card {
-            display: none !important;
+        .top-coffee-btn:active {
+            transform: scale(0.96);
         }
+
         /* Pasek kategorii */
         .category-bar {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
             max-width: 900px;
-            margin: 0 auto 1.2rem;
-            padding: 0 1rem;
+            margin: 0 auto 1rem;
+            padding: 0 0.75rem;
         }
         .cat-btn {
             background: #1a1f2b;
             border: 1px solid #2c3547;
             color: #9aa5b8;
-            padding: 8px 14px;
+            padding: 6px 11px;
             border-radius: 20px;
-            font-size: 0.85rem;
+            font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.15s ease;
@@ -43,40 +55,85 @@
             color: #061018;
             box-shadow: 0 4px 12px rgba(0, 210, 255, 0.25);
         }
-        /* Etykieta kategorii na kafelku */
+
+        /* Siatka 2 kolumny na telefonie (mniej scrollowania!) */
+        #menu-screen.games-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 10px !important;
+            padding: 0 10px 1.5rem !important;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        @media (min-width: 720px) {
+            #menu-screen.games-grid {
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 16px !important;
+            }
+        }
+
+        a.game-card {
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            padding: 12px 10px !important;
+            min-width: 0;
+        }
+        a.game-card.hidden-card {
+            display: none !important;
+        }
+
+        /* Kompaktowe elementy wewnątrz 2-kolumnowego kafelka */
         .cat-tag {
             display: inline-block;
-            font-size: 0.7rem;
+            font-size: 0.62rem;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 3px 9px;
-            border-radius: 8px;
+            letter-spacing: 0.4px;
+            padding: 2px 7px;
+            border-radius: 6px;
             background: rgba(0, 210, 255, 0.12);
             color: #00d2ff;
             border: 1px solid rgba(0, 210, 255, 0.25);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
-        /* System ocen 1-5 gwiazdek */
+        a.game-card .game-icon {
+            font-size: 2rem !important;
+            margin: 2px 0 4px !important;
+        }
+        a.game-card h2 {
+            font-size: 1rem !important;
+            margin-bottom: 4px !important;
+            line-height: 1.2;
+        }
+        a.game-card p {
+            font-size: 0.75rem !important;
+            line-height: 1.3 !important;
+            margin-bottom: 6px !important;
+        }
+
+        /* System ocen 1-5 gwiazdek dopasowany do 2 kolumn */
         .rating-box {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
-            margin: 10px 0 12px;
-            padding: 6px 10px;
+            gap: 1px;
+            margin: 6px 0 8px;
+            padding: 4px 4px;
             background: rgba(255, 255, 255, 0.04);
-            border-radius: 10px;
+            border-radius: 8px;
             z-index: 2;
         }
         .star-btn {
             background: none;
             border: none;
-            font-size: 1.25rem;
+            font-size: 0.95rem;
             line-height: 1;
             cursor: pointer;
             color: #3d4659;
-            padding: 2px;
+            padding: 1px;
             transition: transform 0.12s ease, color 0.12s ease;
         }
         .star-btn.filled {
@@ -87,19 +144,30 @@
             transform: scale(1.25);
         }
         .rating-label {
-            font-size: 0.78rem;
+            font-size: 0.68rem;
             font-weight: 700;
             color: #9aa5b8;
-            margin-left: 6px;
+            margin-left: 3px;
+        }
+        a.game-card .play-btn {
+            padding: 7px 10px !important;
+            font-size: 0.85rem !important;
         }
     </style>
 </head>
 <body>
 
-    <header>
+    <header style="padding-bottom: 0.5rem;">
         <h1>🚽 Gry Na Kibelek</h1>
         <p>Szybkie rundy na krótkie posiedzenia</p>
     </header>
+
+    <!-- Przycisk BuyCoffee na górze -->
+    <div class="top-coffee-wrap">
+        <a href="https://buycoffee.to/grynakibekek" target="_blank" rel="noopener noreferrer" class="top-coffee-btn">
+            ☕ Podobały się gry? Postaw kawę!
+        </a>
+    </div>
 
     <!-- Pasek filtrowania kategorii -->
     <nav class="category-bar" aria-label="Kategorie gier">
@@ -154,7 +222,7 @@
             </div>
         </a>
 
-        <!-- Reszta gier bez zmian -->
+        <!-- 4. Xanaxar -->
         <a href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" class="game-card" data-category="inne" data-game-id="gra1" onclick="zliczGre('Xanaxar (Szpital/gra1.html)')">
             <div>
                 <span class="cat-tag">Horror / Fabuła</span>
@@ -168,6 +236,7 @@
             </div>
         </a>
 
+        <!-- 5. Gra 2 -->
         <a href="gra2.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra2" onclick="zliczGre('Gra 2 (gra2.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -181,6 +250,7 @@
             </div>
         </a>
 
+        <!-- 6. Gra 3 -->
         <a href="gra3.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra3" onclick="zliczGre('Gra 3 (gra3.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -194,6 +264,7 @@
             </div>
         </a>
 
+        <!-- 7. Gra 4 -->
         <a href="gra4.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra4" onclick="zliczGre('Gra 4 (gra4.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -207,6 +278,7 @@
             </div>
         </a>
 
+        <!-- 8. Gra 5 -->
         <a href="gra5.html" class="game-card" data-category="inne" data-game-id="gra5" onclick="zliczGre('Gra 5 (gra5.html)')">
             <div>
                 <span class="cat-tag">Klasyk</span>
@@ -220,6 +292,7 @@
             </div>
         </a>
 
+        <!-- 9. Kosmiczny Patrol -->
         <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="game-card" data-category="akcja" data-game-id="gra7" onclick="zliczGre('Kosmiczny Patrol (Space-shooter)')">
             <div>
                 <span class="cat-tag">Akcja / Kosmos</span>
@@ -233,6 +306,7 @@
             </div>
         </a>
 
+        <!-- 10. Żabka na Pasach -->
         <a href="gra8.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra8" onclick="zliczGre('Żabka na Pasach (gra8.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -246,6 +320,7 @@
             </div>
         </a>
 
+        <!-- 11. Nocna Strzelnica -->
         <a href="gra9.html" class="game-card" data-category="akcja" data-game-id="gra9" onclick="zliczGre('Nocna Strzelnica (gra9.html)')">
             <div>
                 <span class="cat-tag">Akcja / Celność</span>
@@ -259,6 +334,7 @@
             </div>
         </a>
 
+        <!-- 12. Neon Arena 3D -->
         <a href="gra10.html" class="game-card" data-category="akcja" data-game-id="gra10" onclick="zliczGre('Neon Arena 3D (gra10.html)')">
             <div>
                 <span class="cat-tag">Akcja / 3D FPP</span>
@@ -272,6 +348,7 @@
             </div>
         </a>
 
+        <!-- 13. Skoki Narciarskie -->
         <a href="gra11.html" class="game-card" data-category="strategia" data-game-id="gra11" onclick="zliczGre('Skoki Narciarskie (gra11.html)')">
             <div>
                 <span class="cat-tag">Sport / DSJ</span>
@@ -285,13 +362,6 @@
             </div>
         </a>
     </main>
-
-    <!-- Przycisk BuyCoffee -->
-    <div style="text-align: center; margin: 1rem auto 2rem; padding: 0 1.5rem;">
-        <a href="https://buycoffee.to/grynakibekek" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #ffdd00; color: #000000; font-weight: bold; text-decoration: none; padding: 0.9rem 1.8rem; border-radius: 12px; font-size: 1rem; box-shadow: 0 4px 12px rgba(255, 221, 0, 0.25);">
-            ☕ Podobały się gry? Postaw kawę!
-        </a>
-    </div>
 
     <footer>
         <p>Stworzone z myślą o relaksie • GitHub Pages</p>
