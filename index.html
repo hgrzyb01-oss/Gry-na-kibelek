@@ -103,7 +103,7 @@
 
     <!-- Pasek filtrowania kategorii -->
     <nav class="category-bar" aria-label="Kategorie gier">
-        <button class="cat-btn active" onclick="filtrujKategorie('all', this)">🔥 Wszystkie (12)</button>
+        <button class="cat-btn active" onclick="filtrujKategorie('all', this)">🔥 Wszystkie (13)</button>
         <button class="cat-btn" onclick="filtrujKategorie('akcja', this)">🔫 Akcja / 3D</button>
         <button class="cat-btn" onclick="filtrujKategorie('zrecznosciowe', this)">🕹️ Zręcznościowe</button>
         <button class="cat-btn" onclick="filtrujKategorie('karcianki', this)">🃏 Karcianki</button>
@@ -261,6 +261,19 @@
                 <div class="game-icon">🐉</div>
                 <h2>The Last Knight 3D</h2>
                 <p>Średniowieczne RPG 3D: walcz ze smokami, ulepszaj zbroję i uratuj księżniczkę!</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
+        </a>
+
+        <a href="gra13.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra13" onclick="zliczGre('Balloon Shooter (gra13.html)')">
+            <div>
+                <span class="cat-tag">Zręcznościowa</span>
+                <div class="game-icon">🎈</div>
+                <h2>Balloon Shooter</h2>
+                <p>Przebijaj kolorowe balony, ulepszaj działka i słuchaj soczystych POP!</p>
             </div>
             <div>
                 <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
