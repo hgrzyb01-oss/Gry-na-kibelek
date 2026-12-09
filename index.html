@@ -207,7 +207,7 @@
 
     <!-- Pasek filtrowania kategorii -->
     <nav class="category-bar" aria-label="Kategorie gier">
-        <button class="cat-btn active" onclick="filtrujKategorie('all', this)">🔥 Wszystkie (15)</button>
+        <button class="cat-btn active" onclick="filtrujKategorie('all', this)">🔥 Wszystkie (16)</button>
         <button class="cat-btn" onclick="filtrujKategorie('akcja', this)">🔫 Akcja / 3D</button>
         <button class="cat-btn" onclick="filtrujKategorie('zrecznosciowe', this)">🕹️ Zręcznościowe</button>
         <button class="cat-btn" onclick="filtrujKategorie('karcianki', this)">🃏 Karcianki</button>
@@ -258,7 +258,21 @@
             </div>
         </a>
 
-        <!-- 4. Karcianki -->
+        <!-- 4. Street Chaos 3D -->
+        <a href="gra16.html" class="game-card" data-category="akcja" data-game-id="gra16" onclick="zliczGre('Street Chaos 3D (gra16.html)')">
+            <div>
+                <span class="cat-tag">Wyścigi 3D / Tuning</span>
+                <div class="game-icon">🏎️</div>
+                <h2>Street Chaos 3D</h2>
+                <p>12 aut, garaż 3D, drift w deszczu, wyścigi uliczne i pościgi policyjne!</p>
+            </div>
+            <div>
+                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
+                <span class="play-btn">Graj</span>
+            </div>
+        </a>
+
+        <!-- 5. Karcianki -->
         <a href="gra6.html" class="game-card" data-category="karcianki" data-game-id="gra6" onclick="zliczGre('Karcianki (gra6.html)')">
             <div>
                 <span class="cat-tag">Karcianki</span>
@@ -272,7 +286,7 @@
             </div>
         </a>
 
-        <!-- 5. Shark Evolution -->
+        <!-- 6. Shark Evolution -->
         <a href="gra14.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra14" onclick="zliczGre('Shark Evolution (gra14.html)')">
             <div>
                 <span class="cat-tag">Ewolucja / Ocean</span>
@@ -286,7 +300,7 @@
             </div>
         </a>
 
-        <!-- 6. Xanaxar -->
+        <!-- 7. Xanaxar -->
         <a href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" class="game-card" data-category="inne" data-game-id="gra1" onclick="zliczGre('Xanaxar (Szpital/gra1.html)')">
             <div>
                 <span class="cat-tag">Horror / Fabuła</span>
@@ -300,7 +314,7 @@
             </div>
         </a>
 
-        <!-- 7. Gra 2 -->
+        <!-- 8. Gra 2 -->
         <a href="gra2.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra2" onclick="zliczGre('Gra 2 (gra2.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -314,7 +328,7 @@
             </div>
         </a>
 
-        <!-- 8. Gra 3 -->
+        <!-- 9. Gra 3 -->
         <a href="gra3.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra3" onclick="zliczGre('Gra 3 (gra3.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -328,7 +342,7 @@
             </div>
         </a>
 
-        <!-- 9. Gra 4 -->
+        <!-- 10. Gra 4 -->
         <a href="gra4.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra4" onclick="zliczGre('Gra 4 (gra4.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -342,7 +356,7 @@
             </div>
         </a>
 
-        <!-- 10. Gra 5 -->
+        <!-- 11. Gra 5 -->
         <a href="gra5.html" class="game-card" data-category="inne" data-game-id="gra5" onclick="zliczGre('Gra 5 (gra5.html)')">
             <div>
                 <span class="cat-tag">Klasyk</span>
@@ -356,7 +370,7 @@
             </div>
         </a>
 
-        <!-- 11. Kosmiczny Patrol -->
+        <!-- 12. Kosmiczny Patrol -->
         <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="game-card" data-category="akcja" data-game-id="gra7" onclick="zliczGre('Kosmiczny Patrol (Space-shooter)')">
             <div>
                 <span class="cat-tag">Akcja / Kosmos</span>
@@ -370,7 +384,7 @@
             </div>
         </a>
 
-        <!-- 12. Żabka na Pasach -->
+        <!-- 13. Żabka na Pasach -->
         <a href="gra8.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra8" onclick="zliczGre('Żabka na Pasach (gra8.html)')">
             <div>
                 <span class="cat-tag">Zręcznościowa</span>
@@ -384,7 +398,7 @@
             </div>
         </a>
 
-        <!-- 13. Nocna Strzelnica -->
+        <!-- 14. Nocna Strzelnica -->
         <a href="gra9.html" class="game-card" data-category="akcja" data-game-id="gra9" onclick="zliczGre('Nocna Strzelnica (gra9.html)')">
             <div>
                 <span class="cat-tag">Akcja / Celność</span>
@@ -398,7 +412,7 @@
             </div>
         </a>
 
-        <!-- 14. Neon Arena 3D -->
+        <!-- 15. Neon Arena 3D -->
         <a href="gra10.html" class="game-card" data-category="akcja" data-game-id="gra10" onclick="zliczGre('Neon Arena 3D (gra10.html)')">
             <div>
                 <span class="cat-tag">Akcja / 3D FPP</span>
@@ -412,7 +426,7 @@
             </div>
         </a>
 
-        <!-- 15. Skoki Narciarskie -->
+        <!-- 16. Skoki Narciarskie -->
         <a href="gra11.html" class="game-card" data-category="strategia" data-game-id="gra11" onclick="zliczGre('Skoki Narciarskie (gra11.html)')">
             <div>
                 <span class="cat-tag">Sport / DSJ</span>
