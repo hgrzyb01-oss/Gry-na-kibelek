@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZOMBIE APOCALYPSE: LAST SURVIVOR 🧟</title>
+  <style>
+    :root {
+      --panel: rgba(11, 15, 22, 0.92);
+      --border: rgba(239, 68, 68, 0.35);
+      --red: #ef4444;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #07090d;
+      color: var(--text);
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* GÓRNY HUD */
+    .hud-top {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .hud-btn {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      pointer-events: auto;
+      text-decoration: none;
+    }
+
+    .hud-btn.active-aim {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .bars-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      width: 100%;
+    }
+
+    .bar-box {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 3px 6px;
+    }
+
+    .bar-lbl {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.12s ease;
+    }
+
+    /* BANER AKTYWNEJ MISJI */
+    .quest-strip {
+      background: rgba(15, 23, 42, 0.85);
+      border-left: 3px solid var(--amber);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fde68a;
+      max-width: 440px;
+    }
+
+    /* DOLNE STEROWANIE MOBILNE */
+    .right-controls {
+      position: fixed;
+      right: 12px;
+      bottom: 14px;
+      display: grid;
+      grid-template-columns: 64px 78px;
+      grid-template-rows: 54px 54px 76px;
+      gap: 8px;
+      z-index: 16;
+      pointer-events: none;
+    }
+
+    .act-btn {
+      pointer-events: auto;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.72rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .act-btn:active, .act-btn.pressed {
+      transform: scale(0.93);
+      border-color: var(--amber);
+    }
+
+    .act-btn.fire {
+      grid-column: 2;
+      grid-row: 2 / 4;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border: 2px solid #fca5a5;
+      font-size: 1rem;
+      border-radius: 22px;
+    }
+
+    .act-btn.interact {
+      grid-column: 1 / 3;
+      grid-row: 1;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-color: #7dd3fc;
+      font-size: 0.76rem;
+    }
+
+    .act-btn.interact.hidden {
+      visibility: hidden;
+    }
+
+    .weapon-hud {
+      position: fixed;
+      left: 12px;
+      bottom: 12px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--amber);
+      color: #fef08a;
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    /* MODALE (PLECAK, BAZA, MAPA, RPG, MISJE, START) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.92);
+      backdrop-filter: blur(5px);
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-card {
+      background: #0f141d;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 8px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.05rem;
+      color: var(--red);
+      font-weight: 900;
+      letter-spacing: 0.4px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tab-btn {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--red);
+      color: #fff;
+      border-color: #fca5a5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .item-box {
+      background: #161e2b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .item-box h4 { font-size: 0.8rem; color: #fff; }
+    .item-box p { font-size: 0.68rem; color: var(--muted); line-height: 1.3; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-primary.green { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-primary.amber { background: linear-gradient(135deg, #d97706, #b45309); }
+    .btn-primary:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+
+    .btn-sec {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- GÓRNY HUD -->
+  <div class="hud-top">
+    <div class="hud-row">
+      <div class="pill">
+        <span id="hudLocName" style="color:var(--cyan);">🏠 Baza Ocalałych</span>
+        <span style="color:var(--muted);">|</span>
+        <span id="hudTime">☀️ Dzień 1 (08:00)</span>
+      </div>
+      <div class="pill">
+        <span style="color:var(--amber);">⭐ Poz. <span id="hudLvl">1</span></span>
+        <span style="color:var(--green);">🎒 <span id="hudWeight">0</span>/<span id="hudMaxWeight">25</span></span>
+      </div>
+      <div style="display:flex; gap:4px; pointer-events:auto;">
+        <button class="hud-btn active-aim" id="btnAutoAim" onclick="toggleAutoAim()">🎯 AUTO</button>
+        <button class="hud-btn" onclick="openHub('inv')">🎒 Ekwipunek</button>
+        <button class="hud-btn" onclick="openHub('map')">🗺️ Mapa</button>
+        <button class="hud-btn" id="btnMute" onclick="toggleMute()">🔊</button>
+        <button class="hud-btn" onclick="togglePause()">⏸</button>
+      </div>
+    </div>
+
+    <div class="bars-4">
+      <div class="bar-box">
+        <div class="bar-lbl"><span>❤️ HP</span><span id="txtHp">100/100</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barHp" style="background:#ef4444;"></div></div>
+      </div>
+      <div class="bar-box">
+        <div class="bar-lbl"><span>⚡ KONDYCJA</span><span id="txtStam">100%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barStam" style="background:#38bdf8;"></div></div>
+      </div>
+      <div class="bar-box">
+        <div class="bar-lbl"><span>🍖 GŁÓD/WODA</span><span id="txtSurv">100%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barSurv" style="background:#22c55e;"></div></div>
+      </div>
+      <div class="bar-box">
+        <div class="bar-lbl"><span>✨ XP</span><span id="txtXp">0%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barXp" style="background:#f59e0b;"></div></div>
+      </div>
+    </div>
+
+    <div class="quest-strip" id="hudQuestBanner">📜 Misja: Zbierz 3 Materiały budowlane w Mieście lub na Stacji.</div>
+  </div>
+
+  <!-- POWIADOMIENIE -->
+  <div class="toast" id="toastMsg"></div>
+
+  <!-- DOLNY PASEK BRONI -->
+  <div class="weapon-hud">
+    <span id="hudWeaponName" style="color:var(--amber);">🔫 Pistolet</span>
+    <span id="hudAmmo" style="color:#fff;">12 / 36</span>
+    <button class="btn-sec" style="padding:3px 7px; font-size:0.68rem;" onclick="cycleWeapon()">Zmień ↻</button>
+  </div>
+
+  <!-- STEROWANIE PO PRAWEJ STRONIE -->
+  <div class="right-controls">
+    <button class="act-btn interact hidden" id="btnInteract" onclick="triggerInteract()">🖐️ INTERAKCJA</button>
+    <button class="act-btn" id="btnSprint">🏃 SPRINT</button>
+    <button class="act-btn" id="btnReload" onclick="startReload()">🔄 PRZEŁADUJ</button>
+    <button class="act-btn fire" id="btnFire">🔥 STRZAŁ</button>
+  </div>
+
+  <!-- MODAL STARTOWY -->
+  <div class="modal-overlay show" id="startModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🧟 ZOMBIE APOCALYPSE: LAST SURVIVOR</h2>
+        <a href="index.html" class="btn-sec">⬅ Portal</a>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); line-height:1.45;">
+        Przetrwaj apokalipsę w 7 połączonych lokacjach. Eksploruj budynki, zbieraj zasoby do plecaka, odpieraj nocne fale zombie i rozbudowuj swoją bazę o warsztat, generator i automatyczne wieżyczki!
+      </p>
+      <div style="font-size:0.76rem; background:#161e2b; padding:9px; border-radius:10px; line-height:1.4;">
+        🕹️ <b>Lewa strona ekranu:</b> wirtualny joystick ruchu (lub celowanie ręczne przy wyłączonym AUTO).<br/>
+        🔥 <b>Prawa strona:</b> Strzał, Przeładowanie, Sprint oraz kontekstowy przycisk Interakcji (bramy lokacji, łupy, ocalali).
+      </div>
+      <button class="btn-primary green" style="font-size:0.95rem; padding:12px;" onclick="startGame()">▶️ WEJDŹ DO ŚWIATA GRY</button>
+    </div>
+  </div>
+
+  <!-- GŁÓWNE CENTRUM ZARZĄDZANIA (EKWIPUNEK / BAZA / MAPA / RPG / MISJE) -->
+  <div class="modal-overlay" id="hubModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="hubTitle">🎒 EKWIPUNEK I ZARZĄDZANIE</h2>
+        <button class="btn-sec" onclick="closeHub()">✕ Wróć do gry</button>
+      </div>
+      <div class="tabs-bar">
+        <button class="tab-btn" id="tab-inv" onclick="switchHubTab('inv')">🎒 Plecak i Broń</button>
+        <button class="tab-btn" id="tab-base" onclick="switchHubTab('base')">🏠 Baza</button>
+        <button class="tab-btn" id="tab-map" onclick="switchHubTab('map')">🗺️ Lokacje</button>
+        <button class="tab-btn" id="tab-rpg" onclick="switchHubTab('rpg')">🧬 Postać (<span id="skillPtsBadge">0</span>)</button>
+        <button class="tab-btn" id="tab-quests" onclick="switchHubTab('quests')">📜 Misje</button>
+      </div>
+      <div id="hubBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PAUZY / KONIEC GRY -->
+  <div class="modal-overlay" id="pauseModal">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-head">
+        <h2 id="pauseTitle">⏸ PAUZA</h2>
+        <button class="btn-sec" id="btnResume" onclick="togglePause()">▶ Wznów</button>
+      </div>
+      <p id="pauseDesc" style="font-size:0.8rem; color:var(--muted);">Postęp gry zapisuje się automatycznie w pamięci urządzenia.</p>
+      <button class="btn-primary amber" onclick="openHub('inv')">🎒 Ekwipunek / Baza / Mapa</button>
+      <button class="btn-primary" onclick="resetAndRestart()">🔄 Nowa gra (Reset zapisu)</button>
+      <a href="index.html" class="btn-sec">⬅ Powrót do Portalu</a>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PROCEDURALNY GENERATOR DŹWIĘKÓW (WEB AUDIO API)
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+    let ambientStep = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btnMute').textContent = isMuted ? '🔇' : '🔊';
+    }
+
+    function playGunshot(weaponId) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (weaponId === 'crossbow') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.08);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now); osc.stop(now + 0.095);
+      } else if (weaponId === 'plasma') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.16);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.start(now); osc.stop(now + 0.18);
+      } else if (weaponId === 'shotgun') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.22);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now); osc.stop(now + 0.25);
+      } else if (weaponId === 'revolver') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.start(now); osc.stop(now + 0.18);
+      } else {
+        // Pistolet / SMG / Karabin
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(weaponId === 'smg' ? 340 : 280, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.11);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now); osc.stop(now + 0.13);
+      }
+    }
+
+    function playReloadSound() {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [0, 0.16].forEach((offset, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(idx === 0 ? 440 : 660, now + offset);
+        g.gain.setValueAtTime(0.1, now + offset);
+        g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + offset); osc.stop(now + offset + 0.07);
+      });
+    }
+
+    function playZombieGroan(isScreamer = false) {
+      if (isMuted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = isScreamer ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(isScreamer ? 620 : 95 + Math.random() * 35, now);
+      osc.frequency.linearRampToValueAtTime(isScreamer ? 880 : 62, now + 0.28);
+      g.gain.setValueAtTime(isScreamer ? 0.16 : 0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.31);
+    }
+
+    function playStepSound() {
+      if (isMuted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(95, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.045);
+      g.gain.setValueAtTime(0.04, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.055);
+    }
+
+    function playExplosionSound() {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(115, now);
+      osc.frequency.exponentialRampToValueAtTime(22, now + 0.45);
+      g.gain.setValueAtTime(0.32, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.5);
+    }
+
+    function playAmbientPulse(isNight) {
+      if (isMuted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const notes = isNight ? [55, 58.27, 55, 49] : [73.42, 82.41, 65.41, 73.42];
+      const freq = notes[ambientStep % notes.length];
+      ambientStep++;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.035, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 1.15);
+    }
+
+    // =========================================================================
+    // 2. DANE BRONI, LOKACJI, ZOMBIE, BAZY I ZAPIS LOCALSTORAGE
+    // =========================================================================
+    const SAVE_KEY = 'zombie_last_survivor_v1';
+
+    const WEAPON_DEFS = {
+      pistol:   { name: 'Pistolet 9mm',     dmg: 22, rate: 0.28, mag: 12, reload: 1.0, spd: 760, range: 520, spread: 0.04, pellets: 1, color: '#fde047' },
+      revolver: { name: 'Rewolwer .44',     dmg: 48, rate: 0.52, mag: 6,  reload: 1.3, spd: 840, range: 580, spread: 0.02, pellets: 1, color: '#fb923c' },
+      shotgun:  { name: 'Shotgun bojowy',   dmg: 18, rate: 0.78, mag: 6,  reload: 1.5, spd: 680, range: 360, spread: 0.24, pellets: 5, color: '#f87171' },
+      smg:      { name: 'Pistolet SMG',     dmg: 16, rate: 0.11, mag: 28, reload: 1.2, spd: 740, range: 470, spread: 0.09, pellets: 1, color: '#38bdf8' },
+      rifle:    { name: 'Karabin szturmowy',dmg: 32, rate: 0.16, mag: 24, reload: 1.35,spd: 880, range: 640, spread: 0.03, pellets: 1, color: '#a3e635' },
+      crossbow: { name: 'Kusza taktyczna',  dmg: 85, rate: 0.85, mag: 1,  reload: 1.1, spd: 920, range: 680, spread: 0.01, pellets: 1, color: '#34d399', silent: true },
+      plasma:   { name: 'Miotacz Plazmy',   dmg: 65, rate: 0.22, mag: 15, reload: 1.4, spd: 820, range: 600, spread: 0.03, pellets: 1, color: '#c084fc', explosive: true }
+    };
+
+    const LOCATIONS = {
+      base:        { name: '🏠 Baza Ocalałych',     bg: '#161b22', weather: 'clear', enemies: [] },
+      city:        { name: '🏙️ Opuszczone Miasto',  bg: '#1c2026', weather: 'fog',   enemies: ['walker', 'runner', 'screamer'] },
+      supermarket: { name: '🛒 Supermarket',        bg: '#1e242b', weather: 'clear', enemies: ['walker', 'runner', 'fat_toxic'] },
+      hospital:    { name: '🏥 Szpital Miejski',    bg: '#182426', weather: 'fog',   enemies: ['walker', 'toxic', 'screamer', 'exploder'] },
+      police:      { name: '🚓 Komisariat Policji', bg: '#191e29', weather: 'rain',  enemies: ['walker', 'runner', 'tank'] },
+      gas:         { name: '⛽ Stacja Benzynowa',   bg: '#231f1d', weather: 'rain',  enemies: ['walker', 'exploder', 'runner'] },
+      bunker:      { name: '☢️ Podziemny Bunkier',  bg: '#121417', weather: 'fog',   enemies: ['tank', 'toxic', 'exploder', 'boss'] }
+    };
+
+    const ZOMBIE_TYPES = {
+      walker:   { name: 'Walker',      r: 15, hp: 45,  spd: 68,  dmg: 12, xp: 15,  color: '#4d7c0f' },
+      runner:   { name: 'Runner',      r: 13, hp: 35,  spd: 148, dmg: 14, xp: 24,  color: '#ea580c' },
+      tank:     { name: 'Tank',        r: 23, hp: 190, spd: 46,  dmg: 26, xp: 65,  color: '#475569' },
+      screamer: { name: 'Screamer',    r: 14, hp: 40,  spd: 82,  dmg: 10, xp: 35,  color: '#db2777' },
+      toxic:    { name: 'Toxic',       r: 16, hp: 65,  spd: 64,  dmg: 15, xp: 40,  color: '#84cc16' },
+      exploder: { name: 'Exploder',    r: 17, hp: 50,  spd: 112, dmg: 38, xp: 45,  color: '#dc2626' },
+      boss:     { name: 'Mutant Boss', r: 34, hp: 680, spd: 74,  dmg: 35, xp: 250, color: '#7f1d1d' }
+    };
+
+    const BASE_BUILDINGS = [
+      { id: 'barricades', name: '🧱 Barykady obronne', desc: 'Chronią bazę podczas nocnych ataków hordy.', max: 5, costMat: 3, costParts: 0 },
+      { id: 'workshop',   name: '🔧 Warsztat broni',   desc: 'Pozwala ulepszać obrażenia i magazynek broni.', max: 5, costMat: 3, costParts: 2 },
+      { id: 'storage',    name: '📦 Magazyn bazy',     desc: 'Zwiększa pojemność plecaka o +8 na poziom.', max: 5, costMat: 4, costParts: 0 },
+      { id: 'generator',  name: '⚡ Generator prądu',  desc: 'Wzmacnia zasięg latarki w nocy (wymaga paliwa).', max: 5, costMat: 2, costParts: 2 },
+      { id: 'medbay',     name: '🩺 Punkt medyczny',   desc: 'Leczy i regeneruje postać podczas pobytu w bazie.', max: 5, costMat: 3, costParts: 1 },
+      { id: 'turrets',    name: '🤖 Wieżyczki obronne',desc: 'Automatycznie strzelają do zombie atakujących bazę!', max: 4, costMat: 4, costParts: 3 }
+    ];
+
+    let state = {
+      location: 'base',
+      day: 1,
+      timeOfDay: 8.0, // 0..24
+      nightWaveSpawned: false,
+      player: {
+        x: 600, y: 450, angle: 0,
+        hp: 100, maxHp: 100,
+        stamina: 100,
+        hunger: 100, thirst: 100,
+        xp: 0, lvl: 1, skillPts: 0,
+        skills: { hp: 1, reload: 1, dmg: 1, acc: 1, speed: 1, bag: 1 },
+        equipped: 'pistol',
+        unlockedWeapons: ['pistol', 'revolver'],
+        weaponUpgrades: { pistol: 1, revolver: 1, shotgun: 1, smg: 1, rifle: 1, crossbow: 1, plasma: 1 },
+        magAmmo: { pistol: 12, revolver: 6, shotgun: 6, smg: 28, rifle: 24, crossbow: 1, plasma: 15 },
+        bag: { ammo: 36, food: 2, water: 2, medkit: 1, materials: 1, fuel: 1, parts: 1 }
+      },
+      base: { barricades: 1, workshop: 1, storage: 1, generator: 1, medbay: 1, turrets: 0 },
+      quests: [
+        { id: 'q_mat',   title: 'Zabezpiecz schronienie', desc: 'Zbierz 4 Materiały budowlane.', target: 4, progress: 1, done: false, xp: 80 },
+        { id: 'q_save',  title: 'Ratunek w Mieście',      desc: 'Uratuj ocalałego w Opuszczonym Mieście lub Szpitalu.', target: 1, progress: 0, done: false, xp: 120 },
+        { id: 'q_clean', title: 'Oczyść lokację',         desc: 'Pokonaj 15 zombie podczas eksploracji.', target: 15, progress: 0, done: false, xp: 140 },
+        { id: 'q_boss',  title: 'Tajemnica Epidemii',     desc: 'Zejdź do Podziemnego Bunkra i pokonaj Mutant Bossa.', target: 1, progress: 0, done: false, xp: 350 }
+      ]
+    };
+
+    function saveGame() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            player: { ...state.player, ...(parsed.player || {}), bag: { ...state.player.bag, ...(parsed.player?.bag || {}) } },
+            base: { ...state.base, ...(parsed.base || {}) }
+          };
+        }
+      } catch (e) {}
+    }
+    loadGame();
+
+    // =========================================================================
+    // 3. GENEROWANIE MAP LOKACJI (BUDYNKI, PRZESZKODY, LOOT, OCALALI)
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const MAP_W = 1600;
+    const MAP_H = 1200;
+
+    let obstacles = [];
+    let lootNodes = [];
+    let survivors = [];
+    let exitPortals = [];
+    let zombies = [];
+    let bullets = [];
+    let particles = [];
+    let toxicPools = [];
+    let rainDrops = [];
+
+    for (let i = 0; i < 80; i++) {
+      rainDrops.push({ x: Math.random() * 1600, y: Math.random() * 1200, len: 12 + Math.random() * 10 });
+    }
+
+    function buildLocationMap(locId) {
+      obstacles = [];
+      lootNodes = [];
+      survivors = [];
+      exitPortals = [];
+      zombies = [];
+      bullets = [];
+      toxicPools = [];
+
+      // Zewnętrzne mury lokacji
+      obstacles.push({ x: 0, y: 0, w: MAP_W, h: 28, type: 'wall' });
+      obstacles.push({ x: 0, y: MAP_H - 28, w: MAP_W, h: 28, type: 'wall' });
+      obstacles.push({ x: 0, y: 0, w: 28, h: MAP_H, type: 'wall' });
+      obstacles.push({ x: MAP_W - 28, y: 0, w: 28, h: MAP_H, type: 'wall' });
+
+      if (locId === 'base') {
+        state.player.x = 800;
+        state.player.y = 600;
+        // Ściany schronienia z otworami wejściowymi
+        obstacles.push({ x: 540, y: 380, w: 210, h: 24, type: 'wall' });
+        obstacles.push({ x: 850, y: 380, w: 210, h: 24, type: 'wall' });
+        obstacles.push({ x: 540, y: 800, w: 210, h: 24, type: 'wall' });
+        obstacles.push({ x: 850, y: 800, w: 210, h: 24, type: 'wall' });
+        obstacles.push({ x: 540, y: 380, w: 24, h: 444, type: 'wall' });
+        obstacles.push({ x: 1036, y: 380, w: 24, h: 444, type: 'wall' });
+
+        // Barykady zależne od ulepszenia
+        if (state.base.barricades >= 1) {
+          obstacles.push({ x: 755, y: 365, w: 90, h: 12, type: 'barricade' });
+          obstacles.push({ x: 755, y: 825, w: 90, h: 12, type: 'barricade' });
+        }
+
+        // Stół warsztatowy i skrzynia w bazie
+        lootNodes.push({ x: 640, y: 460, r: 22, kind: 'workbench', label: '🔧 Warsztat i Baza' });
+        exitPortals.push({ x: 800, y: 315, r: 32, target: 'city', label: '🚪 Wyjdź do Miasta' });
+        exitPortals.push({ x: 800, y: 885, r: 32, target: 'map', label: '🗺️ Mapa Wypraw' });
+        return;
+      }
+
+      // Wyjście powrotne do Bazy
+      state.player.x = 140;
+      state.player.y = 600;
+      exitPortals.push({ x: 85, y: 600, r: 34, target: 'base', label: '🏠 Powrót do Bazy' });
+
+      // Generowanie zniszczonych budynków, regałów i wraków samochodów
+      for (let i = 0; i < 16; i++) {
+        const bx = 260 + (i % 4) * 320 + (Math.random() - 0.5) * 50;
+        const by = 160 + Math.floor(i / 4) * 250 + (Math.random() - 0.5) * 40;
+        const isCar = i % 3 === 0;
+        obstacles.push({
+          x: bx, y: by,
+          w: isCar ? 95 : 130,
+          h: isCar ? 48 : 95,
+          type: isCar ? 'car' : 'building'
+        });
+      }
+
+      // Przedmioty do zebrania (loot)
+      const lootPoolByLoc = {
+        city:        ['ammo', 'materials', 'food', 'water', 'parts'],
+        supermarket: ['food', 'water', 'medkit', 'materials'],
+        hospital:    ['medkit', 'water', 'parts', 'ammo'],
+        police:      ['ammo', 'parts', 'weapon_shotgun', 'weapon_rifle'],
+        gas:         ['fuel', 'materials', 'ammo', 'weapon_smg'],
+        bunker:      ['ammo', 'medkit', 'parts', 'weapon_plasma', 'weapon_crossbow']
+      };
+      const pool = lootPoolByLoc[locId] || ['ammo', 'food'];
+
+      for (let l = 0; l < 14; l++) {
+        const lx = 240 + Math.random() * (MAP_W - 320);
+        const ly = 100 + Math.random() * (MAP_H - 200);
+        if (!collidesCircleRects(lx, ly, 24)) {
+          const item = pool[l % pool.length];
+          lootNodes.push({ x: lx, y: ly, r: 18, kind: item, label: getItemLabel(item) });
+        }
+      }
+
+      // Ocalali do uratowania w Mieście lub Szpitalu
+      if ((locId === 'city' || locId === 'hospital') && !state.quests[1].done) {
+        survivors.push({ x: 1280, y: 320, r: 16, rescued: false });
+      }
+
+      // Fala przeciwników dla wybranej lokacji
+      const locCfg = LOCATIONS[locId];
+      const count = locId === 'bunker' ? 14 : 18;
+      for (let z = 0; z < count; z++) {
+        const zx = 340 + Math.random() * (MAP_W - 420);
+        const zy = 100 + Math.random() * (MAP_H - 200);
+        if (!collidesCircleRects(zx, zy, 24)) {
+          const poolZ = locCfg.enemies.filter(t => t !== 'boss');
+          const zType = poolZ[z % poolZ.length];
+          spawnZombie(zType, zx, zy);
+        }
+      }
+
+      if (locId === 'bunker') {
+        spawnZombie('boss', 1320, 600);
+      }
+    }
+
+    function spawnZombie(typeKey, x, y) {
+      const cfg = ZOMBIE_TYPES[typeKey];
+      const nightMult = isNightTime() ? 1.25 : 1.0;
+      zombies.push({
+        type: typeKey,
+        x, y,
+        r: cfg.r,
+        hp: Math.round(cfg.hp * (1 + (state.day - 1) * 0.12)),
+        maxHp: Math.round(cfg.hp * (1 + (state.day - 1) * 0.12)),
+        spd: cfg.spd * nightMult,
+        dmg: cfg.dmg,
+        xp: cfg.xp,
+        color: cfg.color,
+        animPhase: Math.random() * Math.PI * 2,
+        screamCd: 5,
+        hitFlash: 0
+      });
+    }
+
+    // =========================================================================
+    // 4. STEROWANIE MOBILNE (JOYSTICK + AUTO-AIM + PRZYCISKI AKCJI)
+    // =========================================================================
+    const joy = { active: false, id: null, sx: 0, sy: 0, dx: 0, dy: 0 };
+    let autoAim = true;
+    let isFiring = false;
+    let isSprinting = false;
+    let fireTimer = 0;
+    let reloadTimer = 0;
+    let stepAudioTimer = 0;
+    let turretTimer = 0;
+    let nearbyInteract = null;
+
+    canvas.addEventListener('pointerdown', e => {
+      initAudio();
+      if (isPaused) return;
+      if (e.clientX < W * 0.58 && !joy.active) {
+        joy.active = true;
+        joy.id = e.pointerId;
+        joy.sx = e.clientX;
+        joy.sy = e.clientY;
+        joy.dx = 0;
+        joy.dy = 0;
+      } else if (!autoAim) {
+        // Ręczne celowanie po prawej stronie ekranu
+        const worldX = e.clientX + (state.player.x - W / 2);
+        const worldY = e.clientY + (state.player.y - H / 2);
+        state.player.angle = Math.atan2(worldY - state.player.y, worldX - state.player.x);
+      }
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (joy.active && e.pointerId === joy.id) {
+        const maxR = 54;
+        const rx = e.clientX - joy.sx;
+        const ry = e.clientY - joy.sy;
+        const dist = Math.hypot(rx, ry);
+        if (dist > 4) {
+          const cl = Math.min(dist, maxR);
+          joy.dx = (rx / dist) * (cl / maxR);
+          joy.dy = (ry / dist) * (cl / maxR);
+        } else {
+          joy.dx = 0;
+          joy.dy = 0;
+        }
+      } else if (!autoAim && e.buttons > 0) {
+        const worldX = e.clientX + (state.player.x - W / 2);
+        const worldY = e.clientY + (state.player.y - H / 2);
+        state.player.angle = Math.atan2(worldY - state.player.y, worldX - state.player.x);
+      }
+    });
+
+    const endJoy = e => {
+      if (joy.active && e.pointerId === joy.id) {
+        joy.active = false;
+        joy.id = null;
+        joy.dx = 0;
+        joy.dy = 0;
+      }
+    };
+    canvas.addEventListener('pointerup', endJoy);
+    canvas.addEventListener('pointercancel', endJoy);
+
+    const btnFire = document.getElementById('btnFire');
+    btnFire.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      initAudio();
+      isFiring = true;
+      btnFire.classList.add('pressed');
+      tryShoot();
+    });
+    const stopFire = () => { isFiring = false; btnFire.classList.remove('pressed'); };
+    btnFire.addEventListener('pointerup', stopFire);
+    btnFire.addEventListener('pointercancel', stopFire);
+
+    const btnSprint = document.getElementById('btnSprint');
+    btnSprint.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      isSprinting = true;
+      btnSprint.classList.add('pressed');
+    });
+    const stopSprint = () => { isSprinting = false; btnSprint.classList.remove('pressed'); };
+    btnSprint.addEventListener('pointerup', stopSprint);
+    btnSprint.addEventListener('pointercancel', stopSprint);
+
+    function toggleAutoAim() {
+      autoAim = !autoAim;
+      const btn = document.getElementById('btnAutoAim');
+      btn.textContent = autoAim ? '🎯 AUTO' : '✋ RĘCZNE';
+      btn.classList.toggle('active-aim', autoAim);
+      showToast(autoAim ? 'Celowanie automatyczne WŁĄCZONE' : 'Celowanie ręczne (dotyk/ruch)');
+    }
+
+    // =========================================================================
+    // 5. WALKA, STRZELANIE, PRZEŁADOWANIE I KOLIZJE
+    // =========================================================================
+    function cycleWeapon() {
+      const list = state.player.unlockedWeapons;
+      const idx = list.indexOf(state.player.equipped);
+      state.player.equipped = list[(idx + 1) % list.length];
+      reloadTimer = 0;
+      updateHUD();
+    }
+
+    function startReload() {
+      const wId = state.player.equipped;
+      const wCfg = WEAPON_DEFS[wId];
+      if (reloadTimer > 0) return;
+      if (state.player.magAmmo[wId] >= wCfg.mag) return;
+      if (state.player.bag.ammo <= 0) {
+        showToast('❌ Brak amunicji w plecaku!');
+        return;
+      }
+      const reloadMult = Math.max(0.55, 1 - (state.player.skills.reload - 1) * 0.08);
+      reloadTimer = wCfg.reload * reloadMult;
+      playReloadSound();
+      showToast('🔄 Przeładowanie...');
+    }
+
+    function tryShoot() {
+      if (isPaused || fireTimer > 0 || reloadTimer > 0) return;
+      const wId = state.player.equipped;
+      const wCfg = WEAPON_DEFS[wId];
+
+      if (state.player.magAmmo[wId] <= 0) {
+        startReload();
+        return;
+      }
+
+      state.player.magAmmo[wId]--;
+      fireTimer = wCfg.rate;
+      playGunshot(wId);
+
+      // Odrzut postaci
+      state.player.x -= Math.cos(state.player.angle) * 3;
+      state.player.y -= Math.sin(state.player.angle) * 3;
+
+      const dmgMult = 1 + (state.player.skills.dmg - 1) * 0.14 + (state.player.weaponUpgrades[wId] - 1) * 0.18;
+      const accMult = Math.max(0.35, 1 - (state.player.skills.acc - 1) * 0.1);
+
+      for (let p = 0; p < wCfg.pellets; p++) {
+        const ang = state.player.angle + (Math.random() - 0.5) * wCfg.spread * accMult;
+        bullets.push({
+          x: state.player.x + Math.cos(state.player.angle) * 20,
+          y: state.player.y + Math.sin(state.player.angle) * 20,
+          vx: Math.cos(ang) * wCfg.spd,
+          vy: Math.sin(ang) * wCfg.spd,
+          dmg: Math.round(wCfg.dmg * dmgMult),
+          distLeft: wCfg.range,
+          color: wCfg.color,
+          explosive: !!wCfg.explosive
+        });
+      }
+
+      if (state.player.magAmmo[wId] === 0 && state.player.bag.ammo > 0) {
+        startReload();
+      }
+      saveGame();
+    }
+
+    function collidesCircleRects(cx, cy, r) {
+      for (const ob of obstacles) {
+        const closestX = Math.max(ob.x, Math.min(cx, ob.x + ob.w));
+        const closestY = Math.max(ob.y, Math.min(cy, ob.y + ob.h));
+        if (Math.hypot(cx - closestX, cy - closestY) < r) return true;
+      }
+      return false;
+    }
+
+    function moveEntityWithCollisions(ent, dx, dy) {
+      if (!collidesCircleRects(ent.x + dx, ent.y, ent.r)) ent.x += dx;
+      if (!collidesCircleRects(ent.x, ent.y + dy, ent.r)) ent.y += dy;
+    }
+
+    // =========================================================================
+    // 6. EKWIPUNEK, PLECAK, BAZA, RPG I MISJE
+    // =========================================================================
+    function getBagWeight() {
+      const b = state.player.bag;
+      return Math.ceil(b.ammo / 12) + b.food + b.water + b.medkit * 2 + b.materials * 2 + b.fuel * 2 + b.parts * 2;
+    }
+
+    function getMaxBagWeight() {
+      return 20 + (state.player.skills.bag - 1) * 6 + (state.base.storage - 1) * 8;
+    }
+
+    function getItemLabel(kind) {
+      const map = {
+        ammo: '🔫 Amunicja (+18)',
+        food: '🥫 Konserwa (+1)',
+        water: '💧 Woda (+1)',
+        medkit: '🩹 Apteczka (+1)',
+        materials: '🧱 Materiały (+1)',
+        fuel: '⛽ Paliwo (+1)',
+        parts: '⚙️ Części broni (+1)',
+        weapon_shotgun: '💥 Shotgun bojowy!',
+        weapon_smg: '🔫 Pistolet SMG!',
+        weapon_rifle: '🪖 Karabin szturmowy!',
+        weapon_crossbow: '🏹 Kusza taktyczna!',
+        weapon_plasma: '🔮 Miotacz Plazmy!'
+      };
+      return map[kind] || kind;
+    }
+
+    function triggerInteract() {
+      if (!nearbyInteract) return;
+      initAudio();
+
+      if (nearbyInteract.kind === 'portal') {
+        if (nearbyInteract.target === 'map') {
+          openHub('map');
+        } else {
+          state.location = nearbyInteract.target;
+          buildLocationMap(state.location);
+          saveGame();
+          showToast(`Przeniesiono do: ${LOCATIONS[state.location].name}`);
+        }
+        return;
+      }
+
+      if (nearbyInteract.kind === 'workbench') {
+        openHub('base');
+        return;
+      }
+
+      if (nearbyInteract.kind === 'survivor') {
+        nearbyInteract.ref.rescued = true;
+        gainXp(90);
+        advanceQuest('q_save', 1);
+        showToast('🤝 Ocalały uratowany i bezpiecznie wysłany do Bazy! (+90 XP)');
+        saveGame();
+        return;
+      }
+
+      if (nearbyInteract.kind === 'loot') {
+        const node = nearbyInteract.ref;
+        if (node.kind.startsWith('weapon_')) {
+          const wKey = node.kind.replace('weapon_', '');
+          if (!state.player.unlockedWeapons.includes(wKey)) {
+            state.player.unlockedWeapons.push(wKey);
+          }
+          state.player.equipped = wKey;
+          state.player.bag.ammo += 24;
+          lootNodes.splice(nearbyInteract.idx, 1);
+          showToast(`🎉 Zdobyto nową broń: ${WEAPON_DEFS[wKey].name}!`);
+          saveGame();
+          return;
+        }
+
+        if (getBagWeight() >= getMaxBagWeight()) {
+          showToast('🎒 Plecak jest pełny! Zużyj przedmioty lub rozbuduj Magazyn.');
+          return;
+        }
+
+        if (node.kind === 'ammo') state.player.bag.ammo += 18;
+        else state.player.bag[node.kind] = (state.player.bag[node.kind] || 0) + 1;
+
+        if (node.kind === 'materials') advanceQuest('q_mat', 1);
+        lootNodes.splice(nearbyInteract.idx, 1);
+        showToast(`Zebrano: ${node.label}`);
+        saveGame();
+      }
+    }
+
+    function useConsumable(type) {
+      if (type === 'medkit' && state.player.bag.medkit > 0) {
+        state.player.bag.medkit--;
+        state.player.hp = Math.min(state.player.maxHp, state.player.hp + 55);
+        showToast('🩹 Użyto apteczki (+55 HP)');
+      } else if (type === 'food' && state.player.bag.food > 0) {
+        state.player.bag.food--;
+        state.player.hunger = Math.min(100, state.player.hunger + 45);
+        state.player.hp = Math.min(state.player.maxHp, state.player.hp + 10);
+        showToast('🥫 Zjedzono posiłek (+45 Głód)');
+      } else if (type === 'water' && state.player.bag.water > 0) {
+        state.player.bag.water--;
+        state.player.thirst = Math.min(100, state.player.thirst + 50);
+        state.player.stamina = 100;
+        showToast('💧 Wypito wodę (+50 Nawodnienie)');
+      }
+      saveGame();
+      renderHubTab();
+    }
+
+    function gainXp(amount) {
+      state.player.xp += amount;
+      const req = state.player.lvl * 100;
+      if (state.player.xp >= req) {
+        state.player.xp -= req;
+        state.player.lvl++;
+        state.player.skillPts++;
+        state.player.hp = state.player.maxHp;
+        showToast(`🌟 AWANS! Poziom ${state.player.lvl} (+1 Punkt Umiejętności)`);
+      }
+    }
+
+    function advanceQuest(qId, val) {
+      const q = state.quests.find(item => item.id === qId);
+      if (!q || q.done) return;
+      q.progress = Math.min(q.target, q.progress + val);
+      if (q.progress >= q.target) {
+        q.done = true;
+        gainXp(q.xp);
+        showToast(`🏆 Ukończono misję: ${q.title} (+${q.xp} XP)!`);
+      }
+    }
+
+    // =========================================================================
+    // 7. INTERFEJS ZAKŁADEK (PLECAK / BAZA / LOKACJE / RPG / MISJE)
+    // =========================================================================
+    let isPaused = false;
+    let currentHubTab = 'inv';
+
+    function openHub(tab) {
+      isPaused = true;
+      currentHubTab = tab;
+      document.getElementById('hubModal').classList.add('show');
+      switchHubTab(tab);
+    }
+
+    function closeHub() {
+      isPaused = false;
+      document.getElementById('hubModal').classList.remove('show');
+    }
+
+    function switchHubTab(tab) {
+      currentHubTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('tab-' + tab);
+      if (activeBtn) activeBtn.classList.add('active');
+      renderHubTab();
+    }
+
+    function renderHubTab() {
+      const body = document.getElementById('hubBody');
+      const b = state.player.bag;
+      document.getElementById('skillPtsBadge').textContent = state.player.skillPts;
+
+      if (currentHubTab === 'inv') {
+        let weaponsHtml = state.player.unlockedWeapons.map(wKey => {
+          const w = WEAPON_DEFS[wKey];
+          const upgLvl = state.player.weaponUpgrades[wKey];
+          const isEq = state.player.equipped === wKey;
+          const canUpg = state.base.workshop > upgLvl && b.parts >= 2;
+          return `
+            <div class="item-box">
+              <h4>${w.name} (Poz. ${upgLvl})</h4>
+              <p>Obrażenia: ${Math.round(w.dmg * (1 + (upgLvl - 1) * 0.18))} | Magazynek: ${state.player.magAmmo[wKey]}/${w.mag}</p>
+              <div style="display:flex; gap:4px;">
+                <button class="btn-primary ${isEq ? 'green' : ''}" style="flex:1;" onclick="state.player.equipped='${wKey}'; saveGame(); renderHubTab();">
+                  ${isEq ? '✅ Wybrana' : 'Wyposaż'}
+                </button>
+                <button class="btn-primary amber" ${!canUpg ? 'disabled' : ''} onclick="upgradeWeapon('${wKey}')">
+                  🔧 Ulepsz (2⚙️)
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="font-size:0.78rem; color:var(--amber); font-weight:800; margin-bottom:6px;">
+            Obciążenie plecaka: ${getBagWeight()} / ${getMaxBagWeight()} | 🔫 Amunicja zapasowa: ${b.ammo} szt.
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="item-box">
+              <h4>🩹 Apteczki: ${b.medkit}</h4>
+              <p>Przywraca +55 punktów zdrowia.</p>
+              <button class="btn-primary green" ${b.medkit <= 0 ? 'disabled' : ''} onclick="useConsumable('medkit')">Użyj apteczki</button>
+            </div>
+            <div class="item-box">
+              <h4>🥫 Jedzenie: ${b.food} | 💧 Woda: ${b.water}</h4>
+              <p>Utrzymuje energię i regeneruje siły.</p>
+              <div style="display:flex; gap:4px;">
+                <button class="btn-primary green" style="flex:1;" ${b.food <= 0 ? 'disabled' : ''} onclick="useConsumable('food')">Zjedz</button>
+                <button class="btn-primary" style="flex:1;" ${b.water <= 0 ? 'disabled' : ''} onclick="useConsumable('water')">Wypij</button>
+              </div>
+            </div>
+            <div class="item-box">
+              <h4>🧱 Materiały budowlane: ${b.materials}</h4>
+              <p>Służą do rozbudowy struktur w Bazie.</p>
+            </div>
+            <div class="item-box">
+              <h4>⛽ Paliwo: ${b.fuel} | ⚙️ Części: ${b.parts}</h4>
+              <p>Zasilanie generatora i ulepszenia broni.</p>
+            </div>
+          </div>
+          <div style="font-size:0.8rem; font-weight:800; color:var(--cyan); margin-bottom:6px;">Odblokowany arsenał:</div>
+          <div class="grid-2">${weaponsHtml}</div>
+        `;
+      } else if (currentHubTab === 'base') {
+        const cards = BASE_BUILDINGS.map(bld => {
+          const lvl = state.base[bld.id];
+          const isMax = lvl >= bld.max;
+          const canBuild = state.location === 'base' && !isMax && b.materials >= bld.costMat && b.parts >= bld.costParts;
+          return `
+            <div class="item-box">
+              <h4>${bld.name} (Poz. ${lvl}/${bld.max})</h4>
+              <p>${bld.desc}</p>
+              <button class="btn-primary amber" ${!canBuild ? 'disabled' : ''} onclick="upgradeBase('${bld.id}', ${bld.costMat}, ${bld.costParts})">
+                ${isMax ? 'MAX' : (state.location !== 'base' ? 'Wróć do Bazy' : `Rozbuduj (${bld.costMat}🧱 ${bld.costParts}⚙️)`)}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
+            Zasoby: <b>${b.materials}🧱 Materiały</b> • <b>${b.parts}⚙️ Części</b> • <b>${b.fuel}⛽ Paliwo</b>
+            ${state.location === 'base' ? ' | <button class="btn-sec" style="padding:3px 7px;" onclick="restInBase()">🛌 Odpocznij do rana (-1⛽)</button>' : ''}
+          </div>
+          <div class="grid-2">${cards}</div>
+        `;
+      } else if (currentHubTab === 'map') {
+        const locCards = Object.entries(LOCATIONS).map(([key, loc]) => {
+          const isCur = state.location === key;
+          return `
+            <div class="item-box">
+              <h4>${loc.name}</h4>
+              <p>${isCur ? 'Aktualnie znajdujesz się w tej lokacji.' : 'Kliknij, aby wyruszyć na wyprawę.'}</p>
+              <button class="btn-primary ${isCur ? 'green' : ''}" ${isCur ? 'disabled' : ''} onclick="travelTo('${key}')">
+                ${isCur ? '📍 Jesteś tutaj' : '🚶 Wyrusz tutaj'}
+              </button>
+            </div>
+          `;
+        }).join('');
+        body.innerHTML = `<div class="grid-2">${locCards}</div>`;
+      } else if (currentHubTab === 'rpg') {
+        const skillDefs = [
+          { id: 'hp',     name: '❤️ Większe zdrowie',      desc: '+20 maks. HP na poziom.' },
+          { id: 'reload', name: '🔄 Szybsze przeładowanie',desc: 'Skraca czas przeładowania broni.' },
+          { id: 'dmg',    name: '💥 Większe obrażenia',    desc: '+14% obrażeń ze wszystkich broni.' },
+          { id: 'acc',    name: '🎯 Lepsza celność',       desc: 'Zmniejsza rozrzut pocisków.' },
+          { id: 'speed',  name: '👟 Szybkość poruszania',  desc: 'Szybszy chód i sprint.' },
+          { id: 'bag',    name: '🎒 Pojemność plecaka',    desc: '+6 udźwigu na poziom.' }
+        ];
+        body.innerHTML = `
+          <div style="font-size:0.82rem; font-weight:800; color:var(--amber); margin-bottom:8px;">
+            Poziom postaci: ${state.player.lvl} | Dostępne punkty umiejętności: ${state.player.skillPts}
+          </div>
+          <div class="grid-2">
+            ${skillDefs.map(sk => {
+              const lvl = state.player.skills[sk.id];
+              return `
+                <div class="item-box">
+                  <h4>${sk.name} (Poz. ${lvl}/8)</h4>
+                  <p>${sk.desc}</p>
+                  <button class="btn-primary green" ${state.player.skillPts <= 0 || lvl >= 8 ? 'disabled' : ''} onclick="upgradeSkill('${sk.id}')">
+                    ${lvl >= 8 ? 'MAX' : '+1 Rozwiń'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (currentHubTab === 'quests') {
+        body.innerHTML = state.quests.map(q => `
+          <div class="item-box" style="margin-bottom:6px; border-color:${q.done ? 'rgba(34,197,94,0.45)' : 'rgba(255,255,255,0.1)'};">
+            <h4>${q.done ? '✅' : '📜'} ${q.title} (${q.progress}/${q.target})</h4>
+            <p>${q.desc} • Nagroda: +${q.xp} XP</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function upgradeWeapon(wKey) {
+      if (state.player.bag.parts < 2) return;
+      state.player.bag.parts -= 2;
+      state.player.weaponUpgrades[wKey]++;
+      saveGame();
+      renderHubTab();
+      showToast(`🔧 Ulepszono: ${WEAPON_DEFS[wKey].name}!`);
+    }
+
+    function upgradeBase(id, costMat, costParts) {
+      if (state.location !== 'base') return;
+      if (state.player.bag.materials < costMat || state.player.bag.parts < costParts) return;
+      state.player.bag.materials -= costMat;
+      state.player.bag.parts -= costParts;
+      state.base[id]++;
+      buildLocationMap('base');
+      saveGame();
+      renderHubTab();
+      showToast('🏗️ Rozbudowano strukturę w bazie!');
+    }
+
+    function restInBase() {
+      if (state.player.bag.fuel <= 0) {
+        showToast('⛽ Potrzebujesz 1 Paliwa do generatora, aby bezpiecznie odpocząć!');
+        return;
+      }
+      state.player.bag.fuel--;
+      state.timeOfDay = 8.0;
+      state.day++;
+      state.nightWaveSpawned = false;
+      state.player.hp = state.player.maxHp;
+      state.player.stamina = 100;
+      saveGame();
+      closeHub();
+      showToast(`☀️ Nastał Dzień ${state.day}. Siły zregenerowane!`);
+    }
+
+    function upgradeSkill(id) {
+      if (state.player.skillPts <= 0) return;
+      state.player.skillPts--;
+      state.player.skills[id]++;
+      state.player.maxHp = 100 + (state.player.skills.hp - 1) * 20;
+      state.player.hp = Math.min(state.player.maxHp, state.player.hp + 20);
+      saveGame();
+      renderHubTab();
+    }
+
+    function travelTo(locKey) {
+      state.location = locKey;
+      buildLocationMap(locKey);
+      saveGame();
+      closeHub();
+      showToast(`Dotarłeś do: ${LOCATIONS[locKey].name}`);
+    }
+
+    // =========================================================================
+    // 8. GŁÓWNA PĘTLA SYMULACJI, CYKL DNIA/NOCY I RENDEROWANIE TOP-DOWN
+    // =========================================================================
+    function isNightTime() {
+      return state.timeOfDay >= 20.0 || state.timeOfDay < 5.5;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function startGame() {
+      initAudio();
+      document.getElementById('startModal').classList.remove('show');
+      buildLocationMap(state.location);
+      isPaused = false;
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      document.getElementById('pauseTitle').textContent = '⏸ PAUZA';
+      document.getElementById('btnResume').style.display = 'inline-block';
+      document.getElementById('pauseModal').classList.toggle('show', isPaused);
+    }
+
+    function resetAndRestart() {
+      localStorage.removeItem(SAVE_KEY);
+      location.reload();
+    }
+
+    let ambientClock = 0;
+    let lastTime = performance.now();
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!isPaused && !document.getElementById('startModal').classList.contains('show')) {
+        update(dt);
+      }
+      render();
+    }
+
+    function update(dt) {
+      const p = state.player;
+      if (fireTimer > 0) fireTimer = Math.max(0, fireTimer - dt);
+
+      // Przeładowanie
+      if (reloadTimer > 0) {
+        reloadTimer -= dt;
+        if (reloadTimer <= 0) {
+          reloadTimer = 0;
+          const wCfg = WEAPON_DEFS[p.equipped];
+          const needed = wCfg.mag - p.magAmmo[p.equipped];
+          const take = Math.min(needed, p.bag.ammo);
+          p.magAmmo[p.equipped] += take;
+          p.bag.ammo -= take;
+          saveGame();
+        }
+      }
+
+      // Cykl dnia i nocy (1 godzina w grze = ~8 sekund rzeczywistych)
+      state.timeOfDay = (state.timeOfDay + dt * 0.12) % 24;
+      if (state.timeOfDay < 0.02) {
+        state.day++;
+        state.nightWaveSpawned = false;
+      }
+
+      // Nocny atak fali zombie na Bazę!
+      if (isNightTime() && state.location === 'base' && !state.nightWaveSpawned) {
+        state.nightWaveSpawned = true;
+        showToast('🚨 NOCNA HORDY ATAKUJE BAZĘ! Broń schronienia!');
+        for (let w = 0; w < 6 + state.day * 2; w++) {
+          spawnZombie(w % 3 === 0 ? 'runner' : 'walker', 800 + (Math.random() - 0.5) * 400, w % 2 === 0 ? 90 : 1110);
+        }
+      }
+
+      // Punkt medyczny leczy w bazie
+      if (state.location === 'base' && state.base.medbay >= 1) {
+        p.hp = Math.min(p.maxHp, p.hp + (1.5 + state.base.medbay * 1.2) * dt);
+      }
+
+      // Automatyczne wieżyczki obronne w bazie
+      if (state.location === 'base' && state.base.turrets > 0 && zombies.length > 0) {
+        turretTimer -= dt;
+        if (turretTimer <= 0) {
+          turretTimer = Math.max(0.25, 0.9 - state.base.turrets * 0.15);
+          const targetZ = zombies[0];
+          const tx = 800, ty = 430;
+          const ang = Math.atan2(targetZ.y - ty, targetZ.x - tx);
+          bullets.push({
+            x: tx, y: ty,
+            vx: Math.cos(ang) * 760,
+            vy: Math.sin(ang) * 760,
+            dmg: 24 + state.base.turrets * 10,
+            distLeft: 550,
+            color: '#38bdf8',
+            explosive: false
+          });
+          playGunshot('smg');
+        }
+      }
+
+      // Głód i pragnienie
+      p.hunger = Math.max(0, p.hunger - 0.35 * dt);
+      p.thirst = Math.max(0, p.thirst - 0.45 * dt);
+      if (p.hunger <= 0 || p.thirst <= 0) {
+        p.hp = Math.max(0, p.hp - 3 * dt);
+      }
+
+      // Ruch postaci i sprint
+      const moving = Math.hypot(joy.dx, joy.dy) > 0.08;
+      let sprintMult = 1.0;
+      if (isSprinting && moving && p.stamina > 2) {
+        sprintMult = 1.55;
+        p.stamina = Math.max(0, p.stamina - 28 * dt);
+      } else {
+        p.stamina = Math.min(100, p.stamina + 18 * dt);
+      }
+
+      const moveSpd = (175 + (p.skills.speed - 1) * 16) * sprintMult;
+      if (moving) {
+        moveEntityWithCollisions({ x: p.x, y: p.y, r: 15 }, joy.dx * moveSpd * dt, joy.dy * moveSpd * dt);
+        const targetPos = moveEntityWithCollisionsRef(p, joy.dx * moveSpd * dt, joy.dy * moveSpd * dt);
+        stepAudioTimer -= dt * sprintMult;
+        if (stepAudioTimer <= 0) {
+          playStepSound();
+          stepAudioTimer = 0.36;
+        }
+      }
+
+      // Automatyczne celowanie w najbliższego zombie
+      if (autoAim && zombies.length > 0) {
+        let bestZ = null, bestDist = 520;
+        for (const z of zombies) {
+          const d = Math.hypot(z.x - p.x, z.y - p.y);
+          if (d < bestDist) { bestDist = d; bestZ = z; }
+        }
+        if (bestZ) p.angle = Math.atan2(bestZ.y - p.y, bestZ.x - p.x);
+        else if (moving) p.angle = Math.atan2(joy.dy, joy.dx);
+      } else if (moving && autoAim) {
+        p.angle = Math.atan2(joy.dy, joy.dx);
+      }
+
+      if (isFiring) tryShoot();
+
+      // Pociski i trafienia
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        const stepX = b.vx * dt;
+        const stepY = b.vy * dt;
+        b.x += stepX;
+        b.y += stepY;
+        b.distLeft -= Math.hypot(stepX, stepY);
+
+        if (b.distLeft <= 0 || collidesCircleRects(b.x, b.y, 3)) {
+          bullets.splice(i, 1);
+          continue;
+        }
+
+        for (let j = zombies.length - 1; j >= 0; j--) {
+          const z = zombies[j];
+          if (Math.hypot(b.x - z.x, b.y - z.y) <= z.r + 5) {
+            bullets.splice(i, 1);
+            damageZombie(j, b.dmg, b.explosive);
+            break;
+          }
+        }
+      }
+
+      // AI i ruch zombie
+      for (let i = zombies.length - 1; i >= 0; i--) {
+        const z = zombies[i];
+        z.animPhase += dt * 6;
+        if (z.hitFlash > 0) z.hitFlash -= dt;
+
+        const dist = Math.hypot(p.x - z.x, p.y - z.y);
+        const detectRange = isNightTime() ? 650 : 480;
+
+        if (dist < detectRange) {
+          const ang = Math.atan2(p.y - z.y, p.x - z.x);
+          moveEntityWithCollisionsRef(z, Math.cos(ang) * z.spd * dt, Math.sin(ang) * z.spd * dt);
+
+          // Screamer przywołuje dodatkowe zombie
+          if (z.type === 'screamer') {
+            z.screamCd -= dt;
+            if (z.screamCd <= 0 && zombies.length < 28) {
+              z.screamCd = 9;
+              playZombieGroan(true);
+              spawnZombie('runner', z.x + 40, z.y + 40);
+              showToast('😱 Screamer przywołał posiłki!');
+            }
+          }
+
+          // Exploder wybucha przy graczu
+          if (z.type === 'exploder' && dist < 44) {
+            playExplosionSound();
+            spawnBlood(z.x, z.y, 24, '#f97316');
+            p.hp = Math.max(0, p.hp - z.dmg);
+            zombies.splice(i, 1);
+            continue;
+          }
+
+          // Atak wręcz zombie
+          if (dist <= z.r + 16) {
+            p.hp = Math.max(0, p.hp - z.dmg * dt);
+            if (Math.random() < 0.04) playZombieGroan(false);
+          }
+        }
+      }
+
+      // Trujące chmury po Toxic zombie
+      for (let t = toxicPools.length - 1; t >= 0; t--) {
+        const tp = toxicPools[t];
+        tp.life -= dt;
+        if (Math.hypot(p.x - tp.x, p.y - tp.y) < tp.r) {
+          p.hp = Math.max(0, p.hp - 10 * dt);
+        }
+        if (tp.life <= 0) toxicPools.splice(t, 1);
+      }
+
+      // Sprawdzanie interakcji w pobliżu gracza
+      nearbyInteract = null;
+      for (const pt of exitPortals) {
+        if (Math.hypot(p.x - pt.x, p.y - pt.y) <= pt.r + 18) {
+          nearbyInteract = { kind: 'portal', target: pt.target, label: pt.label };
+          break;
+        }
+      }
+      if (!nearbyInteract) {
+        for (let idx = 0; idx < lootNodes.length; idx++) {
+          const ln = lootNodes[idx];
+          if (Math.hypot(p.x - ln.x, p.y - ln.y) <= ln.r + 22) {
+            nearbyInteract = { kind: ln.kind === 'workbench' ? 'workbench' : 'loot', ref: ln, idx, label: ln.label };
+            break;
+          }
+        }
+      }
+      if (!nearbyInteract) {
+        for (const sv of survivors) {
+          if (!sv.rescued && Math.hypot(p.x - sv.x, p.y - sv.y) <= 42) {
+            nearbyInteract = { kind: 'survivor', ref: sv, label: '🤝 Uratuj ocalałego' };
+            break;
+          }
+        }
+      }
+
+      const btnInt = document.getElementById('btnInteract');
+      if (nearbyInteract) {
+        btnInt.classList.remove('hidden');
+        btnInt.textContent = nearbyInteract.label;
+      } else {
+        btnInt.classList.add('hidden');
+      }
+
+      // Cząsteczki
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].x += particles[i].vx * dt;
+        particles[i].y += particles[i].vy * dt;
+        particles[i].life -= dt;
+        if (particles[i].life <= 0) particles.splice(i, 1);
+      }
+
+      // Śmierć postaci
+      if (p.hp <= 0) {
+        isPaused = true;
+        document.getElementById('pauseTitle').textContent = '💀 POLEGŁEŚ W APOKALIPSIE';
+        document.getElementById('pauseDesc').textContent = `Przetrwałeś do Dnia ${state.day} (Poziom ${p.lvl}). Kliknij poniżej, aby rozpocząć nową próbę.`;
+        document.getElementById('btnResume').style.display = 'none';
+        document.getElementById('pauseModal').classList.add('show');
+      }
+
+      // Muzyka napięcia
+      ambientClock -= dt;
+      if (ambientClock <= 0) {
+        playAmbientPulse(isNightTime());
+        ambientClock = 1.4;
+      }
+
+      updateHUD();
+    }
+
+    function moveEntityWithCollisionsRef(ent, dx, dy) {
+      if (!collidesCircleRects(ent.x + dx, ent.y, ent.r || 15)) ent.x += dx;
+      if (!collidesCircleRects(ent.x, ent.y + dy, ent.r || 15)) ent.y += dy;
+    }
+
+    function damageZombie(idx, dmg, explosive) {
+      const z = zombies[idx];
+      if (!z) return;
+      z.hp -= dmg;
+      z.hitFlash = 0.1;
+      spawnBlood(z.x, z.y, 7, '#dc2626');
+
+      if (explosive) {
+        playExplosionSound();
+        spawnBlood(z.x, z.y, 18, '#c084fc');
+        for (let k = zombies.length - 1; k >= 0; k--) {
+          if (k !== idx && Math.hypot(zombies[k].x - z.x, zombies[k].y - z.y) < 85) {
+            zombies[k].hp -= Math.round(dmg * 0.65);
+          }
+        }
+      }
+
+      if (z.hp <= 0) {
+        if (z.type === 'toxic') {
+          toxicPools.push({ x: z.x, y: z.y, r: 44, life: 7.0 });
+        }
+        if (z.type === 'boss') {
+          advanceQuest('q_boss', 1);
+          state.player.bag.parts += 4;
+          state.player.bag.ammo += 40;
+          showToast('🏆 POKONANO MUTANT BOSSA! Zdobyto rzadkie części broni!');
+        }
+        gainXp(z.xp);
+        advanceQuest('q_clean', 1);
+        zombies.splice(idx, 1);
+        saveGame();
+      }
+    }
+
+    function spawnBlood(x, y, count, color) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 30 + Math.random() * 110;
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 2 + Math.random() * 3, color, life: 0.45 });
+      }
+    }
+
+    function updateHUD() {
+      const p = state.player;
+      const loc = LOCATIONS[state.location];
+      document.getElementById('hudLocName').textContent = loc.name;
+      const hh = String(Math.floor(state.timeOfDay)).padStart(2, '0');
+      const mm = String(Math.floor((state.timeOfDay % 1) * 60)).padStart(2, '0');
+      document.getElementById('hudTime').textContent = `${isNightTime() ? '🌙 Noc' : '☀️ Dzień'} ${state.day} (${hh}:${mm})`;
+
+      document.getElementById('hudLvl').textContent = p.lvl;
+      document.getElementById('hudWeight').textContent = getBagWeight();
+      document.getElementById('hudMaxWeight').textContent = getMaxBagWeight();
+
+      document.getElementById('txtHp').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+      document.getElementById('barHp').style.width = `${(p.hp / p.maxHp) * 100}%`;
+
+      document.getElementById('txtStam').textContent = `${Math.round(p.stamina)}%`;
+      document.getElementById('barStam').style.width = `${p.stamina}%`;
+
+      const surv = Math.round((p.hunger + p.thirst) / 2);
+      document.getElementById('txtSurv').textContent = `${surv}%`;
+      document.getElementById('barSurv').style.width = `${surv}%`;
+
+      const xpPct = Math.min(100, (p.xp / (p.lvl * 100)) * 100);
+      document.getElementById('txtXp').textContent = `${Math.floor(xpPct)}%`;
+      document.getElementById('barXp').style.width = `${xpPct}%`;
+
+      const wCfg = WEAPON_DEFS[p.equipped];
+      document.getElementById('hudWeaponName').textContent = `🔫 ${wCfg.name}`;
+      document.getElementById('hudAmmo').textContent = reloadTimer > 0 ? 'Przeładowanie...' : `${p.magAmmo[p.equipped]} / ${p.bag.ammo}`;
+
+      const activeQ = state.quests.find(q => !q.done);
+      document.getElementById('hudQuestBanner').textContent = activeQ
+        ? `📜 ${activeQ.title}: ${activeQ.desc} (${activeQ.progress}/${activeQ.target})`
+        : '🏆 Wszystkie główne misje ukończone! Przetrwaj jak najdłużej.';
+    }
+
+    // =========================================================================
+    // 9. RENDEROWANIE TOP-DOWN 2D, OŚWIETLENIA LATARKI I POGODY
+    // =========================================================================
+    function render() {
+      const loc = LOCATIONS[state.location];
+      const p = state.player;
+      const camX = p.x - W / 2;
+      const camY = p.y - H / 2;
+
+      ctx.fillStyle = '#07090d';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      // Podłoże lokacji + siatka ulic/płytek
+      ctx.fillStyle = loc.bg;
+      ctx.fillRect(0, 0, MAP_W, MAP_H);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= MAP_W; gx += 80) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, MAP_H); ctx.stroke();
+      }
+      for (let gy = 0; gy <= MAP_H; gy += 80) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(MAP_W, gy); ctx.stroke();
+      }
+
+      // Trujące strefy Toxic
+      toxicPools.forEach(tp => {
+        ctx.fillStyle = 'rgba(132, 204, 22, 0.28)';
+        ctx.beginPath();
+        ctx.arc(tp.x, tp.y, tp.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Portale przejść między lokacjami
+      exitPortals.forEach(pt => {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(pt.label, pt.x, pt.y - pt.r - 6);
+      });
+
+      // Przeszkody (budynki, samochody, mury, barykady)
+      obstacles.forEach(ob => {
+        if (ob.type === 'car') ctx.fillStyle = '#334155';
+        else if (ob.type === 'barricade') ctx.fillStyle = '#b45309';
+        else if (ob.type === 'building') ctx.fillStyle = '#262b34';
+        else ctx.fillStyle = '#11151c';
+
+        ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
+      });
+
+      // Wieżyczki obronne w bazie
+      if (state.location === 'base' && state.base.turrets > 0) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(800, 430, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Przedmioty do zebrania (loot)
+      lootNodes.forEach(ln => {
+        ctx.fillStyle = ln.kind === 'workbench' ? '#f59e0b' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(ln.x, ln.y, ln.r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(ln.label, ln.x, ln.y - 16);
+      });
+
+      // Ocalali
+      survivors.forEach(sv => {
+        if (sv.rescued) return;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(sv.x, sv.y, sv.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('🆘 Ocalały', sv.x, sv.y - 20);
+      });
+
+      // Zombie
+      zombies.forEach(z => {
+        const swing = Math.sin(z.animPhase) * 4;
+        ctx.save();
+        ctx.translate(z.x, z.y);
+        const ang = Math.atan2(p.y - z.y, p.x - z.x);
+        ctx.rotate(ang);
+
+        // Wyciągnięte ramiona zombie
+        ctx.fillStyle = z.hitFlash > 0 ? '#ffffff' : z.color;
+        ctx.fillRect(4, -z.r * 0.85 + swing, z.r * 0.9, 5);
+        ctx.fillRect(4, z.r * 0.65 - swing, z.r * 0.9, 5);
+
+        // Korpus
+        ctx.beginPath();
+        ctx.arc(0, 0, z.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Pasek życia dla większych przeciwników i bossa
+        if (z.hp < z.maxHp || z.type === 'boss' || z.type === 'tank') {
+          ctx.fillStyle = 'rgba(0,0,0,0.65)';
+          ctx.fillRect(z.x - 20, z.y - z.r - 10, 40, 5);
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(z.x - 20, z.y - z.r - 10, 40 * (z.hp / z.maxHp), 5);
+        }
+      });
+
+      // Pociski
+      bullets.forEach(b => {
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Cząsteczki krwi i eksplozji
+      particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life * 2);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Postać gracza (Survivor)
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      // Lufa broni
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(8, -3, 18, 6);
+      // Tułów ocalałego
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath();
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
+      ctx.fill();
+      // Głowa
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(2, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+
+      // Efekty pogodowe (deszcz / mgła)
+      if (loc.weather === 'rain') {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1.2;
+        rainDrops.forEach(rd => {
+          rd.y = (rd.y + 14) % H;
+          rd.x = (rd.x - 3 + W) % W;
+          ctx.beginPath();
+          ctx.moveTo(rd.x, rd.y);
+          ctx.lineTo(rd.x - 4, rd.y + rd.len);
+          ctx.stroke();
+        });
+      }
+
+      // Dynamiczne oświetlenie w nocy (stożek latarki)
+      if (isNightTime()) {
+        const flashRange = 210 + state.base.generator * 45;
+        ctx.save();
+        ctx.fillStyle = 'rgba(2, 4, 10, 0.86)';
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        ctx.moveTo(W / 2, H / 2);
+        ctx.arc(W / 2, H / 2, flashRange, p.angle - 0.55, p.angle + 0.55);
+        ctx.closePath();
+        ctx.fill('evenodd');
+        ctx.restore();
+      }
+
+      // Wirtualny joystick na ekranie
+      if (joy.active) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(joy.sx, joy.sy, 52, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.55)';
+        ctx.beginPath();
+        ctx.arc(joy.sx + joy.dx * 52, joy.sy + joy.dy * 52, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
