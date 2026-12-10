@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Gry Na Kibelek 🚽 – Darmowe gry na telefon w przeglądarce</title>
     <meta name="description" content="Darmowe gry przeglądarkowe 2D i 3D na telefon Android, iOS oraz komputer bez instalowania i bez reklam. Wyścigi 3D, strzelanki, survival, karcianki i zręcznościówki!">
+    <meta name="theme-color" content="#12151c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Gry Na Kibelek">
+    <link rel="manifest" href="manifest.json">
     <meta property="og:title" content="Gry Na Kibelek 🚽 – Darmowe gry na telefon bez pobierania">
     <meta property="og:description" content="16 darmowych gier 2D i 3D gotowych do odpalenia w przeglądarce w 2 sekundy. Zero reklam, zero instalacji!">
     <meta property="og:type" content="website">
@@ -101,7 +106,7 @@
             font-weight: 500;
         }
 
-        /* GÓRNE PRZYCISKI (BUYCOFFEE + LOSOWANIE + MOTYW) */
+        /* GÓRNE PRZYCISKI (BUYCOFFEE + LOSOWANIE + MOTYW + PWA) */
         .quick-actions {
             display: flex;
             flex-wrap: wrap;
@@ -179,6 +184,31 @@
 
         .theme-toggle-btn:active {
             transform: scale(0.97);
+        }
+
+        .pwa-install-btn {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .pwa-install-btn.visible {
+            display: inline-flex;
+        }
+
+        .pwa-install-btn:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
         }
 
         /* =========================================================
@@ -691,6 +721,7 @@
             </a>
             <button type="button" class="random-btn" onclick="losujGre()">🎲 Losuj grę</button>
             <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️ Jasny motyw</button>
+            <button type="button" class="pwa-install-btn" id="pwaInstallBtn" onclick="installPWA()">📲 Zainstaluj aplikację</button>
         </div>
     </header>
 
@@ -846,10 +877,10 @@
             </div>
         </article>
 
-        <!-- 7. Xanaxar -->
-        <article class="game-card" data-category="inne" data-game-id="gra1" data-title="Xanaxar" data-icon="💉" data-href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" data-track="Xanaxar (Szpital/gra1.html)">
+        <!-- 7. Xanaxar (lokalny plik gra1.html pod PWA/APK) -->
+        <article class="game-card" data-category="inne" data-game-id="gra1" data-title="Xanaxar" data-icon="💉" data-href="gra1.html" data-track="Xanaxar (gra1.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra1')">🤍</button>
-            <a href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" class="card-top-link" onclick="handleLaunchGame('gra1')">
+            <a href="gra1.html" class="card-top-link" onclick="handleLaunchGame('gra1')">
                 <span class="cat-tag">Horror / Fabuła</span>
                 <div class="game-icon-wrap">💉</div>
                 <h2>Xanaxar</h2>
@@ -857,7 +888,7 @@
             </a>
             <div>
                 <div class="rating-box"></div>
-                <a href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" class="play-btn" onclick="handleLaunchGame('gra1')">▶ GRAJ TERAZ</a>
+                <a href="gra1.html" class="play-btn" onclick="handleLaunchGame('gra1')">▶ GRAJ TERAZ</a>
             </div>
         </article>
 
@@ -921,10 +952,10 @@
             </div>
         </article>
 
-        <!-- 12. Kosmiczny Patrol -->
-        <article class="game-card" data-category="akcja" data-game-id="gra7" data-title="Kosmiczny Patrol" data-icon="🛸" data-href="https://hgrzyb01-oss.github.io/Space-shooter/" data-track="Kosmiczny Patrol (Space-shooter)">
+        <!-- 12. Kosmiczny Patrol (lokalny plik gra7.html pod PWA/APK) -->
+        <article class="game-card" data-category="akcja" data-game-id="gra7" data-title="Kosmiczny Patrol" data-icon="🛸" data-href="gra7.html" data-track="Kosmiczny Patrol (gra7.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra7')">🤍</button>
-            <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="card-top-link" onclick="handleLaunchGame('gra7')">
+            <a href="gra7.html" class="card-top-link" onclick="handleLaunchGame('gra7')">
                 <span class="cat-tag">Akcja / Kosmos</span>
                 <div class="game-icon-wrap">🛸</div>
                 <h2>Kosmiczny Patrol</h2>
@@ -932,7 +963,7 @@
             </a>
             <div>
                 <div class="rating-box"></div>
-                <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="play-btn" onclick="handleLaunchGame('gra7')">▶ GRAJ TERAZ</a>
+                <a href="gra7.html" class="play-btn" onclick="handleLaunchGame('gra7')">▶ GRAJ TERAZ</a>
             </div>
         </article>
 
@@ -1008,7 +1039,44 @@
     <script data-goatcounter="https://grynakibelek.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <script>
         // =========================================================
-        // 0. JASNY / CIEMNY MOTYW (ZAPIS W LOCALSTORAGE)
+        // 0. REJESTRACJA SERVICE WORKERA (PWA + OFFLINE)
+        // =========================================================
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installBtn = document.getElementById('pwaInstallBtn');
+            if (installBtn) {
+                installBtn.classList.add('visible');
+            }
+        });
+
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            const installBtn = document.getElementById('pwaInstallBtn');
+            if (installBtn) {
+                installBtn.classList.remove('visible');
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            const installBtn = document.getElementById('pwaInstallBtn');
+            if (installBtn) {
+                installBtn.classList.remove('visible');
+            }
+        });
+
+        // =========================================================
+        // 1. JASNY / CIEMNY MOTYW (ZAPIS W LOCALSTORAGE)
         // =========================================================
         const THEME_KEY = 'gnk_theme_mode_v1';
 
@@ -1037,7 +1105,7 @@
         } catch (e) {}
 
         // =========================================================
-        // 1. ANALITYKA GOATCOUNTER
+        // 2. ANALITYKA GOATCOUNTER
         // =========================================================
         function zliczGre(nazwaGry) {
             if (window.goatcounter && window.goatcounter.count) {
@@ -1050,7 +1118,7 @@
         }
 
         // =========================================================
-        // 2. CENTRUM GRACZA (ULUBIONE, OSTATNIO GRANE, STATYSTYKI)
+        // 3. CENTRUM GRACZA (ULUBIONE, OSTATNIO GRANE, STATYSTYKI)
         // =========================================================
         const PLAYER_HUB_KEY = 'gnk_player_hub_v1';
         const TOTAL_GAMES_COUNT = document.querySelectorAll('.game-card').length;
@@ -1199,7 +1267,7 @@
         }
 
         // =========================================================
-        // 3. LOSOWANIE GRY (Z ZAPISANIEM DO CENTRUM GRACZA)
+        // 4. LOSOWANIE GRY (Z ZAPISANIEM DO CENTRUM GRACZA)
         // =========================================================
         function losujGre() {
             const cards = Array.from(document.querySelectorAll('.game-card'));
@@ -1212,7 +1280,7 @@
         }
 
         // =========================================================
-        // 4. FILTROWANIE KATEGORII
+        // 5. FILTROWANIE KATEGORII
         // =========================================================
         function filtrujKategorie(kat, kliknietyBtn) {
             document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
@@ -1229,7 +1297,7 @@
         }
 
         // =========================================================
-        // 5. SYSTEM OCEN 1-5 GWIAZDEK (LOCALSTORAGE)
+        // 6. SYSTEM OCEN 1-5 GWIAZDEK (LOCALSTORAGE)
         // =========================================================
         const STORAGE_KEY = 'gnk_game_ratings_v1';
         let savedRatings = {};
