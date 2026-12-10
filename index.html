@@ -35,6 +35,8 @@
             --theme-btn-bg: #232938;
             --theme-btn-color: #f3f4f6;
             --theme-btn-border: #374151;
+            --neon-border: #38bdf8;
+            --neon-glow: 0 0 18px rgba(56, 189, 248, 0.22), inset 0 0 12px rgba(37, 99, 235, 0.12);
         }
 
         /* JASNY MOTYW */
@@ -59,6 +61,8 @@
             --theme-btn-bg: #1f2937;
             --theme-btn-color: #ffffff;
             --theme-btn-border: #1f2937;
+            --neon-border: #2563eb;
+            --neon-glow: 0 4px 16px rgba(37, 99, 235, 0.14);
         }
 
         * {
@@ -212,6 +216,415 @@
         }
 
         /* =========================================================
+           SEKCJA: 🎯 WYZWANIE DNIA (NEONOWA KARTA)
+           ========================================================= */
+        .daily-challenge-section {
+            max-width: 1120px;
+            margin: 0.35rem auto 1rem;
+            padding: 0 12px;
+        }
+
+        @media (min-width: 740px) {
+            .daily-challenge-section {
+                padding: 0 20px;
+            }
+        }
+
+        .daily-card {
+            background: linear-gradient(145deg, var(--bg-card) 0%, var(--bg-subpanel) 100%);
+            border: 1.5px solid var(--neon-border);
+            border-radius: 16px;
+            padding: 15px 16px;
+            box-shadow: var(--neon-glow);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .daily-card.completed-glow {
+            border-color: #10b981;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.32);
+            animation: challengePulse 0.75s ease;
+        }
+
+        @keyframes challengePulse {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.015); }
+            100% { transform: scale(1); }
+        }
+
+        .daily-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .daily-badge-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            color: var(--neon-border);
+            text-transform: uppercase;
+        }
+
+        .daily-meta-pills {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .daily-date-pill {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-desc);
+            background-color: var(--bg-pill);
+            border: 1px solid var(--border-card);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .diff-pill {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .diff-easy {
+            background-color: rgba(16, 185, 129, 0.16);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .diff-medium {
+            background-color: rgba(245, 158, 11, 0.16);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .diff-hard {
+            background-color: rgba(239, 68, 68, 0.16);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .daily-main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            align-items: center;
+        }
+
+        @media (min-width: 740px) {
+            .daily-main-grid {
+                grid-template-columns: auto 1fr auto;
+                gap: 16px;
+            }
+        }
+
+        .daily-game-visual {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .daily-icon-box {
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            background-color: var(--bg-subpanel);
+            border: 1.5px solid var(--neon-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.15rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .daily-mobile-heading {
+            display: block;
+        }
+
+        @media (min-width: 740px) {
+            .daily-mobile-heading {
+                display: none;
+            }
+        }
+
+        .daily-desktop-heading {
+            display: none;
+        }
+
+        @media (min-width: 740px) {
+            .daily-desktop-heading {
+                display: block;
+            }
+        }
+
+        .daily-game-name {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 3px;
+        }
+
+        .daily-task-desc {
+            font-size: 0.88rem;
+            color: var(--text-desc);
+            line-height: 1.45;
+            margin-bottom: 8px;
+        }
+
+        .daily-reward-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .reward-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #fbbf24;
+            background-color: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 3px 10px;
+            border-radius: 8px;
+        }
+
+        .tracking-mode-chip {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background-color: var(--bg-pill);
+            border: 1px solid var(--border-card);
+            padding: 3px 9px;
+            border-radius: 8px;
+        }
+
+        /* PASEK POSTĘPU WYZWANIA */
+        .daily-progress-wrap {
+            width: 100%;
+        }
+
+        .daily-progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-desc);
+            margin-bottom: 5px;
+        }
+
+        .daily-progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: var(--bg-pill);
+            border: 1px solid var(--border-card);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .daily-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2563eb, #38bdf8);
+            border-radius: 999px;
+            transition: width 0.35s ease, background 0.35s ease;
+        }
+
+        .daily-progress-fill.is-done {
+            background: linear-gradient(90deg, #059669, #10b981);
+        }
+
+        /* PRZYCISKI AKCJI WYZWANIA */
+        .daily-actions-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 210px;
+        }
+
+        .daily-start-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            width: 100%;
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 0.86rem;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(37, 99, 235, 0.35);
+            transition: transform 0.14s ease, opacity 0.14s ease;
+        }
+
+        .daily-start-btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .daily-start-btn:active {
+            transform: scale(0.97);
+        }
+
+        .daily-confirm-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background-color: rgba(16, 185, 129, 0.16);
+            border: 1.5px solid #10b981;
+            color: #10b981;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.14s ease;
+        }
+
+        .daily-confirm-btn.visible {
+            display: flex;
+        }
+
+        .daily-confirm-btn:hover {
+            background-color: rgba(16, 185, 129, 0.25);
+        }
+
+        .daily-confirm-btn:active {
+            transform: scale(0.97);
+        }
+
+        .daily-honesty-note {
+            font-size: 0.71rem;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.35;
+        }
+
+        /* BANER UKOŃCZENIA WYZWANIA */
+        .daily-completed-banner {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background-color: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .daily-completed-banner.visible {
+            display: flex;
+            animation: bannerSlideIn 0.35s ease;
+        }
+
+        @keyframes bannerSlideIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (min-width: 740px) {
+            .daily-completed-banner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .completed-banner-text {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #10b981;
+        }
+
+        .completed-banner-sub {
+            font-size: 0.77rem;
+            font-weight: 600;
+            color: var(--text-desc);
+            margin-top: 2px;
+        }
+
+        .completed-banner-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .banner-action-btn {
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            border: 1px solid var(--border-card);
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            transition: transform 0.12s ease;
+        }
+
+        .banner-action-btn.primary {
+            background-color: #10b981;
+            border-color: #10b981;
+            color: #ffffff;
+        }
+
+        .banner-action-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* EFEKT ZDOBYCIA XP (FLOATING TOAST) */
+        .xp-float-toast {
+            position: fixed;
+            top: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 0.92rem;
+            padding: 11px 20px;
+            border-radius: 999px;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.45);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.35s ease;
+            text-align: center;
+            max-width: 92vw;
+        }
+
+        .xp-float-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* =========================================================
            SEKCJA: 👤 CENTRUM GRACZA
            ========================================================= */
         .player-hub {
@@ -294,36 +707,134 @@
             display: none;
         }
 
-        /* STATYSTYKI GRACZA */
+        /* STATYSTYKI GRACZA (6 KAFELKÓW: GRY + WYZWANIA/XP/POZIOM) */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
         }
 
+        @media (min-width: 740px) {
+            .stats-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
         .stat-box {
             background-color: var(--bg-subpanel);
             border: 1px solid var(--border-card);
             border-radius: 10px;
-            padding: 10px 8px;
+            padding: 10px 6px;
             text-align: center;
         }
 
         .stat-val {
-            font-size: 1.25rem;
+            font-size: 1.18rem;
             font-weight: 800;
             color: var(--accent-text);
-            line-height: 1.1;
+            line-height: 1.15;
             margin-bottom: 3px;
         }
 
+        .stat-val.xp-color {
+            color: #fbbf24;
+        }
+
+        .stat-val.streak-color {
+            color: #10b981;
+        }
+
         .stat-lbl {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 600;
             color: var(--text-desc);
         }
 
-        /* LISTY ULUBIONYCH I OSTATNIO GRANYCH */
+        /* PASEK POZIOMU XP W CENTRUM GRACZA */
+        .level-bar-panel {
+            background-color: var(--bg-subpanel);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 9px 12px;
+        }
+
+        .level-bar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .level-bar-track {
+            width: 100%;
+            height: 8px;
+            background-color: var(--bg-pill);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .level-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        /* ODZNAKI W CENTRUM GRACZA */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        @media (min-width: 740px) {
+            .badges-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        .badge-card {
+            background-color: var(--bg-item);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 9px 8px;
+            text-align: center;
+            opacity: 0.48;
+            filter: grayscale(0.85);
+            transition: opacity 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+        }
+
+        .badge-card.unlocked {
+            opacity: 1;
+            filter: none;
+            border-color: rgba(251, 191, 36, 0.55);
+            background-color: rgba(251, 191, 36, 0.07);
+        }
+
+        .badge-emoji {
+            font-size: 1.45rem;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .badge-name {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .badge-req {
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            line-height: 1.25;
+        }
+
+        /* LISTY ULUBIONYCH, OSTATNIO GRANYCH I HISTORII WYZWAŃ */
         .hub-columns {
             display: grid;
             grid-template-columns: 1fr;
@@ -393,6 +904,11 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        .hub-item-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
         }
 
         .hub-item-actions {
@@ -712,6 +1228,8 @@
 </head>
 <body>
 
+    <div id="xpFloatToast" class="xp-float-toast" role="status" aria-live="polite"></div>
+
     <header>
         <h1><span class="logo-toilet" aria-hidden="true">🚽</span><span>Gry Na Kibelek</span></h1>
         <p>Szybkie rundy 2D i 3D na krótkie posiedzenia • Bez pobierania i bez reklam</p>
@@ -725,19 +1243,88 @@
         </div>
     </header>
 
+    <!-- SEKCJA: 🎯 WYZWANIE DNIA -->
+    <section class="daily-challenge-section" aria-label="Wyzwanie Dnia">
+        <div class="daily-card" id="dailyChallengeCard">
+            <div class="daily-top-bar">
+                <div class="daily-badge-title">🎯 WYZWANIE DNIA</div>
+                <div class="daily-meta-pills">
+                    <span class="daily-date-pill" id="dailyDateLabel">📅 Ładowanie daty...</span>
+                    <span class="diff-pill diff-easy" id="dailyDiffBadge">Łatwy</span>
+                </div>
+            </div>
+
+            <div class="daily-main-grid">
+                <div class="daily-game-visual">
+                    <div class="daily-icon-box" id="dailyGameIcon">🎮</div>
+                    <div class="daily-mobile-heading">
+                        <div class="daily-game-name" id="dailyGameTitleMobile">Ładowanie gry...</div>
+                        <span class="reward-chip" id="dailyRewardMobile">⭐ Nagroda: +10 XP</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="daily-desktop-heading">
+                        <div class="daily-game-name" id="dailyGameTitleDesktop">Ładowanie gry...</div>
+                    </div>
+                    <p class="daily-task-desc" id="dailyTaskDesc">Ładowanie opisu zadania...</p>
+
+                    <div class="daily-reward-row">
+                        <span class="reward-chip" id="dailyRewardDesktop">⭐ Nagroda: +10 XP</span>
+                        <span class="tracking-mode-chip" id="dailyModeChip">🛡️ Weryfikacja uczciwej rundy</span>
+                    </div>
+
+                    <div class="daily-progress-wrap">
+                        <div class="daily-progress-labels">
+                            <span id="dailyProgressStatus">Status: Oczekuje na podjęcie</span>
+                            <span id="dailyProgressCounter">0 / 1</span>
+                        </div>
+                        <div class="daily-progress-track">
+                            <div class="daily-progress-fill" id="dailyProgressFill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="daily-actions-col">
+                    <a href="#" class="daily-start-btn" id="dailyStartBtn" onclick="startDailyChallenge()">
+                        ▶ PODEJMIJ WYZWANIE
+                    </a>
+                    <button type="button" class="daily-confirm-btn" id="dailyConfirmBtn" onclick="confirmManualChallenge()">
+                        ✅ Potwierdzam ukończenie zadania
+                    </button>
+                    <p class="daily-honesty-note" id="dailyHonestyNote">
+                        Zagraj rundę w wybranej grze, a po powrocie potwierdź ukończenie celu.
+                    </p>
+                </div>
+            </div>
+
+            <!-- BANER PO UKOŃCZENIU WYZWANIA -->
+            <div class="daily-completed-banner" id="dailyCompletedBanner">
+                <div>
+                    <div class="completed-banner-text">🎉 GRATULACJE! WYZWANIE UKOŃCZONE!</div>
+                    <div class="completed-banner-sub" id="completedBannerSub">Zdobyto +10 XP • Następne wyzwanie o północy!</div>
+                </div>
+                <div class="completed-banner-btns">
+                    <button type="button" class="banner-action-btn primary" onclick="scrollToRewards()">🏆 ZOBACZ NAGRODY</button>
+                    <button type="button" class="banner-action-btn" onclick="shareDailyChallenge()">📤 Udostępnij</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- SEKCJA: 👤 CENTRUM GRACZA -->
-    <section class="player-hub" aria-label="Centrum Gracza">
+    <section class="player-hub" id="playerHubSection" aria-label="Centrum Gracza">
         <div class="hub-container">
             <button type="button" class="hub-header" id="hubToggleBtn" aria-expanded="true" onclick="togglePlayerHub()">
                 <div class="hub-title-wrap">
                     <span class="hub-title">👤 CENTRUM GRACZA</span>
-                    <span class="hub-quick-pill" id="hubSummaryPill">❤️ 0 ulubionych • 🎮 0 gier</span>
+                    <span class="hub-quick-pill" id="hubSummaryPill">❤️ 0 ulubionych • 🎮 0 gier • ⭐ Poziom 1 (0 XP)</span>
                 </div>
                 <span class="hub-toggle-icon" id="hubToggleLabel">▲ Zwiń</span>
             </button>
 
             <div class="hub-body" id="hubBody">
-                <!-- Statystyki gracza (zapisywane w LocalStorage) -->
+                <!-- Statystyki gracza + Wyzwania/XP/Poziom (zapisywane w LocalStorage) -->
                 <div class="stats-grid">
                     <div class="stat-box">
                         <div class="stat-val" id="statTotalPlays">0</div>
@@ -751,6 +1338,35 @@
                         <div class="stat-val" id="statFavCount">0</div>
                         <div class="stat-lbl">Ulubione gry</div>
                     </div>
+                    <div class="stat-box">
+                        <div class="stat-val streak-color" id="statChallengesDone">0</div>
+                        <div class="stat-lbl">Ukończone wyzwania</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val xp-color" id="statTotalXP">0 XP</div>
+                        <div class="stat-lbl" id="statPlayerLevelLbl">Poziom 1</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val streak-color" id="statBestStreak">0 dni</div>
+                        <div class="stat-lbl" id="statCurrentStreakLbl">Seria: 0 dni</div>
+                    </div>
+                </div>
+
+                <!-- Pasek postępu poziomu XP -->
+                <div class="level-bar-panel">
+                    <div class="level-bar-top">
+                        <span id="levelTitleText">🎖️ Poziom 1 – Początkujący Gracz</span>
+                        <span id="levelXpProgressText">0 / 50 XP do Poziomu 2</span>
+                    </div>
+                    <div class="level-bar-track">
+                        <div class="level-bar-fill" id="levelBarFill"></div>
+                    </div>
+                </div>
+
+                <!-- Odblokowane odznaki -->
+                <div class="hub-subpanel" id="badgesSubpanel">
+                    <h3>🏅 Odznaki za wyzwania</h3>
+                    <div class="badges-grid" id="badgesGrid"></div>
                 </div>
 
                 <!-- Ulubione oraz Ostatnio grane -->
@@ -766,6 +1382,14 @@
                         <div class="hub-list" id="recentGamesList">
                             <p class="hub-empty">Nie uruchomiono jeszcze żadnej gry. Wybierz tytuł z listy poniżej!</p>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Historia ukończonych wyzwań -->
+                <div class="hub-subpanel">
+                    <h3>📜 Historia ukończonych wyzwań</h3>
+                    <div class="hub-list" id="challengeHistoryList">
+                        <p class="hub-empty">Brak ukończonych wyzwań. Podejmij dzisiejsze wyzwanie powyżej!</p>
                     </div>
                 </div>
             </div>
@@ -1118,7 +1742,623 @@
         }
 
         // =========================================================
-        // 3. CENTRUM GRACZA (ULUBIONE, OSTATNIO GRANE, STATYSTYKI)
+        // 3. SYSTEM CODZIENNYCH WYZWAŃ, XP, POZIOMÓW I ODZNAK
+        // =========================================================
+        const CHALLENGE_STATE_KEY = 'gnk_daily_challenge_state_v1';
+        const CHALLENGE_LIVE_KEY = 'gnk_challenge_live_v1';
+        const XP_PER_LEVEL = 50;
+
+        const LEVEL_TITLES = [
+            'Początkujący Gracz',
+            'Łowca Punktów',
+            'Kibelkowy Taktyk',
+            'Weteran Rund',
+            'Mistrz Przerwy',
+            'Legenda Tronu'
+        ];
+
+        const BADGE_DEFINITIONS = [
+            {
+                id: 'first_challenge',
+                icon: '🥉',
+                name: 'Pierwsze wyzwanie',
+                reqText: 'Ukończ 1 wyzwanie',
+                check: (st) => st.completedCount >= 1
+            },
+            {
+                id: 'regular_player',
+                icon: '🥈',
+                name: 'Regularny gracz',
+                reqText: 'Ukończ 3 wyzwania',
+                check: (st) => st.completedCount >= 3
+            },
+            {
+                id: 'challenge_master',
+                icon: '🥇',
+                name: 'Mistrz wyzwań',
+                reqText: 'Ukończ 7 wyzwań',
+                check: (st) => st.completedCount >= 7
+            },
+            {
+                id: 'win_streak_3',
+                icon: '🔥',
+                name: 'Seria zwycięstw',
+                reqText: '3 kolejne dni z rzędu',
+                check: (st) => st.bestStreak >= 3
+            },
+            {
+                id: 'portal_legend',
+                icon: '👑',
+                name: 'Legenda portalu',
+                reqText: 'Ukończ 30 wyzwań',
+                check: (st) => st.completedCount >= 30
+            }
+        ];
+
+        // Pula wyzwań dopasowanych do faktycznych możliwości 16 gier portalu
+        const DAILY_CHALLENGE_POOL = [
+            {
+                id: 'ch_balloon_30',
+                gameId: 'gra13',
+                task: 'Przebij co najmniej 30 kolorowych balonów w jednej lub kilku rundach.',
+                difficulty: 'easy',
+                diffLabel: 'Łatwy',
+                xp: 10,
+                targetValue: 30,
+                unit: 'balonów'
+            },
+            {
+                id: 'ch_zombie_waves_3',
+                gameId: 'gra15',
+                task: 'Przetrwaj 3 nocne fale zombie i rozbuduj obronę bazy.',
+                difficulty: 'medium',
+                diffLabel: 'Średni',
+                xp: 20,
+                targetValue: 3,
+                unit: 'fal'
+            },
+            {
+                id: 'ch_street_chaos_race',
+                gameId: 'gra16',
+                task: 'Przejedź bez rozbicia auta 1500 m w wyścigu ulicznym lub ucieczce przed policją.',
+                difficulty: 'medium',
+                diffLabel: 'Średni',
+                xp: 20,
+                targetValue: 1500,
+                unit: 'm'
+            },
+            {
+                id: 'ch_shark_25',
+                gameId: 'gra14',
+                task: 'Zjedz 25 ryb w oceanie i awansuj na wyższy poziom ewolucji rekina.',
+                difficulty: 'easy',
+                diffLabel: 'Łatwy',
+                xp: 10,
+                targetValue: 25,
+                unit: 'ryb'
+            },
+            {
+                id: 'ch_knight_dragons',
+                gameId: 'gra12',
+                task: 'Pokonaj 5 przeciwników na arenie średniowiecznej i zdobądź złoto na ulepszenie.',
+                difficulty: 'medium',
+                diffLabel: 'Średni',
+                xp: 20,
+                targetValue: 5,
+                unit: 'wrogów'
+            },
+            {
+                id: 'ch_cards_win_2',
+                gameId: 'gra6',
+                task: 'Wygraj 2 partie z botem w Makao, Wojnę lub Pana.',
+                difficulty: 'easy',
+                diffLabel: 'Łatwy',
+                xp: 10,
+                targetValue: 2,
+                unit: 'wygrane'
+            },
+            {
+                id: 'ch_ski_jump_120',
+                gameId: 'gra11',
+                task: 'Oddaj skok powyżej 120 metrów i wyląduj czystym telemarkiem.',
+                difficulty: 'medium',
+                diffLabel: 'Średni',
+                xp: 20,
+                targetValue: 120,
+                unit: 'm'
+            },
+            {
+                id: 'ch_neon_arena_15',
+                gameId: 'gra10',
+                task: 'Zlikwiduj 15 robotów na neonowej arenie 3D FPP.',
+                difficulty: 'hard',
+                diffLabel: 'Trudny',
+                xp: 30,
+                targetValue: 15,
+                unit: 'robotów'
+            },
+            {
+                id: 'ch_night_range_500',
+                gameId: 'gra9',
+                task: 'Zdobądź minimum 500 punktów na Nocnej Strzelnicy bez trafienia w bombę.',
+                difficulty: 'medium',
+                diffLabel: 'Średni',
+                xp: 20,
+                targetValue: 500,
+                unit: 'pkt'
+            },
+            {
+                id: 'ch_frog_3_crossings',
+                gameId: 'gra8',
+                task: 'Przeprowadź żabkę 3 razy bezpiecznie na drugą stronę autostrady.',
+                difficulty: 'easy',
+                diffLabel: 'Łatwy',
+                xp: 10,
+                targetValue: 3,
+                unit: 'przejścia'
+            },
+            {
+                id: 'ch_space_patrol_waves',
+                gameId: 'gra7',
+                task: 'Oczyść 3 fale statków wroga i zbierz ulepszenie lasera w Kosmicznym Patrolu.',
+                difficulty: 'medium',
+                diffLabel: 'Średni',
+                xp: 20,
+                targetValue: 3,
+                unit: 'fale'
+            },
+            {
+                id: 'ch_xanaxar_shift',
+                gameId: 'gra1',
+                task: 'Przetrwaj nocny dyżur na Oddziale Ostatniej Igły i odkryj 3 wskazówki.',
+                difficulty: 'hard',
+                diffLabel: 'Trudny',
+                xp: 30,
+                targetValue: 3,
+                unit: 'wskazówki'
+            },
+            {
+                id: 'ch_neon_reflex_300',
+                gameId: 'gra2',
+                task: 'Zdobądź co najmniej 300 punktów w grze Neonowy Refleks.',
+                difficulty: 'easy',
+                diffLabel: 'Łatwy',
+                xp: 10,
+                targetValue: 300,
+                unit: 'pkt'
+            },
+            {
+                id: 'ch_arcade_classic_400',
+                gameId: 'gra3',
+                task: 'Uzbieraj 400 punktów w pojedynczej rundzie Arcade Klasyk.',
+                difficulty: 'easy',
+                diffLabel: 'Łatwy',
+                xp: 10,
+                targetValue: 400,
+                unit: 'pkt'
+            },
+            {
+                id: 'ch_space_jump_500',
+                gameId: 'gra4',
+                task: 'Pokonaj dystans 500 punktów w Kosmicznym Skoku bez zderzenia.',
+                difficulty: 'medium',
+                diffLabel: 'Średni',
+                xp: 20,
+                targetValue: 500,
+                unit: 'pkt'
+            },
+            {
+                id: 'ch_skill_master_score',
+                gameId: 'gra5',
+                task: 'Ukończ rundę w Mistrzu Zręczności z wynikiem minimum 250 punktów.',
+                difficulty: 'easy',
+                diffLabel: 'Łatwy',
+                xp: 10,
+                targetValue: 250,
+                unit: 'pkt'
+            }
+        ];
+
+        // Pobranie aktualnej daty w czasie polskim (Europe/Warsaw)
+        function getWarsawDateInfo() {
+            const now = new Date();
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Europe/Warsaw',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(now);
+
+            const y = Number(parts.find(p => p.type === 'year').value);
+            const m = Number(parts.find(p => p.type === 'month').value);
+            const d = Number(parts.find(p => p.type === 'day').value);
+
+            const dateKey = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const displayDate = new Intl.DateTimeFormat('pl-PL', {
+                timeZone: 'Europe/Warsaw',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).format(now);
+
+            // Liczba dni od epoki UTC dla daty warszawskiej (deterministyczny licznik dnia)
+            const epochDay = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+
+            return { dateKey, displayDate, epochDay };
+        }
+
+        // Deterministyczny wybór jednego wyzwania na podstawie daty (identyczny dla wszystkich)
+        function getTodaysChallenge(dateInfo) {
+            // Mieszanie bitowe oparte wyłącznie na numerze dnia w strefie Europe/Warsaw
+            let hash = (dateInfo.epochDay * 2654435761) >>> 0;
+            hash = ((hash ^ (hash >>> 16)) * 2246822519) >>> 0;
+            const index = hash % DAILY_CHALLENGE_POOL.length;
+            return DAILY_CHALLENGE_POOL[index];
+        }
+
+        let challengeState = {
+            xp: 0,
+            completedCount: 0,
+            currentStreak: 0,
+            bestStreak: 0,
+            lastCompletedDate: null,
+            completedDates: {},
+            startedDates: {},
+            progressByDate: {},
+            autoTrackedDates: {},
+            history: []
+        };
+
+        try {
+            const rawCh = localStorage.getItem(CHALLENGE_STATE_KEY);
+            if (rawCh) {
+                const parsed = JSON.parse(rawCh);
+                challengeState = {
+                    xp: Number(parsed.xp) || 0,
+                    completedCount: Number(parsed.completedCount) || 0,
+                    currentStreak: Number(parsed.currentStreak) || 0,
+                    bestStreak: Number(parsed.bestStreak) || 0,
+                    lastCompletedDate: parsed.lastCompletedDate || null,
+                    completedDates: parsed.completedDates && typeof parsed.completedDates === 'object' ? parsed.completedDates : {},
+                    startedDates: parsed.startedDates && typeof parsed.startedDates === 'object' ? parsed.startedDates : {},
+                    progressByDate: parsed.progressByDate && typeof parsed.progressByDate === 'object' ? parsed.progressByDate : {},
+                    autoTrackedDates: parsed.autoTrackedDates && typeof parsed.autoTrackedDates === 'object' ? parsed.autoTrackedDates : {},
+                    history: Array.isArray(parsed.history) ? parsed.history : []
+                };
+            }
+        } catch (e) {}
+
+        function saveChallengeState() {
+            try {
+                localStorage.setItem(CHALLENGE_STATE_KEY, JSON.stringify(challengeState));
+            } catch (e) {}
+        }
+
+        function getPlayerLevelInfo(xp) {
+            const level = Math.floor(xp / XP_PER_LEVEL) + 1;
+            const currentLevelXp = xp % XP_PER_LEVEL;
+            const titleIdx = Math.min(level - 1, LEVEL_TITLES.length - 1);
+            return {
+                level,
+                title: LEVEL_TITLES[titleIdx],
+                currentLevelXp,
+                neededXp: XP_PER_LEVEL,
+                percent: Math.min(100, Math.round((currentLevelXp / XP_PER_LEVEL) * 100))
+            };
+        }
+
+        function showXpToast(message) {
+            const toast = document.getElementById('xpFloatToast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(window.__xpToastTimer);
+            window.__xpToastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3400);
+        }
+
+        // Rozpoczęcie wyzwania (nie przyznaje nagrody automatycznie)
+        function startDailyChallenge() {
+            const dateInfo = getWarsawDateInfo();
+            const challenge = getTodaysChallenge(dateInfo);
+            const meta = getGameMeta(challenge.gameId);
+
+            if (!challengeState.completedDates[dateInfo.dateKey]) {
+                challengeState.startedDates[dateInfo.dateKey] = Date.now();
+                saveChallengeState();
+            }
+
+            if (meta) {
+                handleLaunchGame(challenge.gameId);
+            }
+            renderDailyChallenge();
+        }
+
+        // Uczciwe zakończenie i przyznanie nagrody (zabezpieczone przed wielokrotnym odbiorem)
+        function completeDailyChallenge(sourceMode = 'manual') {
+            const dateInfo = getWarsawDateInfo();
+            const challenge = getTodaysChallenge(dateInfo);
+
+            // Zabezpieczenie przed wielokrotnym odbieraniem nagrody tego samego dnia
+            if (challengeState.completedDates[dateInfo.dateKey]) {
+                return false;
+            }
+
+            // W trybie ręcznym wymagane wcześniejsze podjęcie wyzwania (otwarcie gry)
+            if (sourceMode === 'manual' && !challengeState.startedDates[dateInfo.dateKey]) {
+                showXpToast('Najpierw kliknij „PODEJMIJ WYZWANIE” i zagraj w grę!');
+                return false;
+            }
+
+            // Obliczanie serii dni z rzędu (wczorajsza data w strefie Europe/Warsaw)
+            const yesterdayEpoch = dateInfo.epochDay - 1;
+            let lastCompletedEpoch = null;
+            if (challengeState.lastCompletedDate) {
+                const [ly, lm, ld] = challengeState.lastCompletedDate.split('-').map(Number);
+                lastCompletedEpoch = Math.floor(Date.UTC(ly, lm - 1, ld) / 86400000);
+            }
+
+            if (lastCompletedEpoch === yesterdayEpoch) {
+                challengeState.currentStreak += 1;
+            } else {
+                challengeState.currentStreak = 1;
+            }
+
+            if (challengeState.currentStreak > challengeState.bestStreak) {
+                challengeState.bestStreak = challengeState.currentStreak;
+            }
+
+            const prevLevel = getPlayerLevelInfo(challengeState.xp).level;
+            challengeState.xp += challenge.xp;
+            challengeState.completedCount += 1;
+            challengeState.lastCompletedDate = dateInfo.dateKey;
+            challengeState.completedDates[dateInfo.dateKey] = true;
+            challengeState.progressByDate[dateInfo.dateKey] = challenge.targetValue;
+
+            const meta = getGameMeta(challenge.gameId);
+            challengeState.history.unshift({
+                dateKey: dateInfo.dateKey,
+                displayDate: dateInfo.displayDate,
+                gameTitle: meta ? meta.title : challenge.gameId,
+                gameIcon: meta ? meta.icon : '🎯',
+                task: challenge.task,
+                xp: challenge.xp
+            });
+            challengeState.history = challengeState.history.slice(0, 30);
+
+            saveChallengeState();
+
+            const newLevel = getPlayerLevelInfo(challengeState.xp).level;
+            const card = document.getElementById('dailyChallengeCard');
+            if (card) {
+                card.classList.remove('completed-glow');
+                void card.offsetWidth;
+                card.classList.add('completed-glow');
+            }
+
+            if (newLevel > prevLevel) {
+                showXpToast(`🎉 +${challenge.xp} XP! Awans na Poziom ${newLevel}!`);
+            } else {
+                showXpToast(`🎉 +${challenge.xp} XP zdobyte! Wyzwanie dnia ukończone!`);
+            }
+
+            if (window.goatcounter && window.goatcounter.count) {
+                window.goatcounter.count({
+                    path: 'wyzwanie-dnia/' + challenge.id,
+                    title: 'Wyzwanie ukończone: ' + challenge.id,
+                    event: true
+                });
+            }
+
+            renderDailyChallenge();
+            renderPlayerHub();
+            return true;
+        }
+
+        function confirmManualChallenge() {
+            completeDailyChallenge('manual');
+        }
+
+        // Odbieranie rzeczywistego postępu z gier obsługujących integrację (postMessage / localStorage)
+        function applyLiveGameProgress(gameId, numericValue, forceComplete = false) {
+            const dateInfo = getWarsawDateInfo();
+            const challenge = getTodaysChallenge(dateInfo);
+            if (challenge.gameId !== gameId) return;
+            if (challengeState.completedDates[dateInfo.dateKey]) return;
+
+            challengeState.autoTrackedDates[dateInfo.dateKey] = true;
+            const val = Math.max(0, Number(numericValue) || 0);
+            const prevVal = Number(challengeState.progressByDate[dateInfo.dateKey]) || 0;
+            const bestVal = Math.max(prevVal, val);
+
+            challengeState.progressByDate[dateInfo.dateKey] = Math.min(challenge.targetValue, bestVal);
+            saveChallengeState();
+
+            if (forceComplete || bestVal >= challenge.targetValue) {
+                completeDailyChallenge('auto');
+            } else {
+                renderDailyChallenge();
+            }
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.origin !== window.location.origin) return;
+            const data = event.data;
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'GNK_CHALLENGE_PROGRESS' && data.gameId) {
+                applyLiveGameProgress(data.gameId, data.value, false);
+            } else if (data.type === 'GNK_CHALLENGE_COMPLETE' && data.gameId) {
+                applyLiveGameProgress(data.gameId, 999999, true);
+            }
+        });
+
+        function checkStoredLiveProgress() {
+            try {
+                const rawLive = localStorage.getItem(CHALLENGE_LIVE_KEY);
+                if (!rawLive) return;
+                const live = JSON.parse(rawLive);
+                if (live && live.gameId) {
+                    applyLiveGameProgress(live.gameId, live.value || 0, Boolean(live.completed));
+                }
+            } catch (e) {}
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === CHALLENGE_LIVE_KEY) {
+                checkStoredLiveProgress();
+            }
+        });
+
+        window.addEventListener('focus', () => {
+            checkStoredLiveProgress();
+            renderDailyChallenge();
+        });
+
+        function scrollToRewards() {
+            playerHub.hubCollapsed = false;
+            savePlayerHub();
+            applyHubCollapseState();
+            const el = document.getElementById('badgesSubpanel') || document.getElementById('playerHubSection');
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        async function shareDailyChallenge() {
+            const dateInfo = getWarsawDateInfo();
+            const challenge = getTodaysChallenge(dateInfo);
+            const meta = getGameMeta(challenge.gameId);
+            const lvl = getPlayerLevelInfo(challenge.xp);
+            const shareText = `🎯 Ukończyłem Wyzwanie Dnia na GryNaKibelek.pl!\nGra: ${meta ? meta.title : ''}\nZadanie: ${challenge.task}\nNagroda: +${challenge.xp} XP (Poziom ${lvl.level}, seria: ${challengeState.currentStreak} dni) 🚽🔥\nSprawdź: https://grynakibelek.pl/`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Gry Na Kibelek – Wyzwanie Dnia',
+                        text: shareText,
+                        url: 'https://grynakibelek.pl/'
+                    });
+                    return;
+                } catch (e) {}
+            }
+
+            try {
+                await navigator.clipboard.writeText(shareText);
+                showXpToast('📋 Skopiowano wynik wyzwania do schowka!');
+            } catch (e) {
+                showXpToast('🎉 Wyzwanie ukończone! Pochwal się znajomym: grynakibelek.pl');
+            }
+        }
+
+        function renderDailyChallenge() {
+            const dateInfo = getWarsawDateInfo();
+            const challenge = getTodaysChallenge(dateInfo);
+            const meta = getGameMeta(challenge.gameId);
+
+            const isCompleted = Boolean(challengeState.completedDates[dateInfo.dateKey]);
+            const isStarted = Boolean(challengeState.startedDates[dateInfo.dateKey]);
+            const isAutoTracked = Boolean(challengeState.autoTrackedDates[dateInfo.dateKey]);
+            const currentVal = isCompleted
+                ? challenge.targetValue
+                : (Number(challengeState.progressByDate[dateInfo.dateKey]) || 0);
+
+            document.getElementById('dailyDateLabel').textContent = `📅 ${dateInfo.displayDate}`;
+
+            const diffBadge = document.getElementById('dailyDiffBadge');
+            diffBadge.textContent = `Poziom: ${challenge.diffLabel}`;
+            diffBadge.className = 'diff-pill ' + (
+                challenge.difficulty === 'hard'
+                    ? 'diff-hard'
+                    : challenge.difficulty === 'medium'
+                        ? 'diff-medium'
+                        : 'diff-easy'
+            );
+
+            const gameIcon = meta ? meta.icon : '🎮';
+            const gameTitle = meta ? meta.title : 'Gra dnia';
+            const gameHref = meta ? meta.href : '#';
+
+            document.getElementById('dailyGameIcon').textContent = gameIcon;
+            document.getElementById('dailyGameTitleMobile').textContent = gameTitle;
+            document.getElementById('dailyGameTitleDesktop').textContent = gameTitle;
+            document.getElementById('dailyTaskDesc').textContent = challenge.task;
+
+            const rewardText = `⭐ Nagroda: +${challenge.xp} XP`;
+            document.getElementById('dailyRewardMobile').textContent = rewardText;
+            document.getElementById('dailyRewardDesktop').textContent = rewardText;
+
+            const modeChip = document.getElementById('dailyModeChip');
+            if (isAutoTracked) {
+                modeChip.textContent = '⚡ Śledzenie postępu z gry';
+            } else {
+                modeChip.textContent = '🛡️ Uczciwe potwierdzenie po rundzie';
+            }
+
+            // Pasek postępu
+            const progressFill = document.getElementById('dailyProgressFill');
+            const progressStatus = document.getElementById('dailyProgressStatus');
+            const progressCounter = document.getElementById('dailyProgressCounter');
+
+            if (isCompleted) {
+                progressFill.style.width = '100%';
+                progressFill.classList.add('is-done');
+                progressStatus.textContent = 'Status: Ukończono na dziś ✅';
+                progressCounter.textContent = `${challenge.targetValue} / ${challenge.targetValue} ${challenge.unit}`;
+            } else if (isAutoTracked && currentVal > 0) {
+                const pct = Math.min(99, Math.round((currentVal / challenge.targetValue) * 100));
+                progressFill.style.width = `${pct}%`;
+                progressFill.classList.remove('is-done');
+                progressStatus.textContent = 'Status: W trakcie realizacji';
+                progressCounter.textContent = `${currentVal} / ${challenge.targetValue} ${challenge.unit}`;
+            } else if (isStarted) {
+                progressFill.style.width = '50%';
+                progressFill.classList.remove('is-done');
+                progressStatus.textContent = 'Status: Gra otwarta – potwierdź po wykonaniu celu';
+                progressCounter.textContent = `Cel: ${challenge.targetValue} ${challenge.unit}`;
+            } else {
+                progressFill.style.width = '0%';
+                progressFill.classList.remove('is-done');
+                progressStatus.textContent = 'Status: Oczekuje na podjęcie';
+                progressCounter.textContent = `0 / ${challenge.targetValue} ${challenge.unit}`;
+            }
+
+            // Przyciski akcji
+            const startBtn = document.getElementById('dailyStartBtn');
+            const confirmBtn = document.getElementById('dailyConfirmBtn');
+            const honestyNote = document.getElementById('dailyHonestyNote');
+            const completedBanner = document.getElementById('dailyCompletedBanner');
+
+            startBtn.href = gameHref;
+
+            if (isCompleted) {
+                startBtn.textContent = '🎮 ZAGRAJ PONOWNIE';
+                confirmBtn.classList.remove('visible');
+                honestyNote.textContent = 'Nagroda za dzisiejsze wyzwanie została już odebrana.';
+                completedBanner.classList.add('visible');
+                document.getElementById('completedBannerSub').textContent =
+                    `Zdobyto +${challenge.xp} XP • Aktualna seria: ${challengeState.currentStreak} dni`;
+            } else {
+                completedBanner.classList.remove('visible');
+                if (isStarted) {
+                    startBtn.textContent = '▶ WRÓĆ DO GRY';
+                    if (!isAutoTracked) {
+                        confirmBtn.classList.add('visible');
+                        honestyNote.textContent = 'Ukończyłeś cel w grze? Kliknij zielony przycisk powyżej, aby odebrać XP.';
+                    } else {
+                        confirmBtn.classList.remove('visible');
+                        honestyNote.textContent = 'Gra automatycznie aktualizuje Twój postęp w wyzwaniu.';
+                    }
+                } else {
+                    startBtn.textContent = '▶ PODEJMIJ WYZWANIE';
+                    confirmBtn.classList.remove('visible');
+                    honestyNote.textContent = 'Zagraj rundę w wybranej grze, a po powrocie potwierdź ukończenie celu.';
+                }
+            }
+        }
+
+        // =========================================================
+        // 4. CENTRUM GRACZA (ULUBIONE, OSTATNIO GRANE, STATYSTYKI, ODZNAKI)
         // =========================================================
         const PLAYER_HUB_KEY = 'gnk_player_hub_v1';
         const TOTAL_GAMES_COUNT = document.querySelectorAll('.game-card').length;
@@ -1222,12 +2462,40 @@
                 favBtn.setAttribute('aria-label', isFav ? 'Usuń z ulubionych' : 'Dodaj do ulubionych');
             });
 
+            const lvlInfo = getPlayerLevelInfo(challengeState.xp);
+
             document.getElementById('statTotalPlays').textContent = playerHub.totalPlays;
             document.getElementById('statUniqueGames').textContent = `${playerHub.visitedIds.length} / ${TOTAL_GAMES_COUNT}`;
             document.getElementById('statFavCount').textContent = playerHub.favorites.length;
-            document.getElementById('hubSummaryPill').textContent =
-                `❤️ ${playerHub.favorites.length} ulubionych • 🎮 ${playerHub.totalPlays} uruchomień`;
+            document.getElementById('statChallengesDone').textContent = challengeState.completedCount;
+            document.getElementById('statTotalXP').textContent = `${challengeState.xp} XP`;
+            document.getElementById('statPlayerLevelLbl').textContent = `Poziom ${lvlInfo.level}`;
+            document.getElementById('statBestStreak').textContent = `${challengeState.bestStreak} dni`;
+            document.getElementById('statCurrentStreakLbl').textContent = `Seria: ${challengeState.currentStreak} dni`;
 
+            document.getElementById('hubSummaryPill').textContent =
+                `❤️ ${playerHub.favorites.length} ulubionych • 🎮 ${playerHub.totalPlays} gier • ⭐ Poz. ${lvlInfo.level} (${challengeState.xp} XP)`;
+
+            // Pasek poziomu XP
+            document.getElementById('levelTitleText').textContent = `🎖️ Poziom ${lvlInfo.level} – ${lvlInfo.title}`;
+            document.getElementById('levelXpProgressText').textContent =
+                `${lvlInfo.currentLevelXp} / ${lvlInfo.neededXp} XP do Poziomu ${lvlInfo.level + 1}`;
+            document.getElementById('levelBarFill').style.width = `${lvlInfo.percent}%`;
+
+            // Odznaki
+            const badgesGrid = document.getElementById('badgesGrid');
+            badgesGrid.innerHTML = BADGE_DEFINITIONS.map(b => {
+                const unlocked = b.check(challengeState);
+                return `
+                    <div class="badge-card ${unlocked ? 'unlocked' : ''}">
+                        <span class="badge-emoji">${b.icon}</span>
+                        <div class="badge-name">${b.name}</div>
+                        <div class="badge-req">${unlocked ? '✅ Odblokowano' : b.reqText}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Ulubione
             const favContainer = document.getElementById('favGamesList');
             const validFavs = playerHub.favorites.map(getGameMeta).filter(Boolean);
             if (validFavs.length === 0) {
@@ -1247,6 +2515,7 @@
                 `).join('');
             }
 
+            // Ostatnio grane
             const recentContainer = document.getElementById('recentGamesList');
             const validRecent = playerHub.recent.map(getGameMeta).filter(Boolean).slice(0, 5);
             if (validRecent.length === 0) {
@@ -1264,10 +2533,31 @@
                     </div>
                 `).join('');
             }
+
+            // Historia ukończonych wyzwań
+            const historyContainer = document.getElementById('challengeHistoryList');
+            if (!challengeState.history || challengeState.history.length === 0) {
+                historyContainer.innerHTML = `<p class="hub-empty">Brak ukończonych wyzwań. Podejmij dzisiejsze wyzwanie powyżej!</p>`;
+            } else {
+                historyContainer.innerHTML = challengeState.history.slice(0, 7).map(item => `
+                    <div class="hub-item">
+                        <div class="hub-item-info">
+                            <span class="hub-item-icon">${item.gameIcon}</span>
+                            <div style="min-width:0;">
+                                <div class="hub-item-name">${item.gameTitle} (+${item.xp} XP)</div>
+                                <div class="hub-item-sub">${item.displayDate} • ${item.task}</div>
+                            </div>
+                        </div>
+                        <div class="hub-item-actions">
+                            <span class="reward-chip">+${item.xp} XP</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
         }
 
         // =========================================================
-        // 4. LOSOWANIE GRY (Z ZAPISANIEM DO CENTRUM GRACZA)
+        // 5. LOSOWANIE GRY (Z ZAPISANIEM DO CENTRUM GRACZA)
         // =========================================================
         function losujGre() {
             const cards = Array.from(document.querySelectorAll('.game-card'));
@@ -1280,7 +2570,7 @@
         }
 
         // =========================================================
-        // 5. FILTROWANIE KATEGORII
+        // 6. FILTROWANIE KATEGORII
         // =========================================================
         function filtrujKategorie(kat, kliknietyBtn) {
             document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
@@ -1297,7 +2587,7 @@
         }
 
         // =========================================================
-        // 6. SYSTEM OCEN 1-5 GWIAZDEK (LOCALSTORAGE)
+        // 7. SYSTEM OCEN 1-5 GWIAZDEK (LOCALSTORAGE)
         // =========================================================
         const STORAGE_KEY = 'gnk_game_ratings_v1';
         let savedRatings = {};
@@ -1338,6 +2628,19 @@
             }
         }
 
+        // Automatyczne odświeżenie wyzwania o północy czasu polskiego, jeśli karta jest otwarta
+        let lastKnownWarsawDate = getWarsawDateInfo().dateKey;
+        setInterval(() => {
+            const currentWarsawDate = getWarsawDateInfo().dateKey;
+            if (currentWarsawDate !== lastKnownWarsawDate) {
+                lastKnownWarsawDate = currentWarsawDate;
+                renderDailyChallenge();
+                renderPlayerHub();
+            }
+        }, 30000);
+
+        checkStoredLiveProgress();
+        renderDailyChallenge();
         applyHubCollapseState();
         renderPlayerHub();
         renderAllRatings();
