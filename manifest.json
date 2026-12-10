@@ -1,0 +1,28 @@
+{
+  "id": "pl.grynakibelek.app",
+  "name": "Gry Na Kibelek – Darmowe Gry 2D i 3D",
+  "short_name": "Gry Na Kibelek",
+  "description": "16 darmowych gier przeglądarkowych 2D i 3D na telefon Android, iOS i komputer. Bez reklam i bez pobierania!",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12151c",
+  "theme_color": "#12151c",
+  "lang": "pl",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2312151c'/%3E%3Crect x='16' y='16' width='480' height='480' rx='96' fill='none' stroke='%232563eb' stroke-width='16'/%3E%3Ctext x='50%25' y='54%25' font-size='280' text-anchor='middle' dominant-baseline='central'%3E%F0%9F%9A%BD%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2312151c'/%3E%3Crect x='16' y='16' width='480' height='480' rx='96' fill='none' stroke='%232563eb' stroke-width='16'/%3E%3Ctext x='50%25' y='54%25' font-size='280' text-anchor='middle' dominant-baseline='central'%3E%F0%9F%9A%BD%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
