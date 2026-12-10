@@ -124,29 +124,47 @@
             border: 1px solid var(--badge-border);
             padding: 4px 12px;
             border-radius: 999px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         header h1 {
-            font-size: clamp(1.75rem, 5vw, 2.55rem);
-            font-weight: 900;
-            letter-spacing: 0.4px;
-            background: linear-gradient(90deg, #ffffff 0%, #38bdf8 50%, #c084fc 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: clamp(1.9rem, 5.5vw, 2.75rem);
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            color: #ffffff;
+            text-shadow: 0 0 18px rgba(34, 211, 238, 0.55), 0 2px 6px rgba(0, 0, 0, 0.65);
+            margin-bottom: 8px;
+        }
+
+        .logo-toilet {
+            display: inline-block;
+            font-size: 1.08em;
+            line-height: 1;
+            filter: brightness(1.35) contrast(1.1) drop-shadow(0 0 14px rgba(103, 232, 249, 0.6));
         }
 
         body.light-theme header h1 {
-            background: linear-gradient(90deg, #0f172a 0%, #0284c7 50%, #7c3aed 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #0f172a;
+            text-shadow: 0 2px 10px rgba(14, 165, 233, 0.22);
+        }
+
+        body.light-theme .logo-toilet {
+            filter: brightness(1.12) drop-shadow(0 2px 6px rgba(15, 23, 42, 0.2));
         }
 
         header p {
-            color: var(--text-desc);
-            font-size: 0.92rem;
+            color: #f1f5f9;
+            font-size: 0.96rem;
             font-weight: 600;
+            line-height: 1.4;
+        }
+
+        body.light-theme header p {
+            color: var(--text-desc);
         }
 
         /* GÓRNE PRZYCISKI (BUYCOFFEE + LOSOWANIE GRY + MOTYW) */
@@ -788,7 +806,7 @@
 
     <header>
         <div class="arcade-badge">⚡ ARCADE NEON EDITION • BEZ POBIERANIA</div>
-        <h1>🚽 Gry Na Kibelek</h1>
+        <h1><span class="logo-toilet" aria-hidden="true">🚽</span><span>Gry Na Kibelek</span></h1>
         <p>Szybkie rundy 2D i 3D na krótkie posiedzenia • Zero reklam</p>
         <div class="quick-actions">
             <a href="https://buycoffee.to/grynakibekek" target="_blank" rel="noopener noreferrer" class="coffee-top-btn">
