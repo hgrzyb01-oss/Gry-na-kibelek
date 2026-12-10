@@ -10,14 +10,17 @@
     <meta property="og:type" content="website">
     <style>
         :root {
-            --bg-dark: #060811;
-            --bg-card: rgba(14, 19, 34, 0.92);
-            --neon-cyan: #00f2fe;
+            --bg-dark: #070a14;
+            --bg-card: #101729;
+            --bg-card-elevated: #151f36;
+            --neon-cyan: #22d3ee;
             --neon-blue: #38bdf8;
-            --neon-pink: #ff007f;
-            --neon-gold: #ffdd00;
-            --neon-green: #00ff87;
+            --neon-purple: #a855f7;
+            --neon-pink: #f43f5e;
+            --neon-gold: #fbbf24;
+            --neon-green: #10b981;
             --text-main: #f8fafc;
+            --text-desc: #cbd5e1;
             --text-muted: #94a3b8;
         }
 
@@ -32,11 +35,11 @@
         body {
             background-color: var(--bg-dark);
             background-image:
-                radial-gradient(circle at 18% 12%, rgba(0, 242, 254, 0.12) 0%, transparent 38%),
-                radial-gradient(circle at 84% 18%, rgba(255, 0, 127, 0.11) 0%, transparent 40%),
-                linear-gradient(rgba(0, 242, 254, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 242, 254, 0.03) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+                radial-gradient(circle at 16% 10%, rgba(34, 211, 238, 0.11) 0%, transparent 42%),
+                radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.11) 0%, transparent 44%),
+                linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
             color: var(--text-main);
             min-height: 100vh;
             overflow-x: hidden;
@@ -45,39 +48,37 @@
         /* NAGŁÓWEK ARCADE NEON */
         header {
             text-align: center;
-            padding: 1.4rem 1rem 0.9rem;
+            padding: 1.35rem 1rem 0.85rem;
             position: relative;
         }
 
         .arcade-badge {
             display: inline-block;
-            font-size: 0.68rem;
+            font-size: 0.7rem;
             font-weight: 900;
-            letter-spacing: 1.8px;
+            letter-spacing: 1.4px;
             text-transform: uppercase;
-            color: var(--neon-cyan);
-            background: rgba(0, 242, 254, 0.1);
-            border: 1px solid rgba(0, 242, 254, 0.35);
+            color: #67e8f9;
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.4);
             padding: 4px 12px;
             border-radius: 999px;
             margin-bottom: 8px;
-            box-shadow: 0 0 14px rgba(0, 242, 254, 0.25);
         }
 
         header h1 {
-            font-size: clamp(1.75rem, 5vw, 2.6rem);
-            font-weight: 950;
-            letter-spacing: 0.5px;
-            background: linear-gradient(90deg, #ffffff 0%, #00f2fe 45%, #ff007f 100%);
+            font-size: clamp(1.75rem, 5vw, 2.55rem);
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            background: linear-gradient(90deg, #ffffff 0%, #38bdf8 50%, #c084fc 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 18px rgba(0, 242, 254, 0.35));
             margin-bottom: 6px;
         }
 
         header p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
+            color: var(--text-desc);
+            font-size: 0.92rem;
             font-weight: 600;
         }
 
@@ -95,21 +96,21 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            background: linear-gradient(135deg, #ffdd00, #ffb700);
-            color: #050811;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #090d16;
             text-decoration: none;
             border-radius: 999px;
             padding: 9px 18px;
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             font-weight: 900;
             letter-spacing: 0.3px;
-            box-shadow: 0 0 18px rgba(255, 221, 0, 0.45);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 14px rgba(251, 191, 36, 0.35);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
 
         .coffee-top-btn:hover {
-            transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 0 26px rgba(255, 221, 0, 0.75);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(251, 191, 36, 0.5);
         }
 
         .coffee-top-btn:active {
@@ -117,26 +118,254 @@
         }
 
         .random-btn {
-            background: linear-gradient(135deg, #ff007f, #ff5e00);
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
             color: #ffffff;
             border: none;
             border-radius: 999px;
             padding: 9px 18px;
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             font-weight: 900;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.3px;
             cursor: pointer;
-            box-shadow: 0 0 18px rgba(255, 0, 127, 0.45);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
 
         .random-btn:hover {
-            transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 0 26px rgba(255, 0, 127, 0.75);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
         }
 
         .random-btn:active {
             transform: scale(0.96);
+        }
+
+        /* =========================================================
+           SEKCJA: 👤 CENTRUM GRACZA
+           ========================================================= */
+        .player-hub {
+            max-width: 1120px;
+            margin: 0.5rem auto 1rem;
+            padding: 0 12px;
+        }
+
+        @media (min-width: 740px) {
+            .player-hub {
+                padding: 0 20px;
+            }
+        }
+
+        .hub-container {
+            background: linear-gradient(180deg, rgba(19, 28, 49, 0.96), rgba(14, 20, 36, 0.96));
+            border: 1.5px solid rgba(56, 189, 248, 0.32);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .hub-header {
+            width: 100%;
+            background: rgba(34, 211, 238, 0.07);
+            border: none;
+            color: var(--text-main);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.2s ease;
+        }
+
+        .hub-header:hover {
+            background: rgba(34, 211, 238, 0.12);
+        }
+
+        .hub-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hub-title {
+            font-size: 0.98rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            color: #67e8f9;
+        }
+
+        .hub-quick-pill {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--text-desc);
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .hub-toggle-icon {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--neon-blue);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .hub-body {
+            padding: 14px 16px 16px;
+            border-top: 1px solid rgba(56, 189, 248, 0.18);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hub-body.collapsed {
+            display: none;
+        }
+
+        /* STATYSTYKI GRACZA */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .stat-box {
+            background: rgba(9, 13, 24, 0.82);
+            border: 1px solid rgba(168, 85, 247, 0.28);
+            border-radius: 12px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #38bdf8;
+            line-height: 1.1;
+            margin-bottom: 3px;
+        }
+
+        .stat-val.purple { color: #c084fc; }
+        .stat-val.pink { color: #fb7185; }
+
+        .stat-lbl {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-desc);
+            line-height: 1.2;
+        }
+
+        /* LISTY ULUBIONYCH I OSTATNIO GRANYCH */
+        .hub-columns {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 740px) {
+            .hub-columns {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .hub-subpanel {
+            background: rgba(9, 13, 24, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            border-radius: 13px;
+            padding: 11px 12px;
+        }
+
+        .hub-subpanel h3 {
+            font-size: 0.84rem;
+            font-weight: 900;
+            color: #e2e8f0;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hub-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hub-empty {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding: 6px 2px;
+            line-height: 1.35;
+        }
+
+        .hub-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #131c31;
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            border-radius: 10px;
+            padding: 7px 10px;
+        }
+
+        .hub-item-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .hub-item-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .hub-item-name {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #f8fafc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hub-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .hub-play-mini {
+            text-decoration: none;
+            background: linear-gradient(135deg, #22d3ee, #0284c7);
+            color: #040914;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: transform 0.15s ease;
+        }
+
+        .hub-play-mini:active {
+            transform: scale(0.95);
+        }
+
+        .hub-remove-mini {
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #fda4af;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 4px 8px;
+            border-radius: 8px;
+            cursor: pointer;
         }
 
         /* PASEK KATEGORII */
@@ -144,42 +373,42 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 8px;
-            max-width: 1040px;
-            margin: 0.5rem auto 1.25rem;
-            padding: 0 0.85rem;
+            gap: 7px;
+            max-width: 1120px;
+            margin: 0.4rem auto 1.15rem;
+            padding: 0 12px;
         }
 
         .cat-btn {
-            background: rgba(15, 22, 38, 0.9);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            color: #9aa5b8;
-            padding: 8px 14px;
+            background: #121a2e;
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            color: #cbd5e1;
+            padding: 8px 13px;
             border-radius: 999px;
             font-size: 0.8rem;
             font-weight: 800;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.18s ease;
         }
 
         .cat-btn:hover {
             border-color: var(--neon-cyan);
             color: #ffffff;
-            box-shadow: 0 0 12px rgba(0, 242, 254, 0.25);
+            background: #17223b;
         }
 
         .cat-btn.active {
-            background: linear-gradient(135deg, #00f2fe, #0284c7);
-            border-color: #00f2fe;
-            color: #040914;
-            box-shadow: 0 0 18px rgba(0, 242, 254, 0.55);
+            background: linear-gradient(135deg, #22d3ee, #3b82f6);
+            border-color: #67e8f9;
+            color: #030712;
+            box-shadow: 0 3px 12px rgba(34, 211, 238, 0.35);
         }
 
-        /* WIĘKSZE KARTY GIER (SIATKA RESPONSYWNA) */
+        /* SIATKA KART GIER */
         #menu-screen.games-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
+            gap: 11px;
             padding: 0 12px 2rem;
             max-width: 1120px;
             margin: 0 auto;
@@ -188,67 +417,85 @@
         @media (min-width: 740px) {
             #menu-screen.games-grid {
                 grid-template-columns: repeat(3, 1fr);
-                gap: 20px;
+                gap: 18px;
                 padding: 0 20px 2.5rem;
             }
         }
 
-        /* KARTA GRY ARCADE NEON */
-        a.game-card {
-            text-decoration: none;
-            color: inherit;
+        /* KARTA GRY (WYSOKA CZYTELNOŚĆ + KOMPAKTOWE PROPORCJE) */
+        .game-card {
             background: var(--bg-card);
-            border: 1.5px solid rgba(0, 242, 254, 0.22);
-            border-radius: 20px;
-            padding: 18px 14px 16px;
+            border: 1.5px solid rgba(56, 189, 248, 0.28);
+            border-radius: 18px;
+            padding: 36px 12px 13px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             position: relative;
             overflow: hidden;
             min-width: 0;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-color 0.26s ease,
-                        box-shadow 0.26s ease;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
         }
 
-        a.game-card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 50% 0%, rgba(0, 242, 254, 0.14), transparent 70%);
-            opacity: 0;
-            transition: opacity 0.26s ease;
-            pointer-events: none;
+        @media (min-width: 740px) {
+            .game-card {
+                padding: 38px 16px 16px;
+            }
         }
 
-        a.game-card:hover {
-            transform: translateY(-6px) scale(1.015);
+        .game-card:hover {
+            transform: translateY(-4px);
+            background: var(--bg-card-elevated);
             border-color: var(--neon-cyan);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 242, 254, 0.35);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.6), 0 0 16px rgba(34, 211, 238, 0.25);
         }
 
-        a.game-card:hover::before {
-            opacity: 1;
-        }
-
-        a.game-card:active {
-            transform: scale(0.98);
-        }
-
-        a.game-card.hidden-card {
+        .game-card.hidden-card {
             display: none !important;
         }
 
-        /* PLAKIETKI HIT / NOWOŚĆ */
+        /* PRZYCISK ULUBIONYCH (SERCE) NA KARCIE */
+        .fav-btn {
+            position: absolute;
+            top: 9px;
+            left: 9px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(9, 13, 24, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            cursor: pointer;
+            z-index: 3;
+            transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+        }
+
+        .fav-btn:hover {
+            transform: scale(1.12);
+            border-color: #fb7185;
+        }
+
+        .fav-btn:active {
+            transform: scale(0.9);
+        }
+
+        .fav-btn.is-fav {
+            background: rgba(244, 63, 94, 0.2);
+            border-color: #fb7185;
+        }
+
+        /* PLAKIETKI HIT / TOP / NOWOŚĆ */
         .ribbon-badge {
             position: absolute;
             top: 10px;
-            right: 10px;
-            font-size: 0.6rem;
+            right: 9px;
+            font-size: 0.62rem;
             font-weight: 900;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.5px;
             text-transform: uppercase;
             padding: 3px 8px;
             border-radius: 999px;
@@ -256,70 +503,88 @@
         }
 
         .ribbon-hit {
-            background: linear-gradient(135deg, #ffdd00, #f59e0b);
+            background: #fbbf24;
             color: #090d16;
-            box-shadow: 0 0 10px rgba(255, 221, 0, 0.45);
         }
 
         .ribbon-new {
-            background: linear-gradient(135deg, #ff007f, #e11d48);
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
             color: #ffffff;
-            box-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+        }
+
+        .card-top-link {
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         .cat-tag {
             display: inline-block;
-            font-size: 0.65rem;
+            font-size: 0.68rem;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             padding: 3px 9px;
             border-radius: 8px;
-            background: rgba(0, 242, 254, 0.12);
-            color: var(--neon-cyan);
-            border: 1px solid rgba(0, 242, 254, 0.3);
-            margin-bottom: 10px;
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            margin-bottom: 8px;
         }
 
         .game-icon-wrap {
-            width: 64px;
-            height: 64px;
-            margin: 2px auto 10px;
-            border-radius: 18px;
-            background: radial-gradient(circle, rgba(0, 242, 254, 0.16), rgba(15, 23, 42, 0.6));
-            border: 1px solid rgba(0, 242, 254, 0.25);
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 8px;
+            border-radius: 15px;
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.28);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.35rem;
-            transition: transform 0.28s ease, box-shadow 0.28s ease;
+            font-size: 2rem;
+            transition: transform 0.22s ease;
         }
 
-        a.game-card:hover .game-icon-wrap {
-            transform: scale(1.12) rotate(-4deg);
-            box-shadow: 0 0 18px rgba(0, 242, 254, 0.4);
+        @media (min-width: 740px) {
+            .game-icon-wrap {
+                width: 62px;
+                height: 62px;
+                font-size: 2.3rem;
+            }
         }
 
-        a.game-card h2 {
-            font-size: 1.14rem;
+        .game-card:hover .game-icon-wrap {
+            transform: scale(1.08);
+        }
+
+        .game-card h2 {
+            font-size: 1.04rem;
             font-weight: 900;
             color: #ffffff;
             text-align: center;
-            margin-bottom: 6px;
-            line-height: 1.25;
-            transition: color 0.2s ease;
+            margin-bottom: 5px;
+            line-height: 1.22;
         }
 
-        a.game-card:hover h2 {
-            color: var(--neon-cyan);
+        @media (min-width: 740px) {
+            .game-card h2 {
+                font-size: 1.15rem;
+            }
         }
 
-        a.game-card p {
-            font-size: 0.8rem;
-            color: var(--text-muted);
+        .game-card:hover h2 {
+            color: #67e8f9;
+        }
+
+        .game-card p {
+            font-size: 0.81rem;
+            color: var(--text-desc);
             text-align: center;
             line-height: 1.38;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         /* SYSTEM OCEN 1-5 GWIAZDEK */
@@ -327,80 +592,85 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 2px;
-            margin: 6px 0 12px;
-            padding: 5px 6px;
-            background: rgba(6, 10, 20, 0.75);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 10px;
-            z-index: 2;
+            gap: 1px;
+            margin: 4px 0 9px;
+            padding: 4px 5px;
+            background: rgba(7, 10, 20, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 9px;
         }
 
         .star-btn {
             background: none;
             border: none;
-            font-size: 1.05rem;
+            font-size: 1rem;
             line-height: 1;
             cursor: pointer;
-            color: #334155;
+            color: #475569;
             padding: 1px 2px;
             transition: transform 0.14s ease, color 0.14s ease;
         }
 
         .star-btn.filled {
             color: var(--neon-gold);
-            text-shadow: 0 0 10px rgba(255, 221, 0, 0.6);
         }
 
         .star-btn:hover, .star-btn:active {
-            transform: scale(1.28);
+            transform: scale(1.22);
         }
 
         .rating-label {
             font-size: 0.7rem;
             font-weight: 800;
-            color: var(--text-muted);
+            color: var(--text-desc);
             margin-left: 4px;
         }
 
-        /* WYRAŹNY NEONOWY PRZYCISK GRAJ */
-        a.game-card .play-btn {
+        /* PRZYCISK ▶ GRAJ TERAZ */
+        .play-btn {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
             width: 100%;
-            padding: 11px 12px;
+            text-decoration: none;
+            padding: 11px 10px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #00f2fe 0%, #0284c7 100%);
-            color: #030914;
-            font-weight: 950;
-            font-size: 0.92rem;
-            letter-spacing: 0.8px;
+            background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 55%, #8b5cf6 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+            font-weight: 900;
+            font-size: 0.86rem;
+            letter-spacing: 0.5px;
             text-transform: uppercase;
-            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.35);
-            transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+            transition: transform 0.16s ease, filter 0.18s ease, box-shadow 0.18s ease;
         }
 
-        a.game-card:hover .play-btn {
-            background: linear-gradient(135deg, #00ff87 0%, #00f2fe 100%);
-            box-shadow: 0 0 22px rgba(0, 255, 135, 0.65);
+        .play-btn:hover {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.48);
+        }
+
+        .play-btn:active {
+            transform: scale(0.96);
         }
 
         /* STOPKA + OPIS SEO */
         footer {
-            max-width: 900px;
+            max-width: 960px;
             margin: 0 auto;
-            padding: 1.2rem 1rem 2rem;
+            padding: 1.25rem 1rem 2.2rem;
             text-align: center;
-            border-top: 1px solid rgba(0, 242, 254, 0.15);
-            color: var(--text-muted);
-            font-size: 0.78rem;
-            line-height: 1.5;
+            border-top: 1px solid rgba(56, 189, 248, 0.2);
+            color: var(--text-desc);
+            font-size: 0.8rem;
+            line-height: 1.55;
         }
 
         footer strong {
-            color: var(--neon-cyan);
+            color: #67e8f9;
         }
     </style>
 </head>
@@ -418,6 +688,53 @@
         </div>
     </header>
 
+    <!-- SEKCJA: 👤 CENTRUM GRACZA -->
+    <section class="player-hub" aria-label="Centrum Gracza">
+        <div class="hub-container">
+            <button type="button" class="hub-header" id="hubToggleBtn" aria-expanded="true" onclick="togglePlayerHub()">
+                <div class="hub-title-wrap">
+                    <span class="hub-title">👤 CENTRUM GRACZA</span>
+                    <span class="hub-quick-pill" id="hubSummaryPill">❤️ 0 ulubionych • 🎮 0 gier</span>
+                </div>
+                <span class="hub-toggle-icon" id="hubToggleLabel">▲ Zwiń</span>
+            </button>
+
+            <div class="hub-body" id="hubBody">
+                <!-- Statystyki gracza (zapisywane w LocalStorage) -->
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-val" id="statTotalPlays">0</div>
+                        <div class="stat-lbl">Uruchomione gry</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val purple" id="statUniqueGames">0 / 16</div>
+                        <div class="stat-lbl">Odwiedzone tytuły</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val pink" id="statFavCount">0</div>
+                        <div class="stat-lbl">Ulubione gry</div>
+                    </div>
+                </div>
+
+                <!-- Ulubione oraz Ostatnio grane -->
+                <div class="hub-columns">
+                    <div class="hub-subpanel">
+                        <h3>❤️ Ulubione gry</h3>
+                        <div class="hub-list" id="favGamesList">
+                            <p class="hub-empty">Kliknij serduszko 🤍 na karcie dowolnej gry, aby dodać ją tutaj.</p>
+                        </div>
+                    </div>
+                    <div class="hub-subpanel">
+                        <h3>🕒 Ostatnio grane (maks. 5)</h3>
+                        <div class="hub-list" id="recentGamesList">
+                            <p class="hub-empty">Nie uruchomiono jeszcze żadnej gry. Wybierz tytuł z listy poniżej!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Pasek filtrowania kategorii -->
     <nav class="category-bar" aria-label="Kategorie gier">
         <button class="cat-btn active" onclick="filtrujKategorie('all', this)">🔥 Wszystkie (16)</button>
@@ -430,232 +747,248 @@
 
     <main id="menu-screen" class="games-grid">
         <!-- 1. Balloon Shooter -->
-        <a href="gra13.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra13" onclick="zliczGre('Balloon Shooter (gra13.html)')">
+        <article class="game-card" data-category="zrecznosciowe" data-game-id="gra13" data-title="Balloon Shooter" data-icon="🎈" data-href="gra13.html" data-track="Balloon Shooter (gra13.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra13')">🤍</button>
             <span class="ribbon-badge ribbon-hit">⭐ HIT</span>
-            <div>
+            <a href="gra13.html" class="card-top-link" onclick="handleLaunchGame('gra13')">
                 <span class="cat-tag">Zręcznościowa</span>
                 <div class="game-icon-wrap">🎈</div>
                 <h2>Balloon Shooter</h2>
                 <p>Przebijaj kolorowe balony, ulepszaj działka i słuchaj soczystych POP!</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra13.html" class="play-btn" onclick="handleLaunchGame('gra13')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 2. Zombie Apocalypse -->
-        <a href="gra15.html" class="game-card" data-category="akcja" data-game-id="gra15" onclick="zliczGre('Zombie Apocalypse (gra15.html)')">
+        <article class="game-card" data-category="akcja" data-game-id="gra15" data-title="Zombie Apocalypse" data-icon="🧟" data-href="gra15.html" data-track="Zombie Apocalypse (gra15.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra15')">🤍</button>
             <span class="ribbon-badge ribbon-hit">🔥 TOP</span>
-            <div>
+            <a href="gra15.html" class="card-top-link" onclick="handleLaunchGame('gra15')">
                 <span class="cat-tag">Survival / RPG</span>
                 <div class="game-icon-wrap">🧟</div>
                 <h2>Zombie Apocalypse</h2>
                 <p>Zbieraj zasoby, rozbuduj bazę, ulepszaj bronie i przetrwaj nocne hordy!</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra15.html" class="play-btn" onclick="handleLaunchGame('gra15')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 3. The Last Knight 3D -->
-        <a href="gra12.html" class="game-card" data-category="akcja" data-game-id="gra12" onclick="zliczGre('The Last Knight 3D (gra12.html)')">
+        <article class="game-card" data-category="akcja" data-game-id="gra12" data-title="The Last Knight 3D" data-icon="🐉" data-href="gra12.html" data-track="The Last Knight 3D (gra12.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra12')">🤍</button>
             <span class="ribbon-badge ribbon-hit">⚔️ 3D</span>
-            <div>
+            <a href="gra12.html" class="card-top-link" onclick="handleLaunchGame('gra12')">
                 <span class="cat-tag">RPG Akcji / 3D</span>
                 <div class="game-icon-wrap">🐉</div>
                 <h2>The Last Knight 3D</h2>
                 <p>Średniowieczne RPG 3D: walcz ze smokami, ulepszaj zbroję i uratuj księżniczkę!</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra12.html" class="play-btn" onclick="handleLaunchGame('gra12')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 4. Street Chaos 3D -->
-        <a href="gra16.html" class="game-card" data-category="akcja" data-game-id="gra16" onclick="zliczGre('Street Chaos 3D (gra16.html)')">
+        <article class="game-card" data-category="akcja" data-game-id="gra16" data-title="Street Chaos 3D" data-icon="🏎️" data-href="gra16.html" data-track="Street Chaos 3D (gra16.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra16')">🤍</button>
             <span class="ribbon-badge ribbon-new">⚡ NOWOŚĆ 3D</span>
-            <div>
+            <a href="gra16.html" class="card-top-link" onclick="handleLaunchGame('gra16')">
                 <span class="cat-tag">Wyścigi 3D / Tuning</span>
                 <div class="game-icon-wrap">🏎️</div>
                 <h2>Street Chaos 3D</h2>
                 <p>12 aut, garaż 3D, drift w deszczu, wyścigi uliczne i pościgi policyjne!</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra16.html" class="play-btn" onclick="handleLaunchGame('gra16')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 5. Karcianki -->
-        <a href="gra6.html" class="game-card" data-category="karcianki" data-game-id="gra6" onclick="zliczGre('Karcianki (gra6.html)')">
-            <div>
+        <article class="game-card" data-category="karcianki" data-game-id="gra6" data-title="Karcianki" data-icon="🃏" data-href="gra6.html" data-track="Karcianki (gra6.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra6')">🤍</button>
+            <a href="gra6.html" class="card-top-link" onclick="handleLaunchGame('gra6')">
                 <span class="cat-tag">Karcianki</span>
                 <div class="game-icon-wrap">🃏</div>
                 <h2>Karcianki</h2>
                 <p>Makao, Wojna i Pan 1 na 1 z inteligentnym botem!</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra6.html" class="play-btn" onclick="handleLaunchGame('gra6')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 6. Shark Evolution -->
-        <a href="gra14.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra14" onclick="zliczGre('Shark Evolution (gra14.html)')">
-            <div>
+        <article class="game-card" data-category="zrecznosciowe" data-game-id="gra14" data-title="Shark Evolution" data-icon="🦈" data-href="gra14.html" data-track="Shark Evolution (gra14.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra14')">🤍</button>
+            <a href="gra14.html" class="card-top-link" onclick="handleLaunchGame('gra14')">
                 <span class="cat-tag">Ewolucja / Ocean</span>
                 <div class="game-icon-wrap">🦈</div>
                 <h2>Shark Evolution</h2>
                 <p>Pożeraj ryby, rośnij przez 10 ewolucji i zostań Władcą Oceanu!</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra14.html" class="play-btn" onclick="handleLaunchGame('gra14')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 7. Xanaxar -->
-        <a href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" class="game-card" data-category="inne" data-game-id="gra1" onclick="zliczGre('Xanaxar (Szpital/gra1.html)')">
-            <div>
+        <article class="game-card" data-category="inne" data-game-id="gra1" data-title="Xanaxar" data-icon="💉" data-href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" data-track="Xanaxar (Szpital/gra1.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra1')">🤍</button>
+            <a href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" class="card-top-link" onclick="handleLaunchGame('gra1')">
                 <span class="cat-tag">Horror / Fabuła</span>
                 <div class="game-icon-wrap">💉</div>
                 <h2>Xanaxar</h2>
                 <p>Oddział Ostatniej Igły – przetrwaj nocny dyżur pełen tajemnic!</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="https://hgrzyb01-oss.github.io/Szpital/gra1.html" class="play-btn" onclick="handleLaunchGame('gra1')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 8. Gra 2 -->
-        <a href="gra2.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra2" onclick="zliczGre('Gra 2 (gra2.html)')">
-            <div>
+        <article class="game-card" data-category="zrecznosciowe" data-game-id="gra2" data-title="Gra 2" data-icon="🕹️" data-href="gra2.html" data-track="Gra 2 (gra2.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra2')">🤍</button>
+            <a href="gra2.html" class="card-top-link" onclick="handleLaunchGame('gra2')">
                 <span class="cat-tag">Zręcznościowa</span>
                 <div class="game-icon-wrap">🕹️</div>
                 <h2>Gra 2</h2>
                 <p>Szybka zręcznościówka na refleks i zdobywanie punktów.</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra2.html" class="play-btn" onclick="handleLaunchGame('gra2')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 9. Gra 3 -->
-        <a href="gra3.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra3" onclick="zliczGre('Gra 3 (gra3.html)')">
-            <div>
+        <article class="game-card" data-category="zrecznosciowe" data-game-id="gra3" data-title="Gra 3" data-icon="🎲" data-href="gra3.html" data-track="Gra 3 (gra3.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra3')">🤍</button>
+            <a href="gra3.html" class="card-top-link" onclick="handleLaunchGame('gra3')">
                 <span class="cat-tag">Zręcznościowa</span>
                 <div class="game-icon-wrap">🎲</div>
                 <h2>Gra 3</h2>
                 <p>Klasyczna rozgrywka arcade idealna na kilkuminutową przerwę.</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra3.html" class="play-btn" onclick="handleLaunchGame('gra3')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 10. Gra 4 -->
-        <a href="gra4.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra4" onclick="zliczGre('Gra 4 (gra4.html)')">
-            <div>
+        <article class="game-card" data-category="zrecznosciowe" data-game-id="gra4" data-title="Gra 4" data-icon="🚀" data-href="gra4.html" data-track="Gra 4 (gra4.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra4')">🤍</button>
+            <a href="gra4.html" class="card-top-link" onclick="handleLaunchGame('gra4')">
                 <span class="cat-tag">Zręcznościowa</span>
                 <div class="game-icon-wrap">🚀</div>
                 <h2>Gra 4</h2>
                 <p>Dynamiczne wyzwanie zręcznościowe na ekran dotykowy i klawiaturę.</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra4.html" class="play-btn" onclick="handleLaunchGame('gra4')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 11. Gra 5 -->
-        <a href="gra5.html" class="game-card" data-category="inne" data-game-id="gra5" onclick="zliczGre('Gra 5 (gra5.html)')">
-            <div>
+        <article class="game-card" data-category="inne" data-game-id="gra5" data-title="Gra 5" data-icon="🏆" data-href="gra5.html" data-track="Gra 5 (gra5.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra5')">🤍</button>
+            <a href="gra5.html" class="card-top-link" onclick="handleLaunchGame('gra5')">
                 <span class="cat-tag">Klasyk</span>
                 <div class="game-icon-wrap">🏆</div>
                 <h2>Gra 5</h2>
                 <p>Pobijaj własne rekordy i testuj zręczność w szybkich rundach.</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra5.html" class="play-btn" onclick="handleLaunchGame('gra5')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 12. Kosmiczny Patrol -->
-        <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="game-card" data-category="akcja" data-game-id="gra7" onclick="zliczGre('Kosmiczny Patrol (Space-shooter)')">
-            <div>
+        <article class="game-card" data-category="akcja" data-game-id="gra7" data-title="Kosmiczny Patrol" data-icon="🛸" data-href="https://hgrzyb01-oss.github.io/Space-shooter/" data-track="Kosmiczny Patrol (Space-shooter)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra7')">🤍</button>
+            <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="card-top-link" onclick="handleLaunchGame('gra7')">
                 <span class="cat-tag">Akcja / Kosmos</span>
                 <div class="game-icon-wrap">🛸</div>
                 <h2>Kosmiczny Patrol</h2>
                 <p>Strzelanka kosmiczna z falami wrogów, laserami i ulepszeniami.</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="https://hgrzyb01-oss.github.io/Space-shooter/" class="play-btn" onclick="handleLaunchGame('gra7')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 13. Żabka na Pasach -->
-        <a href="gra8.html" class="game-card" data-category="zrecznosciowe" data-game-id="gra8" onclick="zliczGre('Żabka na Pasach (gra8.html)')">
-            <div>
+        <article class="game-card" data-category="zrecznosciowe" data-game-id="gra8" data-title="Żabka na Pasach" data-icon="🐸" data-href="gra8.html" data-track="Żabka na Pasach (gra8.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra8')">🤍</button>
+            <a href="gra8.html" class="card-top-link" onclick="handleLaunchGame('gra8')">
                 <span class="cat-tag">Zręcznościowa</span>
                 <div class="game-icon-wrap">🐸</div>
                 <h2>Żabka na Pasach</h2>
                 <p>Przeprowadź żabkę przez ruchliwą autostradę i łap bonusowe muchy!</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra8.html" class="play-btn" onclick="handleLaunchGame('gra8')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 14. Nocna Strzelnica -->
-        <a href="gra9.html" class="game-card" data-category="akcja" data-game-id="gra9" onclick="zliczGre('Nocna Strzelnica (gra9.html)')">
-            <div>
+        <article class="game-card" data-category="akcja" data-game-id="gra9" data-title="Nocna Strzelnica" data-icon="🎯" data-href="gra9.html" data-track="Nocna Strzelnica (gra9.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra9')">🤍</button>
+            <a href="gra9.html" class="card-top-link" onclick="handleLaunchGame('gra9')">
                 <span class="cat-tag">Akcja / Celność</span>
                 <div class="game-icon-wrap">🎯</div>
                 <h2>Nocna Strzelnica</h2>
                 <p>Zbijaj cele na czas, nabijaj mnożnik combo i unikaj bomb!</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra9.html" class="play-btn" onclick="handleLaunchGame('gra9')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 15. Neon Arena 3D -->
-        <a href="gra10.html" class="game-card" data-category="akcja" data-game-id="gra10" onclick="zliczGre('Neon Arena 3D (gra10.html)')">
-            <div>
+        <article class="game-card" data-category="akcja" data-game-id="gra10" data-title="Neon Arena 3D" data-icon="🕶️" data-href="gra10.html" data-track="Neon Arena 3D (gra10.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra10')">🤍</button>
+            <a href="gra10.html" class="card-top-link" onclick="handleLaunchGame('gra10')">
                 <span class="cat-tag">Akcja / 3D FPP</span>
                 <div class="game-icon-wrap">🕶️</div>
                 <h2>Neon Arena 3D</h2>
                 <p>Strzelanka FPP w 3D! Fale robotów, bossowie i 3 potężne bronie.</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra10.html" class="play-btn" onclick="handleLaunchGame('gra10')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
 
         <!-- 16. Skoki Narciarskie -->
-        <a href="gra11.html" class="game-card" data-category="strategia" data-game-id="gra11" onclick="zliczGre('Skoki Narciarskie (gra11.html)')">
-            <div>
+        <article class="game-card" data-category="strategia" data-game-id="gra11" data-title="Skoki Narciarskie" data-icon="⛷️" data-href="gra11.html" data-track="Skoki Narciarskie (gra11.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra11')">🤍</button>
+            <a href="gra11.html" class="card-top-link" onclick="handleLaunchGame('gra11')">
                 <span class="cat-tag">Sport / DSJ</span>
                 <div class="game-icon-wrap">⛷️</div>
                 <h2>Skoki Narciarskie</h2>
                 <p>Zakopane, Wisła, Planica i Vikersund! Wybicie, wiatr i lądowanie telemarkiem.</p>
-            </div>
+            </a>
             <div>
-                <div class="rating-box" onclick="event.preventDefault(); event.stopPropagation();"></div>
-                <span class="play-btn">▶ GRAJ</span>
+                <div class="rating-box"></div>
+                <a href="gra11.html" class="play-btn" onclick="handleLaunchGame('gra11')">▶ GRAJ TERAZ</a>
             </div>
-        </a>
+        </article>
     </main>
 
     <footer>
@@ -668,6 +1001,9 @@
     <!-- Prywatny licznik wejść i kliknięć (GoatCounter) -->
     <script data-goatcounter="https://grynakibelek.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <script>
+        // =========================================================
+        // 1. ANALITYKA GOATCOUNTER
+        // =========================================================
         function zliczGre(nazwaGry) {
             if (window.goatcounter && window.goatcounter.count) {
                 window.goatcounter.count({
@@ -678,17 +1014,176 @@
             }
         }
 
-        // === LOSOWANIE GRY ===
+        // =========================================================
+        // 2. CENTRUM GRACZA (ULUBIONE, OSTATNIO GRANE, STATYSTYKI)
+        // =========================================================
+        const PLAYER_HUB_KEY = 'gnk_player_hub_v1';
+        const TOTAL_GAMES_COUNT = document.querySelectorAll('.game-card').length;
+
+        let playerHub = {
+            favorites: [],
+            recent: [],
+            totalPlays: 0,
+            visitedIds: [],
+            hubCollapsed: false
+        };
+
+        try {
+            const rawHub = localStorage.getItem(PLAYER_HUB_KEY);
+            if (rawHub) {
+                const parsed = JSON.parse(rawHub);
+                playerHub = {
+                    favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
+                    recent: Array.isArray(parsed.recent) ? parsed.recent.slice(0, 5) : [],
+                    totalPlays: Number(parsed.totalPlays) || 0,
+                    visitedIds: Array.isArray(parsed.visitedIds) ? parsed.visitedIds : [],
+                    hubCollapsed: Boolean(parsed.hubCollapsed)
+                };
+            }
+        } catch (e) {}
+
+        function savePlayerHub() {
+            try {
+                localStorage.setItem(PLAYER_HUB_KEY, JSON.stringify(playerHub));
+            } catch (e) {}
+        }
+
+        function getGameMeta(gameId) {
+            const card = document.querySelector(`.game-card[data-game-id="${gameId}"]`);
+            if (!card) return null;
+            return {
+                id: gameId,
+                title: card.getAttribute('data-title') || 'Gra',
+                icon: card.getAttribute('data-icon') || '🎮',
+                href: card.getAttribute('data-href') || '#',
+                track: card.getAttribute('data-track') || gameId
+            };
+        }
+
+        function handleLaunchGame(gameId) {
+            const meta = getGameMeta(gameId);
+            if (!meta) return;
+
+            playerHub.totalPlays += 1;
+            if (!playerHub.visitedIds.includes(gameId)) {
+                playerHub.visitedIds.push(gameId);
+            }
+
+            // Ostatnio grane – maks. 5 unikalnych pozycji (najnowsza na górze)
+            playerHub.recent = [gameId, ...playerHub.recent.filter(id => id !== gameId)].slice(0, 5);
+            savePlayerHub();
+            renderPlayerHub();
+
+            zliczGre(meta.track);
+        }
+
+        function toggleFavorite(gameId) {
+            const idx = playerHub.favorites.indexOf(gameId);
+            if (idx === -1) {
+                playerHub.favorites.push(gameId);
+            } else {
+                playerHub.favorites.splice(idx, 1);
+            }
+            savePlayerHub();
+            renderPlayerHub();
+        }
+
+        function togglePlayerHub() {
+            playerHub.hubCollapsed = !playerHub.hubCollapsed;
+            savePlayerHub();
+            applyHubCollapseState();
+        }
+
+        function applyHubCollapseState() {
+            const body = document.getElementById('hubBody');
+            const label = document.getElementById('hubToggleLabel');
+            const btn = document.getElementById('hubToggleBtn');
+            if (playerHub.hubCollapsed) {
+                body.classList.add('collapsed');
+                label.textContent = '▼ Rozwiń';
+                btn.setAttribute('aria-expanded', 'false');
+            } else {
+                body.classList.remove('collapsed');
+                label.textContent = '▲ Zwiń';
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        function renderPlayerHub() {
+            // Aktualizacja ikonek serc na wszystkich kartach
+            document.querySelectorAll('.game-card').forEach(card => {
+                const gameId = card.getAttribute('data-game-id');
+                const favBtn = card.querySelector('.fav-btn');
+                if (!favBtn || !gameId) return;
+                const isFav = playerHub.favorites.includes(gameId);
+                favBtn.textContent = isFav ? '❤️' : '🤍';
+                favBtn.classList.toggle('is-fav', isFav);
+                favBtn.setAttribute('aria-label', isFav ? 'Usuń z ulubionych' : 'Dodaj do ulubionych');
+            });
+
+            // Aktualizacja statystyk
+            document.getElementById('statTotalPlays').textContent = playerHub.totalPlays;
+            document.getElementById('statUniqueGames').textContent = `${playerHub.visitedIds.length} / ${TOTAL_GAMES_COUNT}`;
+            document.getElementById('statFavCount').textContent = playerHub.favorites.length;
+            document.getElementById('hubSummaryPill').textContent =
+                `❤️ ${playerHub.favorites.length} ulubionych • 🎮 ${playerHub.totalPlays} uruchomień`;
+
+            // Lista ulubionych gier
+            const favContainer = document.getElementById('favGamesList');
+            const validFavs = playerHub.favorites.map(getGameMeta).filter(Boolean);
+            if (validFavs.length === 0) {
+                favContainer.innerHTML = `<p class="hub-empty">Kliknij serduszko 🤍 na karcie dowolnej gry, aby zapisać ją w ulubionych.</p>`;
+            } else {
+                favContainer.innerHTML = validFavs.map(g => `
+                    <div class="hub-item">
+                        <div class="hub-item-info">
+                            <span class="hub-item-icon">${g.icon}</span>
+                            <span class="hub-item-name">${g.title}</span>
+                        </div>
+                        <div class="hub-item-actions">
+                            <a href="${g.href}" class="hub-play-mini" onclick="handleLaunchGame('${g.id}')">▶ Graj</a>
+                            <button type="button" class="hub-remove-mini" aria-label="Usuń ${g.title} z ulubionych" onclick="toggleFavorite('${g.id}')">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Lista ostatnio granych (maks. 5)
+            const recentContainer = document.getElementById('recentGamesList');
+            const validRecent = playerHub.recent.map(getGameMeta).filter(Boolean).slice(0, 5);
+            if (validRecent.length === 0) {
+                recentContainer.innerHTML = `<p class="hub-empty">Nie uruchomiono jeszcze żadnej gry. Wybierz tytuł z listy poniżej!</p>`;
+            } else {
+                recentContainer.innerHTML = validRecent.map(g => `
+                    <div class="hub-item">
+                        <div class="hub-item-info">
+                            <span class="hub-item-icon">${g.icon}</span>
+                            <span class="hub-item-name">${g.title}</span>
+                        </div>
+                        <div class="hub-item-actions">
+                            <a href="${g.href}" class="hub-play-mini" onclick="handleLaunchGame('${g.id}')">▶ Wróć</a>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // =========================================================
+        // 3. LOSOWANIE GRY (Z ZAPISANIEM DO CENTRUM GRACZA)
+        // =========================================================
         function losujGre() {
             const cards = Array.from(document.querySelectorAll('.game-card'));
             if (!cards.length) return;
             const chosen = cards[Math.floor(Math.random() * cards.length)];
-            const title = chosen.querySelector('h2')?.textContent || 'Losowa gra';
-            zliczGre('Losuj gre -> ' + title);
-            window.location.href = chosen.getAttribute('href');
+            const gameId = chosen.getAttribute('data-game-id');
+            const href = chosen.getAttribute('data-href');
+            if (gameId) handleLaunchGame(gameId);
+            window.location.href = href;
         }
 
-        // === FILTROWANIE KATEGORII ===
+        // =========================================================
+        // 4. FILTROWANIE KATEGORII
+        // =========================================================
         function filtrujKategorie(kat, kliknietyBtn) {
             document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
             if (kliknietyBtn) kliknietyBtn.classList.add('active');
@@ -703,9 +1198,14 @@
             });
         }
 
-        // === SYSTEM OCEN 1-5 GWIAZDEK (LOCALSTORAGE) ===
+        // =========================================================
+        // 5. SYSTEM OCEN 1-5 GWIAZDEK (LOCALSTORAGE)
+        // =========================================================
         const STORAGE_KEY = 'gnk_game_ratings_v1';
-        let savedRatings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        let savedRatings = {};
+        try {
+            savedRatings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch (e) {}
 
         function renderAllRatings() {
             document.querySelectorAll('.game-card').forEach(card => {
@@ -726,7 +1226,9 @@
 
         function ocenGre(gameId, stars) {
             savedRatings[gameId] = stars;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(savedRatings));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedRatings));
+            } catch (e) {}
             renderAllRatings();
 
             if (window.goatcounter && window.goatcounter.count) {
@@ -738,6 +1240,8 @@
             }
         }
 
+        applyHubCollapseState();
+        renderPlayerHub();
         renderAllRatings();
     </script>
 
