@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gry Na Kibelek 🚽 – Darmowe gry na telefon w przeglądarce</title>
-    <meta name="description" content="Darmowe gry przeglądarkowe 2D i 3D na telefon Android, iOS oraz komputer bez instalowania i bez reklam. Wyścigi 3D, Tower Defense 3D, strzelanki, survival, karcianki i zręcznościówki!">
-    <meta name="theme-color" content="#0f1218">
+    <title>Gry Na Kibelek 🎄 – Christmas Edition | Darmowe gry w przeglądarce</title>
+    <meta name="description" content="Darmowe gry przeglądarkowe 2D i 3D na telefon Android, iOS oraz komputer bez instalowania i bez reklam. Świąteczna Edycja Gry Na Kibelek!">
+    <meta name="theme-color" content="#0b1814">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Gry Na Kibelek">
     <link rel="manifest" href="manifest.json">
-    <meta property="og:title" content="Gry Na Kibelek 🚽 – Darmowe gry na telefon bez pobierania">
+    <meta property="og:title" content="Gry Na Kibelek 🎄 – Christmas Edition">
     <meta property="og:description" content="17 darmowych gier 2D i 3D gotowych do odpalenia w przeglądarce w 2 sekundy. Zero reklam, zero instalacji!">
     <meta property="og:type" content="website">
     <style>
@@ -33,6 +33,9 @@
             --star-empty: #475569;
             --star-filled: #f59e0b;
             --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.32);
+            --xmas-gold: #fbbf24;
+            --xmas-red: #dc2626;
+            --xmas-green: #15803d;
         }
 
         body.light-theme {
@@ -56,10 +59,54 @@
             --shadow-card: 0 6px 18px rgba(15, 23, 42, 0.08);
         }
 
+        /* =========================================================
+           MOTYW ŚWIĄTECZNY: CHRISTMAS EDITION
+           ========================================================= */
+        body.xmas-mode:not(.light-theme) {
+            --bg-app: #08120e;
+            --bg-sidebar: #0d1c16;
+            --bg-surface: #12261e;
+            --bg-surface-hover: #183329;
+            --bg-input: #0b1914;
+            --border-subtle: #234739;
+            --border-strong: #d97706;
+            --accent-primary: #dc2626;
+            --accent-primary-hover: #b91c1c;
+            --accent-soft: rgba(220, 38, 38, 0.18);
+            --accent-text: #fbbf24;
+            --neon-cyan: #fbbf24;
+            --shadow-card: 0 8px 22px rgba(0, 0, 0, 0.45);
+        }
+
+        body.xmas-mode.light-theme {
+            --bg-app: #f4fbf7;
+            --bg-sidebar: #ffffff;
+            --bg-surface: #ffffff;
+            --bg-surface-hover: #fef2f2;
+            --border-subtle: #bbf7d0;
+            --border-strong: #dc2626;
+            --accent-primary: #dc2626;
+            --accent-primary-hover: #b91c1c;
+            --accent-soft: #fee2e2;
+            --accent-text: #b91c1c;
+            --neon-cyan: #15803d;
+        }
+
         body.light-theme .daily-card {
             background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
             border: 2px solid #0284c7;
             box-shadow: 0 8px 24px rgba(2, 132, 199, 0.14);
+        }
+
+        body.xmas-mode .daily-card {
+            background: linear-gradient(135deg, #132a21 0%, #261216 100%);
+            border: 1.5px solid #fbbf24;
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.18);
+        }
+
+        body.xmas-mode.light-theme .daily-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+            border: 2px solid #dc2626;
         }
 
         body.light-theme .mobile-bottom-nav {
@@ -86,7 +133,7 @@
             color: var(--text-main);
             min-height: 100vh;
             overflow-x: hidden;
-            transition: background-color 0.2s ease, color 0.2s ease;
+            transition: background-color 0.25s ease, color 0.25s ease;
             padding-bottom: 72px;
         }
 
@@ -94,12 +141,161 @@
             body { padding-bottom: 0; }
         }
 
+        /* =========================================================
+           DEKORACJE ŚWIĄTECZNE W TLE (CANVAS ŚNIEG, LAMPKI, SANIE, CHOINKA)
+           ========================================================= */
+        #xmasSnowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 7500;
+            display: none;
+        }
+
+        body.xmas-mode #xmasSnowCanvas {
+            display: block;
+        }
+
+        .xmas-lights-wire {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 24px;
+            pointer-events: none;
+            z-index: 8500;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding: 0 8px;
+            overflow: hidden;
+        }
+
+        body.xmas-mode .xmas-lights-wire {
+            display: flex;
+        }
+
+        .xmas-lights-wire::before {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(148, 163, 184, 0.35);
+        }
+
+        .xmas-bulb {
+            width: 10px;
+            height: 15px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            margin-top: 3px;
+            position: relative;
+            animation: xmasBulbGlow 1.8s infinite alternate ease-in-out;
+        }
+
+        .xmas-bulb::before {
+            content: "";
+            position: absolute;
+            top: -3px;
+            left: 2px;
+            width: 6px;
+            height: 4px;
+            background: #334155;
+            border-radius: 2px;
+        }
+
+        .xmas-bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 2px 10px #ef4444; animation-delay: 0s; }
+        .xmas-bulb:nth-child(4n+2) { background: #fbbf24; box-shadow: 0 2px 10px #fbbf24; animation-delay: 0.45s; }
+        .xmas-bulb:nth-child(4n+3) { background: #10b981; box-shadow: 0 2px 10px #10b981; animation-delay: 0.9s; }
+        .xmas-bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 2px 10px #38bdf8; animation-delay: 1.35s; }
+
+        @keyframes xmasBulbGlow {
+            0% { opacity: 0.42; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.06); }
+        }
+
+        .xmas-sleigh-runner {
+            display: none;
+            position: fixed;
+            top: 44px;
+            left: -260px;
+            z-index: 7600;
+            pointer-events: none;
+            font-size: 1.45rem;
+            filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.55));
+            white-space: nowrap;
+        }
+
+        body.xmas-mode .xmas-sleigh-runner.fly {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            animation: sleighFlyAcross 9.5s linear forwards;
+        }
+
+        .xmas-sleigh-trail {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #fbbf24;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        @keyframes sleighFlyAcross {
+            0% { transform: translateX(0) translateY(0); opacity: 0; }
+            8% { opacity: 1; }
+            50% { transform: translateX(calc(50vw + 130px)) translateY(-14px); }
+            92% { opacity: 1; }
+            100% { transform: translateX(calc(100vw + 320px)) translateY(6px); opacity: 0; }
+        }
+
+        .xmas-corner-tree {
+            display: none;
+            position: fixed;
+            right: 12px;
+            bottom: 68px;
+            z-index: 7400;
+            pointer-events: none;
+            font-size: 2.3rem;
+            filter: drop-shadow(0 6px 14px rgba(16, 185, 129, 0.45));
+            animation: cornerTreeFloat 3s ease-in-out infinite alternate;
+        }
+
+        @media (min-width: 960px) {
+            .xmas-corner-tree {
+                bottom: 14px;
+                right: 16px;
+                font-size: 2.7rem;
+            }
+        }
+
+        body.xmas-mode .xmas-corner-tree {
+            display: block;
+        }
+
+        @keyframes cornerTreeFloat {
+            from { transform: translateY(0) rotate(-2deg); }
+            to { transform: translateY(-4px) rotate(2deg); }
+        }
+
+        .xmas-only { display: none; }
+        body.xmas-mode .xmas-only { display: block; }
+        body.xmas-mode .xmas-only-flex { display: flex; }
+        body.xmas-mode .xmas-only-inline { display: inline-flex; }
+
         .app-shell {
             display: grid;
             grid-template-columns: 1fr;
             min-height: 100vh;
             max-width: 1520px;
             margin: 0 auto;
+            position: relative;
+            z-index: 2;
         }
 
         @media (min-width: 960px) {
@@ -115,7 +311,7 @@
             display: none;
             background-color: var(--bg-sidebar);
             border-right: 1px solid var(--border-subtle);
-            padding: 20px 14px;
+            padding: 24px 14px 20px;
             flex-direction: column;
             justify-content: space-between;
             position: sticky;
@@ -134,21 +330,41 @@
             gap: 10px;
             padding: 4px 8px 18px;
             border-bottom: 1px solid var(--border-subtle);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             text-decoration: none;
             color: var(--text-main);
+            position: relative;
         }
 
         .brand-logo-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
             background: linear-gradient(135deg, #2563eb, #38bdf8);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.35rem;
             flex-shrink: 0;
+            position: relative;
+        }
+
+        body.xmas-mode .brand-logo-icon {
+            background: linear-gradient(135deg, #dc2626, #15803d);
+            border: 1.5px solid #fbbf24;
+        }
+
+        .logo-santa-hat {
+            display: none;
+            position: absolute;
+            top: -11px;
+            right: -7px;
+            font-size: 1.05rem;
+            transform: rotate(18deg);
+        }
+
+        body.xmas-mode .logo-santa-hat {
+            display: block;
         }
 
         .brand-logo-text strong {
@@ -162,6 +378,10 @@
             font-size: 0.72rem;
             color: var(--text-muted);
             font-weight: 600;
+        }
+
+        body.xmas-mode .brand-logo-text span {
+            color: #fbbf24;
         }
 
         .nav-group-label {
@@ -185,7 +405,7 @@
             border: 1px solid transparent;
             background: transparent;
             color: var(--text-desc);
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             font-weight: 700;
             cursor: pointer;
             text-align: left;
@@ -201,7 +421,7 @@
 
         .side-nav-btn.active {
             background-color: var(--accent-soft);
-            border-color: rgba(56, 189, 248, 0.35);
+            border-color: rgba(251, 191, 36, 0.35);
             color: var(--accent-text);
         }
 
@@ -228,6 +448,28 @@
             font-size: 0.64rem;
         }
 
+        .xmas-toggle-side-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.22), rgba(21, 128, 61, 0.22));
+            color: var(--text-main);
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.12s ease;
+        }
+
+        .xmas-toggle-side-btn:hover {
+            transform: scale(1.02);
+        }
+
         .theme-segmented {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -236,7 +478,7 @@
             border: 1px solid var(--border-subtle);
             border-radius: 10px;
             padding: 4px;
-            margin-top: 14px;
+            margin-top: 8px;
         }
 
         .theme-seg-btn {
@@ -261,12 +503,12 @@
            ŚRODKOWA KOLUMNA GŁÓWNA
            ========================================================= */
         .main-workspace {
-            padding: 14px 14px 28px;
+            padding: 18px 14px 28px;
             min-width: 0;
         }
 
         @media (min-width: 960px) {
-            .main-workspace { padding: 18px 22px 32px; }
+            .main-workspace { padding: 22px 22px 32px; }
         }
 
         .topbar {
@@ -284,6 +526,7 @@
             justify-content: space-between;
             width: 100%;
             margin-bottom: 4px;
+            gap: 6px;
         }
 
         @media (min-width: 960px) {
@@ -293,16 +536,16 @@
         .mobile-brand-title {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 1.15rem;
+            gap: 6px;
+            font-size: 1.08rem;
             font-weight: 900;
             color: var(--text-main);
         }
 
         .search-wrap {
             position: relative;
-            flex: 1 1 240px;
-            max-width: 440px;
+            flex: 1 1 220px;
+            max-width: 420px;
         }
 
         .search-icon {
@@ -351,7 +594,7 @@
         .topbar-right {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             flex-wrap: wrap;
         }
 
@@ -383,13 +626,13 @@
         .top-icon-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             background-color: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             color: var(--text-main);
             border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 0.8rem;
+            padding: 8px 11px;
+            font-size: 0.78rem;
             font-weight: 800;
             cursor: pointer;
             text-decoration: none;
@@ -419,6 +662,149 @@
         }
 
         .pwa-install-btn.visible { display: inline-flex; }
+
+        /* =========================================================
+           BANER ŚWIĄTECZNY: ODLICZANIE DO WIGILII + PREZENT + GRA DNIA
+           ========================================================= */
+        .xmas-event-banner {
+            display: none;
+            background: linear-gradient(135deg, #163327 0%, #3b1219 55%, #183428 100%);
+            border: 1.5px solid #fbbf24;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.xmas-mode .xmas-event-banner {
+            display: block;
+        }
+
+        .xmas-banner-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            align-items: center;
+        }
+
+        @media (min-width: 820px) {
+            .xmas-banner-grid {
+                grid-template-columns: 1.15fr 1fr auto;
+            }
+        }
+
+        .xmas-countdown-box {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .xmas-event-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #111827;
+            background: linear-gradient(90deg, #fbbf24, #fde68a);
+            padding: 3px 10px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+
+        .xmas-countdown-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 2px;
+        }
+
+        .xmas-countdown-timer {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fde68a;
+        }
+
+        .xmas-game-of-day-box {
+            background: rgba(8, 18, 14, 0.55);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 12px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .xmas-gotd-info {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .xmas-gotd-lbl {
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #fbbf24;
+        }
+
+        .xmas-gotd-name {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .xmas-gotd-play {
+            text-decoration: none;
+            background: #15803d;
+            border: 1px solid #4ade80;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 6px 11px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .xmas-gift-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .xmas-gift-btn {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border: 2px solid #fef3c7;
+            color: #111827;
+            font-weight: 900;
+            font-size: 0.82rem;
+            padding: 11px 15px;
+            border-radius: 11px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(251, 191, 36, 0.35);
+            transition: transform 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .xmas-gift-btn:hover {
+            transform: scale(1.03);
+        }
+
+        .xmas-gift-btn.claimed {
+            background: rgba(21, 128, 61, 0.35);
+            border-color: #4ade80;
+            color: #bbf7d0;
+            box-shadow: none;
+        }
 
         /* =========================================================
            WYZWANIE DNIA
@@ -549,6 +935,10 @@
             transition: width 0.35s ease;
         }
 
+        body.xmas-mode .daily-progress-fill {
+            background: linear-gradient(90deg, #dc2626, #fbbf24);
+        }
+
         .daily-progress-fill.is-done {
             background: linear-gradient(90deg, #059669, #10b981);
         }
@@ -568,11 +958,15 @@
             text-decoration: none;
             padding: 11px 14px;
             border-radius: 10px;
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover));
             color: #ffffff;
             font-weight: 900;
             font-size: 0.82rem;
             text-transform: uppercase;
+        }
+
+        body.xmas-mode .daily-start-btn {
+            border: 1px solid rgba(251, 191, 36, 0.55);
         }
 
         .daily-confirm-btn {
@@ -743,7 +1137,7 @@
         }
 
         @media (min-width: 740px) {
-            .badges-grid { grid-template-columns: repeat(5, 1fr); }
+            .badges-grid { grid-template-columns: repeat(6, 1fr); }
         }
 
         .badge-card {
@@ -882,7 +1276,7 @@
         }
 
         /* =========================================================
-           SIATKA KART GIER + STATYSTYKI ONLINE + KOMENTARZE
+           SIATKA KART GIER + ŚWIĄTECZNE AKCENTY KART
            ========================================================= */
         #menu-screen.games-grid {
             display: grid;
@@ -922,6 +1316,10 @@
             transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
         }
 
+        body.xmas-mode .game-card {
+            border-color: rgba(251, 191, 36, 0.28);
+        }
+
         .game-card:hover {
             transform: translateY(-3px);
             border-color: var(--border-strong);
@@ -950,6 +1348,17 @@
             position: absolute;
             inset: 0;
             background: radial-gradient(circle at top right, rgba(255,255,255,0.16), transparent 65%);
+            pointer-events: none;
+        }
+
+        body.xmas-mode .card-cover::before {
+            content: "❄️";
+            position: absolute;
+            bottom: 7px;
+            left: 8px;
+            font-size: 0.85rem;
+            opacity: 0.72;
+            z-index: 2;
             pointer-events: none;
         }
 
@@ -1126,6 +1535,10 @@
             transition: background-color 0.15s ease;
         }
 
+        body.xmas-mode .play-btn {
+            border: 1px solid rgba(251, 191, 36, 0.45);
+        }
+
         .play-btn:hover { background-color: var(--accent-primary-hover); }
 
         .comment-open-btn {
@@ -1198,7 +1611,7 @@
             display: none;
             background-color: var(--bg-sidebar);
             border-left: 1px solid var(--border-subtle);
-            padding: 20px 16px;
+            padding: 24px 16px 20px;
             position: sticky;
             top: 0;
             height: 100vh;
@@ -1337,7 +1750,220 @@
         .mb-nav-btn.active { color: var(--accent-text); }
 
         /* =========================================================
-           MODALE (NOWOŚCI + KOMENTARZE DO GIER)
+           ŚWIĄTECZNY POPUP POWITALNY
+           ========================================================= */
+        .xmas-welcome-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 12, 9, 0.84);
+            backdrop-filter: blur(8px);
+            z-index: 11000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: xmasBackdropFade 0.35s ease;
+        }
+
+        .xmas-welcome-backdrop.open {
+            display: flex;
+        }
+
+        @keyframes xmasBackdropFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .xmas-welcome-card {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            background: radial-gradient(circle at top, #173c2e 0%, #0d1f18 55%, #241015 100%);
+            border: 2.5px solid #fbbf24;
+            border-radius: 24px;
+            padding: 24px 20px 22px;
+            text-align: center;
+            color: #ffffff;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.7), 0 0 36px rgba(251, 191, 36, 0.3);
+            overflow: hidden;
+            animation: xmasPopupZoom 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        @keyframes xmasPopupZoom {
+            0% { opacity: 0; transform: scale(0.82) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .xmas-popup-snow-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(2px 2px at 15% 20%, rgba(255,255,255,0.8) 50%, transparent 100%),
+                radial-gradient(2.5px 2.5px at 35% 70%, rgba(255,255,255,0.7) 50%, transparent 100%),
+                radial-gradient(2px 2px at 65% 30%, rgba(255,255,255,0.85) 50%, transparent 100%),
+                radial-gradient(3px 3px at 85% 60%, rgba(255,255,255,0.65) 50%, transparent 100%),
+                radial-gradient(2px 2px at 50% 15%, rgba(251,191,36,0.75) 50%, transparent 100%);
+            background-size: 220px 220px;
+            animation: popupSnowDrift 8s linear infinite;
+            opacity: 0.75;
+        }
+
+        @keyframes popupSnowDrift {
+            from { background-position: 0 0; }
+            to { background-position: 40px 220px; }
+        }
+
+        .xmas-popup-top-controls {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .xmas-sound-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .xmas-popup-close-x {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(220, 38, 38, 0.85);
+            border: 1.5px solid #fbbf24;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .xmas-stage-scene {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 14px;
+            margin: 6px auto 14px;
+            padding: 10px 12px 6px;
+            background: rgba(7, 17, 13, 0.48);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            border-radius: 18px;
+        }
+
+        .xmas-tree-svg {
+            width: 112px;
+            height: 126px;
+            flex-shrink: 0;
+        }
+
+        .tree-star-spin {
+            transform-origin: 60px 16px;
+            animation: starPulse 1.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes starPulse {
+            from { transform: scale(0.92); filter: drop-shadow(0 0 4px #fbbf24); }
+            to { transform: scale(1.12); filter: drop-shadow(0 0 12px #fde047); }
+        }
+
+        .tree-light-dot {
+            animation: treeLampBlink 1.2s infinite alternate;
+        }
+        .tree-light-dot:nth-child(2n) { animation-delay: 0.4s; }
+        .tree-light-dot:nth-child(3n) { animation-delay: 0.8s; }
+
+        @keyframes treeLampBlink {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        .santa-character-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .santa-figure {
+            position: relative;
+            font-size: 4rem;
+            line-height: 1;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+        }
+
+        .santa-waving-hand {
+            display: inline-block;
+            font-size: 2rem;
+            transform-origin: 70% 80%;
+            animation: santaWaveHand 0.9s ease-in-out infinite alternate;
+            margin-left: -6px;
+        }
+
+        @keyframes santaWaveHand {
+            0% { transform: rotate(-16deg); }
+            100% { transform: rotate(26deg); }
+        }
+
+        .xmas-gifts-row {
+            display: flex;
+            gap: 6px;
+            font-size: 1.55rem;
+            margin-top: 6px;
+        }
+
+        .xmas-welcome-title {
+            position: relative;
+            z-index: 2;
+            font-size: 1.32rem;
+            font-weight: 900;
+            line-height: 1.25;
+            color: #fde68a;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+            margin-bottom: 8px;
+        }
+
+        .xmas-welcome-sub {
+            position: relative;
+            z-index: 2;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 18px;
+        }
+
+        .xmas-start-play-btn {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 2px solid #fef08a;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.48);
+            transition: transform 0.15s ease;
+        }
+
+        .xmas-start-play-btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* =========================================================
+           MODALE (NOWOŚCI, KOMENTARZE, PREZENT ŚWIĄTECZNY)
            ========================================================= */
         .gnk-modal-backdrop {
             display: none;
@@ -1511,7 +2137,7 @@
 
         .xp-float-toast {
             position: fixed;
-            top: 20px;
+            top: 26px;
             left: 50%;
             transform: translateX(-50%) translateY(-20px);
             background: linear-gradient(135deg, #10b981, #059669);
@@ -1520,10 +2146,12 @@
             font-size: 0.88rem;
             padding: 10px 18px;
             border-radius: 999px;
-            z-index: 10005;
+            z-index: 12000;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease, transform 0.35s ease;
+            text-align: center;
+            max-width: 92vw;
         }
 
         .xp-float-toast.show {
@@ -1538,13 +2166,129 @@
             text-align: center;
             font-size: 0.78rem;
             color: var(--text-muted);
-            line-height: 1.5;
+            line-height: 1.6;
+        }
+
+        .hidden-snowman-btn {
+            display: none;
+            background: none;
+            border: 1px dashed rgba(251, 191, 36, 0.35);
+            border-radius: 8px;
+            padding: 2px 8px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            margin-left: 6px;
+            transition: transform 0.2s ease;
+        }
+
+        body.xmas-mode .hidden-snowman-btn {
+            display: inline-block;
+        }
+
+        .hidden-snowman-btn:hover {
+            transform: scale(1.25) rotate(10deg);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .xmas-bulb,
+            .xmas-sleigh-runner,
+            .xmas-corner-tree,
+            .xmas-popup-snow-layer,
+            .tree-star-spin,
+            .tree-light-dot,
+            .santa-waving-hand {
+                animation: none !important;
+            }
+            #xmasSnowCanvas {
+                display: none !important;
+            }
         }
     </style>
 </head>
-<body>
+<body class="xmas-mode">
+
+    <!-- ŚWIĄTECZNY ŚNIEG (CANVAS), LAMPKI, SANIE I CHOINKA W ROGU -->
+    <canvas id="xmasSnowCanvas" aria-hidden="true"></canvas>
+
+    <div class="xmas-lights-wire" aria-hidden="true">
+        <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+        <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+        <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+        <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+        <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+    </div>
+
+    <div id="xmasSleighRunner" class="xmas-sleigh-runner" aria-hidden="true">
+        <span>🦌🦌🛷🎅</span>
+        <span class="xmas-sleigh-trail">HO HO HO!</span>
+    </div>
+
+    <div class="xmas-corner-tree" aria-hidden="true" title="Wesołych Świąt!">🎄</div>
 
     <div id="xpFloatToast" class="xp-float-toast" role="status" aria-live="polite"></div>
+
+    <!-- ŚWIĄTECZNY POPUP POWITALNY -->
+    <div id="xmasWelcomeModal" class="xmas-welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="xmasWelcomeTitle" onclick="if(event.target === this) closeXmasWelcome()">
+        <div class="xmas-welcome-card">
+            <div class="xmas-popup-snow-layer"></div>
+
+            <div class="xmas-popup-top-controls">
+                <button type="button" id="xmasSoundToggleBtn" class="xmas-sound-btn" onclick="toggleXmasMusic()">🔊 Włącz kolędę</button>
+                <button type="button" class="xmas-popup-close-x" aria-label="Zamknij" onclick="closeXmasWelcome()">✕</button>
+            </div>
+
+            <div class="xmas-stage-scene">
+                <!-- Animowana choinka SVG -->
+                <svg class="xmas-tree-svg" viewBox="0 0 120 135" aria-hidden="true">
+                    <rect x="52" y="108" width="16" height="20" rx="3" fill="#78350f"/>
+                    <polygon points="60,22 22,64 98,64" fill="#15803d"/>
+                    <polygon points="60,42 16,88 104,88" fill="#166534"/>
+                    <polygon points="60,64 10,112 110,112" fill="#14532d"/>
+                    <polygon class="tree-star-spin" points="60,4 64,13 74,14 66,20 69,30 60,24 51,30 54,20 46,14 56,13" fill="#fbbf24"/>
+                    <circle class="tree-light-dot" cx="48" cy="52" r="4" fill="#ef4444"/>
+                    <circle class="tree-light-dot" cx="72" cy="54" r="4" fill="#fbbf24"/>
+                    <circle class="tree-light-dot" cx="38" cy="76" r="4.5" fill="#38bdf8"/>
+                    <circle class="tree-light-dot" cx="62" cy="74" r="4.5" fill="#ef4444"/>
+                    <circle class="tree-light-dot" cx="84" cy="78" r="4.5" fill="#fbbf24"/>
+                    <circle class="tree-light-dot" cx="30" cy="100" r="5" fill="#fbbf24"/>
+                    <circle class="tree-light-dot" cx="54" cy="98" r="5" fill="#38bdf8"/>
+                    <circle class="tree-light-dot" cx="78" cy="101" r="5" fill="#ef4444"/>
+                    <circle class="tree-light-dot" cx="94" cy="102" r="4" fill="#4ade80"/>
+                </svg>
+
+                <!-- Machający Święty Mikołaj + Prezenty -->
+                <div class="santa-character-box">
+                    <div class="santa-figure">
+                        🎅<span class="santa-waving-hand">👋</span>
+                    </div>
+                    <div class="xmas-gifts-row">
+                        <span>🎁</span><span>🎀</span><span>🎁</span>
+                    </div>
+                </div>
+            </div>
+
+            <h2 id="xmasWelcomeTitle" class="xmas-welcome-title">HO HO HO! Witaj w Gry Na Kibelek – Świąteczna Edycja!</h2>
+            <p class="xmas-welcome-sub">Mikołaj przyniósł Ci trochę rozrywki!</p>
+
+            <button type="button" class="xmas-start-play-btn" onclick="startXmasFun()">🎮 ZACZYNAMY ZABAWĘ!</button>
+        </div>
+    </div>
+
+    <!-- MODAL NIESPODZIANKI (PREZENT / UKRYTY BAŁWAN) -->
+    <div id="xmasSurpriseModal" class="gnk-modal-backdrop" onclick="if(event.target === this) closeXmasSurpriseModal()">
+        <div class="gnk-modal-card" style="border: 2px solid #fbbf24;">
+            <div class="gnk-modal-header">
+                <h3 id="xmasSurpriseTitle">🎁 Świąteczny Prezent!</h3>
+                <button type="button" class="gnk-close-btn" onclick="closeXmasSurpriseModal()">✕</button>
+            </div>
+            <div class="gnk-modal-body" style="text-align:center; padding: 18px 16px;">
+                <div id="xmasSurpriseEmoji" style="font-size:3.4rem; margin-bottom:6px;">🎁</div>
+                <h4 id="xmasSurpriseHeading" style="font-size:1.05rem; font-weight:900; color:#fbbf24; margin-bottom:6px;">Niespodzianka od Mikołaja!</h4>
+                <p id="xmasSurpriseDesc" style="font-size:0.86rem; color:var(--text-desc); line-height:1.45; margin-bottom:14px;"></p>
+                <button type="button" class="comment-submit-btn" style="width:100%; padding:11px;" onclick="closeXmasSurpriseModal()">🎄 Super, wracam do gry!</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL KOMENTARZY DLA KONKRETNEJ GRY -->
     <div id="gnk-comments-modal" class="gnk-modal-backdrop" onclick="if(event.target === this) closeCommentsModal()">
@@ -1580,19 +2324,19 @@
             <div class="gnk-modal-body">
                 <div class="gnk-news-item gnk-highlight">
                     <div class="gnk-news-meta">
-                        <span class="gnk-tag gnk-tag-new">KOMENTARZE LIVE</span>
-                        <span class="gnk-date">11.12.2026</span>
+                        <span class="gnk-tag gnk-tag-new">CHRISTMAS EDITION</span>
+                        <span class="gnk-date">Grudzień 2026</span>
                     </div>
-                    <h4>💬 Komentarze graczy pod każdą grą!</h4>
-                    <p>Kliknij ikonę 💬 na karcie dowolnej gry, aby napisać opinię lub pochwalić się rekordem.</p>
+                    <h4>🎄 Świąteczny Event na Gry Na Kibelek!</h4>
+                    <p>Odbieraj codzienne prezenty, odliczaj dni do Wigilii, szukaj ukrytego bałwanka i zdobywaj świąteczną odznakę!</p>
                 </div>
                 <div class="gnk-news-item">
                     <div class="gnk-news-meta">
-                        <span class="gnk-tag gnk-tag-new">NOWA GRA 3D</span>
+                        <span class="gnk-tag gnk-tag-new">KOMENTARZE LIVE</span>
                         <span class="gnk-date">11.12.2026</span>
                     </div>
-                    <h4>🚽 Toilet Apocalypse: Last Defense!</h4>
-                    <p>Nowy izometryczny Tower Defense 3D! Broń stacji badawczej TOILET-01 przed mutantami i Bio Tytanami.</p>
+                    <h4>💬 Komentarze i ranking online pod każdą grą!</h4>
+                    <p>Kliknij ikonę 💬 na karcie dowolnej gry, aby napisać opinię lub pochwalić się rekordem.</p>
                 </div>
                 <div class="gnk-news-item">
                     <div class="gnk-news-meta">
@@ -1613,10 +2357,13 @@
         <aside class="left-sidebar" aria-label="Menu główne">
             <div>
                 <a href="index.html" class="brand-logo">
-                    <div class="brand-logo-icon">🚽</div>
+                    <div class="brand-logo-icon">
+                        🚽
+                        <span class="logo-santa-hat">🎅</span>
+                    </div>
                     <div class="brand-logo-text">
                         <strong>GryNaKibelek</strong>
-                        <span>Launcher 2D & 3D</span>
+                        <span id="brandSubLabel">🎄 Christmas Edition</span>
                     </div>
                 </a>
 
@@ -1655,7 +2402,10 @@
             </div>
 
             <div>
-                <div class="nav-group-label">Wygląd interfejsu</div>
+                <div class="nav-group-label">Klimat i Wygląd</div>
+                <button type="button" class="xmas-toggle-side-btn" id="xmasToggleSideBtn" onclick="toggleXmasMode()">
+                    🎄 Wyłącz świąteczny klimat
+                </button>
                 <div class="theme-segmented">
                     <button type="button" class="theme-seg-btn" id="btnLightSeg" onclick="setThemeMode('light')">☀️ Jasny</button>
                     <button type="button" class="theme-seg-btn active" id="btnDarkSeg" onclick="setThemeMode('dark')">🌙 Ciemny</button>
@@ -1668,9 +2418,9 @@
              ========================================================= -->
         <div class="main-workspace">
             <div class="mobile-brand-row">
-                <div class="mobile-brand-title"><span>🚽</span><span>Gry Na Kibelek</span></div>
-                <div style="display:flex; gap:6px;">
-                    <button type="button" class="top-icon-btn" onclick="gnkOpenNews()">🔥 Nowości</button>
+                <div class="mobile-brand-title"><span id="mobileLogoIcon">🎄</span><span>Gry Na Kibelek</span></div>
+                <div style="display:flex; gap:5px;">
+                    <button type="button" class="top-icon-btn" id="xmasToggleMobileBtn" onclick="toggleXmasMode()">🎄 Wyłącz święta</button>
                     <button type="button" class="top-icon-btn" id="mobileThemeBtn" onclick="toggleTheme()">☀️</button>
                 </div>
             </div>
@@ -1692,6 +2442,32 @@
                     <button type="button" class="top-icon-btn pwa-install-btn" id="pwaInstallBtn" onclick="installPWA()">📲 Instaluj</button>
                 </div>
             </div>
+
+            <!-- ŚWIĄTECZNY BANER EVENTOWY -->
+            <section class="xmas-event-banner" aria-label="Wydarzenie świąteczne">
+                <div class="xmas-banner-grid">
+                    <div class="xmas-countdown-box">
+                        <span class="xmas-event-tag">🎄 CHRISTMAS EDITION 2026</span>
+                        <div class="xmas-countdown-title" id="xmasCountdownHeading">🎅 Do Wigilii pozostało: ...</div>
+                        <div class="xmas-countdown-timer" id="xmasCountdownSub">Odbierz codzienny prezent od Mikołaja i zagraj w Świąteczną Grę Dnia!</div>
+                    </div>
+
+                    <div class="xmas-game-of-day-box">
+                        <div class="xmas-gotd-info">
+                            <span style="font-size:1.7rem;" id="xmasGotdIcon">🎈</span>
+                            <div style="min-width:0;">
+                                <div class="xmas-gotd-lbl">⭐ Świąteczna Gra Dnia</div>
+                                <div class="xmas-gotd-name" id="xmasGotdTitle">Balloon Shooter</div>
+                            </div>
+                        </div>
+                        <a href="gra13.html" id="xmasGotdLink" class="xmas-gotd-play" onclick="launchXmasGotd()">▶ GRAJ</a>
+                    </div>
+
+                    <div class="xmas-gift-actions">
+                        <button type="button" id="xmasClaimGiftBtn" class="xmas-gift-btn" onclick="claimXmasGift()">🎁 Odbierz prezent</button>
+                    </div>
+                </div>
+            </section>
 
             <!-- WYZWANIE DNIA -->
             <section class="daily-card" id="dailyChallengeCard" aria-label="Wyzwanie Dnia">
@@ -1770,7 +2546,7 @@
                     </div>
 
                     <div class="hub-subpanel" id="badgesSubpanel">
-                        <h3>🏅 Odznaki za wyzwania</h3>
+                        <h3>🏅 Odznaki gracza</h3>
                         <div class="badges-grid" id="badgesGrid"></div>
                     </div>
 
@@ -2298,7 +3074,10 @@
                 <p style="margin-bottom: 4px;">
                     <strong>Gry Na Kibelek</strong> – darmowe gry na telefon (Android, iOS) oraz komputer bez pobierania i bez reklam.
                 </p>
-                <p>Stworzone z myślą o relaksie</p>
+                <p>
+                    Stworzone z myślą o relaksie
+                    <button type="button" class="hidden-snowman-btn" title="Znalazłeś ukrytego bałwanka! Kliknij!" onclick="triggerHiddenSnowman()">⛄</button>
+                </p>
             </footer>
         </div>
 
@@ -2566,7 +3345,7 @@
                 updateCommentCharCount();
                 showXpToast('💬 Komentarz został dodany!');
             }).catch(() => {
-                showXpToast('❌ Nie udało się zapisać komentarza. Sprawdź reguły bazy.');
+                showXpToast('❌ Nie udało się zapisać komentarza.');
             });
         }
 
@@ -2606,7 +3385,7 @@
         // =========================================================
         // 1. MODAL NOWOŚCI I PWA
         // =========================================================
-        const GNK_NEWS_VERSION = '2026_12_11_v5';
+        const GNK_NEWS_VERSION = '2026_12_11_xmas';
 
         try {
             if (localStorage.getItem('gnk_seen_news') === GNK_NEWS_VERSION) {
@@ -2869,7 +3648,8 @@
             { id: 'regular_player', icon: '🥈', name: 'Regularny gracz', reqText: 'Ukończ 3 wyzwania', check: (st) => st.completedCount >= 3 },
             { id: 'challenge_master', icon: '🥇', name: 'Mistrz wyzwań', reqText: 'Ukończ 7 wyzwań', check: (st) => st.completedCount >= 7 },
             { id: 'win_streak_3', icon: '🔥', name: 'Seria zwycięstw', reqText: '3 kolejne dni z rzędu', check: (st) => st.bestStreak >= 3 },
-            { id: 'portal_legend', icon: '👑', name: 'Legenda portalu', reqText: 'Ukończ 30 wyzwań', check: (st) => st.completedCount >= 30 }
+            { id: 'portal_legend', icon: '👑', name: 'Legenda portalu', reqText: 'Ukończ 30 wyzwań', check: (st) => st.completedCount >= 30 },
+            { id: 'xmas_santa_helper', icon: '🎅', name: 'Pomocnik Mikołaja', reqText: 'Odbierz prezent lub bałwanka', check: (st) => Boolean(st.xmasBadgeUnlocked) }
         ];
 
         const DAILY_CHALLENGE_POOL = [
@@ -2914,7 +3694,7 @@
             }).format(now);
 
             const epochDay = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
-            return { dateKey, displayDate, epochDay };
+            return { dateKey, displayDate, epochDay, year: y, month: m, day: d };
         }
 
         function getTodaysChallenge(dateInfo) {
@@ -2933,6 +3713,7 @@
             startedDates: {},
             progressByDate: {},
             autoTrackedDates: {},
+            xmasBadgeUnlocked: false,
             history: []
         };
 
@@ -2950,6 +3731,7 @@
                     startedDates: parsed.startedDates && typeof parsed.startedDates === 'object' ? parsed.startedDates : {},
                     progressByDate: parsed.progressByDate && typeof parsed.progressByDate === 'object' ? parsed.progressByDate : {},
                     autoTrackedDates: parsed.autoTrackedDates && typeof parsed.autoTrackedDates === 'object' ? parsed.autoTrackedDates : {},
+                    xmasBadgeUnlocked: Boolean(parsed.xmasBadgeUnlocked),
                     history: Array.isArray(parsed.history) ? parsed.history : []
                 };
             }
@@ -2978,7 +3760,7 @@
             toast.textContent = message;
             toast.classList.add('show');
             clearTimeout(window.__xpToastTimer);
-            window.__xpToastTimer = setTimeout(() => toast.classList.remove('show'), 3400);
+            window.__xpToastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
         }
 
         function startDailyChallenge() {
@@ -3091,7 +3873,7 @@
             const dateInfo = getWarsawDateInfo();
             const challenge = getTodaysChallenge(dateInfo);
             const meta = getGameMeta(challenge.gameId);
-            const text = `🎯 Ukończyłem Wyzwanie Dnia na GryNaKibelek.pl!\nGra: ${meta ? meta.title : ''}\nNagroda: +${challenge.xp} XP 🚽🔥\nSprawdź: https://grynakibelek.pl/`;
+            const text = `🎯 Ukończyłem Wyzwanie Dnia na GryNaKibelek.pl!\nGra: ${meta ? meta.title : ''}\nNagroda: +${challenge.xp} XP 🎄🔥\nSprawdź: https://grynakibelek.pl/`;
             try {
                 await navigator.clipboard.writeText(text);
                 showXpToast('📋 Skopiowano wynik wyzwania do schowka!');
@@ -3403,6 +4185,388 @@
             }
         }
 
+        // =========================================================
+        // 8. CHRISTMAS EDITION (POPUP, ŚNIEG CANVAS, AUDIO, PREZENT, BAŁWAN)
+        // =========================================================
+        const XMAS_MODE_KEY = 'gnk_xmas_mode_enabled_v1';
+        const XMAS_POPUP_SEEN_DATE_KEY = 'gnk_xmas_popup_seen_date_v1';
+        const XMAS_GIFT_DATE_KEY = 'gnk_xmas_gift_date_v1';
+        const XMAS_SNOWMAN_FOUND_KEY = 'gnk_xmas_snowman_found_v1';
+
+        let xmasEnabled = true;
+        try {
+            const savedXmas = localStorage.getItem(XMAS_MODE_KEY);
+            if (savedXmas === '0') xmasEnabled = false;
+        } catch (e) {}
+
+        function applyXmasModeUI() {
+            document.body.classList.toggle('xmas-mode', xmasEnabled);
+            const sideBtn = document.getElementById('xmasToggleSideBtn');
+            const mobBtn = document.getElementById('xmasToggleMobileBtn');
+            const brandSub = document.getElementById('brandSubLabel');
+            const mobIcon = document.getElementById('mobileLogoIcon');
+
+            if (sideBtn) {
+                sideBtn.textContent = xmasEnabled ? '🎄 Wyłącz świąteczny klimat' : '🎄 Włącz świąteczny klimat';
+            }
+            if (mobBtn) {
+                mobBtn.textContent = xmasEnabled ? '🎄 Wyłącz święta' : '🎄 Włącz święta';
+            }
+            if (brandSub) {
+                brandSub.textContent = xmasEnabled ? '🎄 Christmas Edition' : 'Launcher 2D & 3D';
+            }
+            if (mobIcon) {
+                mobIcon.textContent = xmasEnabled ? '🎄' : '🚽';
+            }
+
+            if (xmasEnabled) {
+                startSnowCanvas();
+            } else {
+                stopSnowCanvas();
+                stopXmasMusic();
+            }
+        }
+
+        function toggleXmasMode() {
+            xmasEnabled = !xmasEnabled;
+            try { localStorage.setItem(XMAS_MODE_KEY, xmasEnabled ? '1' : '0'); } catch (e) {}
+            applyXmasModeUI();
+            showXpToast(xmasEnabled ? '🎄 Włączono świąteczny klimat!' : '✨ Przywrócono standardowy wygląd.');
+        }
+
+        // --- ŚNIEG NA CANVAS ---
+        let snowAnimFrame = null;
+        let snowflakes = [];
+
+        function startSnowCanvas() {
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReduced) return;
+
+            const canvas = document.getElementById('xmasSnowCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function resizeSnow() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeSnow();
+            window.removeEventListener('resize', resizeSnow);
+            window.addEventListener('resize', resizeSnow);
+
+            const count = window.innerWidth < 768 ? 38 : 65;
+            snowflakes = Array.from({ length: count }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.4 + 1.1,
+                speedY: Math.random() * 0.85 + 0.45,
+                driftX: (Math.random() - 0.5) * 0.45,
+                alpha: Math.random() * 0.55 + 0.35
+            }));
+
+            if (snowAnimFrame) cancelAnimationFrame(snowAnimFrame);
+
+            function drawSnow() {
+                if (!xmasEnabled) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < snowflakes.length; i++) {
+                    const f = snowflakes[i];
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                    ctx.fill();
+
+                    f.y += f.speedY;
+                    f.x += f.driftX;
+
+                    if (f.y > canvas.height + 5) {
+                        f.y = -5;
+                        f.x = Math.random() * canvas.width;
+                    }
+                    if (f.x > canvas.width + 5) f.x = -5;
+                    if (f.x < -5) f.x = canvas.width + 5;
+                }
+                snowAnimFrame = requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
+
+        function stopSnowCanvas() {
+            if (snowAnimFrame) {
+                cancelAnimationFrame(snowAnimFrame);
+                snowAnimFrame = null;
+            }
+            const canvas = document.getElementById('xmasSnowCanvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // --- PRZELOT SAŃ MIKOŁAJA CO ~38 SEKUND ---
+        function triggerSleighPass() {
+            if (!xmasEnabled) return;
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReduced) return;
+
+            const runner = document.getElementById('xmasSleighRunner');
+            if (!runner) return;
+            runner.classList.remove('fly');
+            void runner.offsetWidth;
+            runner.classList.add('fly');
+        }
+        setInterval(triggerSleighPass, 38000);
+
+        // --- WEB AUDIO API: SUBTELNA MELODIA ŚWIĄTECZNA PO KLIKNIĘCIU ---
+        let xmasAudioCtx = null;
+        let xmasMusicTimer = null;
+        let xmasMusicPlaying = false;
+
+        function playJingleNote(freq, duration) {
+            if (!xmasAudioCtx) return;
+            const osc = xmasAudioCtx.createOscillator();
+            const gain = xmasAudioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, xmasAudioCtx.currentTime);
+            gain.gain.setValueAtTime(0.035, xmasAudioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, xmasAudioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(xmasAudioCtx.destination);
+            osc.start();
+            osc.stop(xmasAudioCtx.currentTime + duration);
+        }
+
+        function toggleXmasMusic() {
+            const btn = document.getElementById('xmasSoundToggleBtn');
+            if (xmasMusicPlaying) {
+                stopXmasMusic();
+                if (btn) btn.textContent = '🔇 Dźwięk wyciszony';
+                return;
+            }
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!xmasAudioCtx) xmasAudioCtx = new AudioCtx();
+                if (xmasAudioCtx.state === 'suspended') xmasAudioCtx.resume();
+
+                const melody = [
+                    [659.25, 0.28], [659.25, 0.28], [659.25, 0.55],
+                    [659.25, 0.28], [659.25, 0.28], [659.25, 0.55],
+                    [659.25, 0.28], [783.99, 0.28], [523.25, 0.35], [587.33, 0.25], [659.25, 0.75]
+                ];
+                let step = 0;
+                xmasMusicPlaying = true;
+                if (btn) btn.textContent = '🔊 Kolęda gra (wycisz)';
+
+                function nextTone() {
+                    if (!xmasMusicPlaying) return;
+                    const [freq, dur] = melody[step % melody.length];
+                    playJingleNote(freq, dur);
+                    step++;
+                    xmasMusicTimer = setTimeout(nextTone, dur * 1050);
+                }
+                nextTone();
+            } catch (e) {}
+        }
+
+        function stopXmasMusic() {
+            xmasMusicPlaying = false;
+            if (xmasMusicTimer) {
+                clearTimeout(xmasMusicTimer);
+                xmasMusicTimer = null;
+            }
+        }
+
+        // --- POPUP POWITALNY RAZ DZIENNIE ---
+        function checkAndOpenXmasWelcome() {
+            if (!xmasEnabled) return;
+            const dateInfo = getWarsawDateInfo();
+            try {
+                const lastSeen = localStorage.getItem(XMAS_POPUP_SEEN_DATE_KEY);
+                if (lastSeen === dateInfo.dateKey) return;
+            } catch (e) {}
+
+            const modal = document.getElementById('xmasWelcomeModal');
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeXmasWelcome() {
+            const modal = document.getElementById('xmasWelcomeModal');
+            if (modal) modal.classList.remove('open');
+            stopXmasMusic();
+            const dateInfo = getWarsawDateInfo();
+            try { localStorage.setItem(XMAS_POPUP_SEEN_DATE_KEY, dateInfo.dateKey); } catch (e) {}
+            setTimeout(triggerSleighPass, 1400);
+        }
+
+        function startXmasFun() {
+            closeXmasWelcome();
+            showXpToast('🎅 Wesołych Świąt! Wybierz grę lub odbierz prezent!');
+        }
+
+        // --- LICZNIK DNI DO WIGILII + ŚWIĄTECZNA GRA DNIA ---
+        const XMAS_GOTD_IDS = ['gra13', 'gra17', 'gra11', 'gra15', 'gra12', 'gra16', 'gra6', 'gra14'];
+
+        function updateXmasEventBanner() {
+            const dateInfo = getWarsawDateInfo();
+            let targetYear = dateInfo.year;
+            if (dateInfo.month === 12 && dateInfo.day > 24) {
+                targetYear += 1;
+            }
+            const wigiliaEpoch = Math.floor(Date.UTC(targetYear, 11, 24) / 86400000);
+            const daysLeft = wigiliaEpoch - dateInfo.epochDay;
+
+            const heading = document.getElementById('xmasCountdownHeading');
+            const sub = document.getElementById('xmasCountdownSub');
+
+            if (heading) {
+                if (daysLeft === 0) {
+                    heading.textContent = '🎄 DZIŚ JEST WIGILIA! Wesołych Świąt!';
+                } else if (daysLeft === 1) {
+                    heading.textContent = '🎅 Do Wigilii pozostał tylko 1 dzień!';
+                } else {
+                    heading.textContent = `🎅 Do Wigilii pozostało: ${daysLeft} dni!`;
+                }
+            }
+
+            const gotdId = XMAS_GOTD_IDS[dateInfo.epochDay % XMAS_GOTD_IDS.length];
+            const meta = getGameMeta(gotdId);
+            if (meta) {
+                const iconEl = document.getElementById('xmasGotdIcon');
+                const titleEl = document.getElementById('xmasGotdTitle');
+                const linkEl = document.getElementById('xmasGotdLink');
+                if (iconEl) iconEl.textContent = meta.icon;
+                if (titleEl) titleEl.textContent = meta.title;
+                if (linkEl) {
+                    linkEl.href = meta.href;
+                    linkEl.dataset.gotdId = gotdId;
+                }
+            }
+
+            try {
+                const claimedDate = localStorage.getItem(XMAS_GIFT_DATE_KEY);
+                const giftBtn = document.getElementById('xmasClaimGiftBtn');
+                if (giftBtn && claimedDate === dateInfo.dateKey) {
+                    giftBtn.textContent = '✅ Prezent odebrany';
+                    giftBtn.classList.add('claimed');
+                }
+            } catch (e) {}
+
+            if (sub && daysLeft === 0) {
+                sub.textContent = 'Mikołaj życzy samych rekordów i zero lagów!';
+            }
+        }
+
+        function launchXmasGotd() {
+            const linkEl = document.getElementById('xmasGotdLink');
+            const id = linkEl?.dataset?.gotdId || 'gra13';
+            handleLaunchGame(id);
+        }
+
+        // --- PRZYCISK „🎁 ODBIERZ PREZENT” + UKRYTY BAŁWAN ---
+        const XMAS_GIFTS_POOL = [
+            {
+                emoji: '🎅',
+                title: 'Odznaka „Pomocnik Mikołaja” + 15 XP!',
+                desc: 'Mikołaj docenił Twój świąteczny nastrój! Odblokowałeś unikalną świąteczną odznakę w Centrum Gracza oraz bonusowe +15 XP!',
+                xp: 15,
+                unlockBadge: true
+            },
+            {
+                emoji: '🦌',
+                title: 'Złoty Rogacz Renifera (+20 XP)!',
+                desc: 'Rudolf podrzuca Ci +20 XP do konta gracza i życzy refleksu szybszego niż sanie nad Gdańskiem!',
+                xp: 20,
+                unlockBadge: true
+            },
+            {
+                emoji: '🎄',
+                title: 'Świąteczny Bonus Kibelkowy (+15 XP)!',
+                desc: '„Niech Ci nigdy nie zabraknie papieru ani dobrego Wi-Fi!” – Święty Mikołaj. Zgarniasz +15 XP!',
+                xp: 15,
+                unlockBadge: true
+            },
+            {
+                emoji: '🍪',
+                title: 'Piernikowe Wyzwanie Mikołaja (+15 XP)!',
+                desc: 'Zanim zjesz kolejnego piernika, spróbuj pobić swój rekord w Świątecznej Grze Dnia! Bonus +15 XP już na Twoim koncie.',
+                xp: 15,
+                unlockBadge: true
+            }
+        ];
+
+        function openXmasSurpriseModal(emoji, heading, desc) {
+            document.getElementById('xmasSurpriseEmoji').textContent = emoji;
+            document.getElementById('xmasSurpriseHeading').textContent = heading;
+            document.getElementById('xmasSurpriseDesc').textContent = desc;
+            document.getElementById('xmasSurpriseModal').classList.add('open');
+        }
+
+        function closeXmasSurpriseModal() {
+            document.getElementById('xmasSurpriseModal').classList.remove('open');
+        }
+
+        function claimXmasGift() {
+            const dateInfo = getWarsawDateInfo();
+            let alreadyClaimed = false;
+            try {
+                alreadyClaimed = localStorage.getItem(XMAS_GIFT_DATE_KEY) === dateInfo.dateKey;
+            } catch (e) {}
+
+            if (alreadyClaimed) {
+                openXmasSurpriseModal(
+                    '🎁',
+                    'Dzisiejszy prezent już otwarty!',
+                    'Wróć jutro po kolejną paczkę od Mikołaja — albo poszukaj ukrytego bałwanka ⛄ na stronie!'
+                );
+                return;
+            }
+
+            const gift = XMAS_GIFTS_POOL[Math.floor(Math.random() * XMAS_GIFTS_POOL.length)];
+            challengeState.xp += gift.xp;
+            if (gift.unlockBadge) challengeState.xmasBadgeUnlocked = true;
+            saveChallengeState();
+
+            try { localStorage.setItem(XMAS_GIFT_DATE_KEY, dateInfo.dateKey); } catch (e) {}
+
+            const giftBtn = document.getElementById('xmasClaimGiftBtn');
+            if (giftBtn) {
+                giftBtn.textContent = '✅ Prezent odebrany';
+                giftBtn.classList.add('claimed');
+            }
+
+            renderPlayerHub();
+            openXmasSurpriseModal(gift.emoji, gift.title, gift.desc);
+        }
+
+        function triggerHiddenSnowman() {
+            let alreadyFound = false;
+            try {
+                alreadyFound = localStorage.getItem(XMAS_SNOWMAN_FOUND_KEY) === '1';
+                localStorage.setItem(XMAS_SNOWMAN_FOUND_KEY, '1');
+            } catch (e) {}
+
+            if (!alreadyFound) {
+                challengeState.xp += 25;
+                challengeState.xmasBadgeUnlocked = true;
+                saveChallengeState();
+                renderPlayerHub();
+                openXmasSurpriseModal(
+                    '⛄',
+                    'Znalazłeś ukrytego Bałwanka! (+25 XP)',
+                    'Sokole oko! Za odkrycie sekretnego bałwanka w stopce strony zgarniasz +25 XP oraz odznakę Pomocnika Mikołaja!'
+                );
+            } else {
+                openXmasSurpriseModal(
+                    '⛄',
+                    'Bałwanek pozdrawia!',
+                    'Już wcześniej odkryłeś tę świąteczną kryjówkę i odebrałeś nagrodę (+25 XP). Wesołych Świąt!'
+                );
+            }
+        }
+
+        // =========================================================
+        // INICJALIZACJA WSZYSTKICH MODUŁÓW
+        // =========================================================
         initFirebaseOnlineStats();
         checkStoredLiveProgress();
         renderDailyChallenge();
@@ -3412,6 +4576,9 @@
         renderOnlinePlayCounts();
         renderCommentCounts();
         applyAllFilters();
+        applyXmasModeUI();
+        updateXmasEventBanner();
+        setTimeout(checkAndOpenXmasWelcome, 450);
     </script>
 </body>
 </html>
