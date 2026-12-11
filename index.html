@@ -35,25 +35,44 @@
             --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.32);
         }
 
-        body.light-theme {
-            --bg-app: #f1f5f9;
+                body.light-theme {
+            --bg-app: #f8fafc;
             --bg-sidebar: #ffffff;
             --bg-surface: #ffffff;
-            --bg-surface-hover: #f8fafc;
-            --bg-input: #f8fafc;
-            --border-subtle: #e2e8f0;
-            --border-strong: #cbd5e1;
+            --bg-surface-hover: #f1f5f9;
+            --bg-input: #ffffff;
+            --border-subtle: #cbd5e1;
+            --border-strong: #94a3b8;
             --accent-primary: #2563eb;
             --accent-primary-hover: #1d4ed8;
-            --accent-soft: #eff6ff;
+            --accent-soft: #dbeafe;
             --accent-text: #1d4ed8;
             --neon-cyan: #0284c7;
-            --text-main: #0f172a;
-            --text-desc: #334155;
-            --text-muted: #64748b;
+            --text-main: #090d16;
+            --text-desc: #1e293b;
+            --text-muted: #475569;
             --star-empty: #cbd5e1;
             --star-filled: #f59e0b;
-            --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.06);
+            --shadow-card: 0 6px 18px rgba(15, 23, 42, 0.08);
+        }
+
+        body.light-theme .daily-card {
+            background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+            border: 2px solid #0284c7;
+            box-shadow: 0 8px 24px rgba(2, 132, 199, 0.14);
+        }
+
+        body.light-theme .mobile-bottom-nav {
+            background-color: #ffffff;
+            border-top: 1px solid #cbd5e1;
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+        }
+
+        body.light-theme .search-input {
+            background-color: #ffffff;
+            border: 1.5px solid #cbd5e1;
+        }
+
         }
 
         * {
