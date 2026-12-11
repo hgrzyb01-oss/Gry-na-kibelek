@@ -35,7 +35,7 @@
             --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.32);
         }
 
-                body.light-theme {
+        body.light-theme {
             --bg-app: #f8fafc;
             --bg-sidebar: #ffffff;
             --bg-surface: #ffffff;
@@ -73,8 +73,6 @@
             border: 1.5px solid #cbd5e1;
         }
 
-        }
-
         * {
             box-sizing: border-box;
             margin: 0;
@@ -89,18 +87,13 @@
             min-height: 100vh;
             overflow-x: hidden;
             transition: background-color 0.2s ease, color 0.2s ease;
-            padding-bottom: 72px; /* miejsce na dolny pasek na mobile */
+            padding-bottom: 72px;
         }
 
         @media (min-width: 960px) {
-            body {
-                padding-bottom: 0;
-            }
+            body { padding-bottom: 0; }
         }
 
-        /* =========================================================
-           GŁÓWNY UKŁAD LAUNCHERA (3 KOLUMNY DESKTOP / 1 KOLUMNA MOBILE)
-           ========================================================= */
         .app-shell {
             display: grid;
             grid-template-columns: 1fr;
@@ -116,7 +109,7 @@
         }
 
         /* =========================================================
-           LEWY PASEK BOCZNY (DESKTOP SIDEBAR)
+           LEWY PASEK BOCZNY
            ========================================================= */
         .left-sidebar {
             display: none;
@@ -132,9 +125,7 @@
         }
 
         @media (min-width: 960px) {
-            .left-sidebar {
-                display: flex;
-            }
+            .left-sidebar { display: flex; }
         }
 
         .brand-logo {
@@ -237,7 +228,6 @@
             font-size: 0.64rem;
         }
 
-        /* PRZEŁĄCZNIK MOTYWU NA DOLE SIDEBARA (JAK NA INSPIRACJI) */
         .theme-segmented {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -264,7 +254,7 @@
         .theme-seg-btn.active {
             background-color: var(--bg-surface);
             color: var(--text-main);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
         }
 
         /* =========================================================
@@ -276,12 +266,9 @@
         }
 
         @media (min-width: 960px) {
-            .main-workspace {
-                padding: 18px 22px 32px;
-            }
+            .main-workspace { padding: 18px 22px 32px; }
         }
 
-        /* GÓRNY PASEK NARZĘDZI (WYSZUKIWARKA + GRID/LIST + IKONY AKCJI) */
         .topbar {
             display: flex;
             flex-wrap: wrap;
@@ -300,9 +287,7 @@
         }
 
         @media (min-width: 960px) {
-            .mobile-brand-row {
-                display: none;
-            }
+            .mobile-brand-row { display: none; }
         }
 
         .mobile-brand-title {
@@ -343,9 +328,7 @@
             transition: border-color 0.15s ease;
         }
 
-        .search-input:focus {
-            border-color: var(--neon-cyan);
-        }
+        .search-input:focus { border-color: var(--neon-cyan); }
 
         .search-clear-btn {
             display: none;
@@ -363,9 +346,7 @@
             cursor: pointer;
         }
 
-        .search-clear-btn.visible {
-            display: block;
-        }
+        .search-clear-btn.visible { display: block; }
 
         .topbar-right {
             display: flex;
@@ -415,13 +396,8 @@
             transition: background-color 0.15s ease, transform 0.12s ease;
         }
 
-        .top-icon-btn:hover {
-            background-color: var(--bg-surface-hover);
-        }
-
-        .top-icon-btn:active {
-            transform: scale(0.96);
-        }
+        .top-icon-btn:hover { background-color: var(--bg-surface-hover); }
+        .top-icon-btn:active { transform: scale(0.96); }
 
         .top-coffee-btn {
             background-color: #fbbf24;
@@ -442,12 +418,10 @@
             color: #ffffff;
         }
 
-        .pwa-install-btn.visible {
-            display: inline-flex;
-        }
+        .pwa-install-btn.visible { display: inline-flex; }
 
         /* =========================================================
-           WYZWANIE DNIA (KOMPAKTOWY BANER LAUNCHERA)
+           WYZWANIE DNIA
            ========================================================= */
         .daily-card {
             background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-sidebar) 100%);
@@ -503,7 +477,7 @@
         .diff-easy { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); }
         .diff-medium { background: rgba(245, 158, 11, 0.16); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.4); }
         .diff-hard { background: rgba(239, 68, 68, 0.16); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); }
-        .reward-chip { background: rgba(251, 191, 36, 0.16); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
+        .reward-chip { background: rgba(251, 191, 36, 0.16); color: #d97706; border: 1px solid rgba(251, 191, 36, 0.45); }
 
         .daily-main-grid {
             display: grid;
@@ -513,21 +487,26 @@
         }
 
         @media (min-width: 740px) {
-            .daily-main-grid {
-                grid-template-columns: auto 1fr auto;
-            }
+            .daily-main-grid { grid-template-columns: auto 1fr auto; }
+        }
+
+        .daily-head-inline {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .daily-icon-box {
-            width: 52px;
-            height: 52px;
+            width: 50px;
+            height: 50px;
             border-radius: 12px;
             background-color: var(--bg-app);
             border: 1.5px solid var(--neon-cyan);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.9rem;
+            font-size: 1.85rem;
+            flex-shrink: 0;
         }
 
         .daily-game-name {
@@ -541,6 +520,7 @@
             font-size: 0.84rem;
             color: var(--text-desc);
             line-height: 1.4;
+            margin-top: 6px;
             margin-bottom: 8px;
         }
 
@@ -650,7 +630,7 @@
         }
 
         /* =========================================================
-           CENTRUM GRACZA (BIBLIOTEKA / STATYSTYKI / ODZNAKI)
+           CENTRUM GRACZA
            ========================================================= */
         .hub-container {
             background-color: var(--bg-surface);
@@ -680,10 +660,7 @@
             flex-wrap: wrap;
         }
 
-        .hub-title {
-            font-size: 0.9rem;
-            font-weight: 800;
-        }
+        .hub-title { font-size: 0.9rem; font-weight: 800; }
 
         .hub-quick-pill {
             font-size: 0.73rem;
@@ -695,11 +672,7 @@
             border-radius: 999px;
         }
 
-        .hub-toggle-icon {
-            font-size: 0.78rem;
-            font-weight: 800;
-            color: var(--accent-text);
-        }
+        .hub-toggle-icon { font-size: 0.78rem; font-weight: 800; color: var(--accent-text); }
 
         .hub-body {
             padding: 12px 14px 14px;
@@ -718,9 +691,7 @@
         }
 
         @media (min-width: 740px) {
-            .stats-grid {
-                grid-template-columns: repeat(6, 1fr);
-            }
+            .stats-grid { grid-template-columns: repeat(6, 1fr); }
         }
 
         .stat-box {
@@ -732,7 +703,7 @@
         }
 
         .stat-val { font-size: 1.1rem; font-weight: 800; color: var(--accent-text); }
-        .stat-val.xp-color { color: #fbbf24; }
+        .stat-val.xp-color { color: #d97706; }
         .stat-val.streak-color { color: #10b981; }
         .stat-lbl { font-size: 0.68rem; color: var(--text-desc); font-weight: 600; }
 
@@ -851,7 +822,7 @@
         }
 
         /* =========================================================
-           NAGŁÓWEK SEKCJI GIER + SZYBKIE CHIPS KATEGORII (MOBILE)
+           NAGŁÓWEK SEKCJI GIER + SZYBKIE CHIPS KATEGORII
            ========================================================= */
         .catalog-header {
             display: flex;
@@ -860,15 +831,21 @@
             margin-bottom: 12px;
         }
 
-        .catalog-header h2 {
-            font-size: 1.05rem;
-            font-weight: 800;
-        }
+        .catalog-header h2 { font-size: 1.05rem; font-weight: 800; }
+        .catalog-count { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
 
-        .catalog-count {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--text-muted);
+        .live-online-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 8px;
         }
 
         .mobile-cat-strip {
@@ -905,7 +882,7 @@
         }
 
         /* =========================================================
-           SIATKA KART GIER (STYL GAMERPLAZA: OKŁADKA + CZYSTE INFO)
+           SIATKA KART GIER + STATYSTYKI ONLINE
            ========================================================= */
         #menu-screen.games-grid {
             display: grid;
@@ -927,7 +904,6 @@
             }
         }
 
-        /* WIDOK LISTY (PO KLIKNIĘCIU "LISTA") */
         #menu-screen.games-grid.list-view {
             grid-template-columns: 1fr;
             gap: 10px;
@@ -952,11 +928,8 @@
             background-color: var(--bg-surface-hover);
         }
 
-        .game-card.hidden-card {
-            display: none !important;
-        }
+        .game-card.hidden-card { display: none !important; }
 
-        /* GÓRNA OKŁADKA KARTY (ART COVER) */
         .card-cover {
             position: relative;
             height: 124px;
@@ -969,9 +942,7 @@
         }
 
         @media (min-width: 740px) {
-            .card-cover {
-                height: 142px;
-            }
+            .card-cover { height: 142px; }
         }
 
         .card-cover::after {
@@ -989,9 +960,7 @@
             z-index: 1;
         }
 
-        .game-card:hover .cover-emoji {
-            transform: scale(1.09);
-        }
+        .game-card:hover .cover-emoji { transform: scale(1.09); }
 
         .fav-btn {
             position: absolute;
@@ -1032,7 +1001,21 @@
         .ribbon-hit { background-color: #fbbf24; color: #111827; }
         .ribbon-new { background-color: #10b981; color: #ffffff; }
 
-        /* DOLNA CZĘŚĆ KARTY (CZYSTY UKŁAD TYTUŁ + META + PLAY) */
+        .cover-plays-pill {
+            position: absolute;
+            bottom: 7px;
+            right: 8px;
+            background: rgba(9, 13, 22, 0.72);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            z-index: 2;
+        }
+
         .card-body {
             padding: 11px 12px 12px;
             display: flex;
@@ -1074,10 +1057,11 @@
             gap: 4px;
             padding-top: 6px;
             border-top: 1px solid var(--border-subtle);
+            flex-wrap: wrap;
         }
 
         .cat-pill-mini {
-            font-size: 0.67rem;
+            font-size: 0.66rem;
             font-weight: 800;
             color: var(--accent-text);
             background-color: var(--accent-soft);
@@ -1086,16 +1070,22 @@
             white-space: nowrap;
         }
 
+        .rating-wrap {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
         .rating-box {
             display: flex;
             align-items: center;
-            gap: 1px;
+            gap: 0px;
         }
 
         .star-btn {
             background: none;
             border: none;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             line-height: 1;
             cursor: pointer;
             color: var(--star-empty);
@@ -1103,6 +1093,13 @@
         }
 
         .star-btn.filled { color: var(--star-filled); }
+
+        .rating-score-txt {
+            font-size: 0.67rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
 
         .play-btn {
             display: flex;
@@ -1124,7 +1121,7 @@
 
         .play-btn:hover { background-color: var(--accent-primary-hover); }
 
-        /* DOSTOSOWANIE KARTY W WIDOKU LISTY (LIST VIEW) */
+        /* WIDOK LISTY */
         #menu-screen.games-grid.list-view .game-card {
             flex-direction: row;
             align-items: center;
@@ -1136,9 +1133,7 @@
             flex-shrink: 0;
         }
 
-        #menu-screen.games-grid.list-view .cover-emoji {
-            font-size: 2.3rem;
-        }
+        #menu-screen.games-grid.list-view .cover-emoji { font-size: 2.3rem; }
 
         #menu-screen.games-grid.list-view .card-body {
             flex-direction: row;
@@ -1163,7 +1158,7 @@
         }
 
         /* =========================================================
-           PRAWY PANEL FILTRÓW (DESKTOP + WYSUWANA SZUFLADA MOBILE)
+           PRAWY PANEL FILTRÓW
            ========================================================= */
         .right-filters {
             display: none;
@@ -1177,9 +1172,7 @@
         }
 
         @media (min-width: 960px) {
-            .right-filters {
-                display: block;
-            }
+            .right-filters { display: block; }
         }
 
         .right-filters.mobile-open {
@@ -1201,10 +1194,7 @@
             margin-bottom: 14px;
         }
 
-        .filter-header h3 {
-            font-size: 0.96rem;
-            font-weight: 800;
-        }
+        .filter-header h3 { font-size: 0.96rem; font-weight: 800; }
 
         .filter-reset-btn {
             background: none;
@@ -1215,9 +1205,7 @@
             cursor: pointer;
         }
 
-        .filter-group {
-            margin-bottom: 18px;
-        }
+        .filter-group { margin-bottom: 18px; }
 
         .filter-group-title {
             font-size: 0.74rem;
@@ -1274,12 +1262,10 @@
             cursor: pointer;
         }
 
-        .right-filters.mobile-open .mobile-filter-close {
-            display: block;
-        }
+        .right-filters.mobile-open .mobile-filter-close { display: block; }
 
         /* =========================================================
-           DOLNY PASEK NAWIGACJI NA TELEFONIE (BOTTOM APP BAR)
+           DOLNY PASEK NAWIGACJI NA TELEFONIE
            ========================================================= */
         .mobile-bottom-nav {
             position: fixed;
@@ -1296,9 +1282,7 @@
         }
 
         @media (min-width: 960px) {
-            .mobile-bottom-nav {
-                display: none;
-            }
+            .mobile-bottom-nav { display: none; }
         }
 
         .mb-nav-btn {
@@ -1315,14 +1299,8 @@
             cursor: pointer;
         }
 
-        .mb-nav-btn span.mb-ico {
-            font-size: 1.15rem;
-            line-height: 1.1;
-        }
-
-        .mb-nav-btn.active {
-            color: var(--accent-text);
-        }
+        .mb-nav-btn span.mb-ico { font-size: 1.15rem; line-height: 1.1; }
+        .mb-nav-btn.active { color: var(--accent-text); }
 
         /* =========================================================
            MODALE I POWIADOMIENIA
@@ -1443,19 +1421,19 @@
             <div class="gnk-modal-body">
                 <div class="gnk-news-item gnk-highlight">
                     <div class="gnk-news-meta">
+                        <span class="gnk-tag gnk-tag-new">RANKING ONLINE</span>
+                        <span class="gnk-date">11.12.2026</span>
+                    </div>
+                    <h4>🌐 Globalne oceny i licznik zagrań!</h4>
+                    <p>Oceniaj gry gwiazdkami i sprawdzaj, które tytuły gracze odpalają najczęściej!</p>
+                </div>
+                <div class="gnk-news-item">
+                    <div class="gnk-news-meta">
                         <span class="gnk-tag gnk-tag-new">NOWA GRA 3D</span>
                         <span class="gnk-date">11.12.2026</span>
                     </div>
                     <h4>🚽 Toilet Apocalypse: Last Defense!</h4>
-                    <p>Nowy izometryczny Tower Defense 3D! Broń stacji badawczej TOILET-01 przed mutantami i Bio Tytanami. 5 wieżyczek, 4 mapy i 20 fal!</p>
-                </div>
-                <div class="gnk-news-item">
-                    <div class="gnk-news-meta">
-                        <span class="gnk-tag gnk-tag-new">NOWY INTERFEJS</span>
-                        <span class="gnk-date">11.12.2026</span>
-                    </div>
-                    <h4>✨ Przejrzysty widok Launchera</h4>
-                    <p>Dodaliśmy wyszukiwarkę gier, przełącznik widoku Siatka / Lista oraz szybkie filtry boczne!</p>
+                    <p>Nowy izometryczny Tower Defense 3D! Broń stacji badawczej TOILET-01 przed mutantami i Bio Tytanami.</p>
                 </div>
                 <div class="gnk-news-item">
                     <div class="gnk-news-meta">
@@ -1471,7 +1449,7 @@
 
     <div class="app-shell">
         <!-- =========================================================
-             1. LEWY PASEK BOCZNY (DESKTOP SIDEBAR)
+             1. LEWY PASEK BOCZNY
              ========================================================= -->
         <aside class="left-sidebar" aria-label="Menu główne">
             <div>
@@ -1488,6 +1466,9 @@
                     <span class="side-nav-left"><span>🧭</span><span>Odkrywaj gry</span></span>
                     <span class="nav-pill-count">17</span>
                 </button>
+                <button type="button" class="side-nav-btn" id="navTopPlayed" onclick="navQuickFilter('popular', this)">
+                    <span class="side-nav-left"><span>🔥</span><span>Najpopularniejsze</span></span>
+                </button>
                 <button type="button" class="side-nav-btn" id="navFavGames" onclick="navQuickFilter('favorites', this)">
                     <span class="side-nav-left"><span>❤️</span><span>Moje ulubione</span></span>
                     <span class="nav-pill-count" id="sideFavCount">0</span>
@@ -1501,7 +1482,7 @@
                     <span class="nav-pill-count" id="sideLvlPill">Poz. 1</span>
                 </button>
                 <button type="button" class="side-nav-btn" onclick="gnkOpenNews()">
-                    <span class="side-nav-left"><span>🔥</span><span>Nowości</span></span>
+                    <span class="side-nav-left"><span>📢</span><span>Nowości</span></span>
                     <span class="nav-pill-count nav-pill-new" id="gnk-news-badge">NEW</span>
                 </button>
 
@@ -1527,7 +1508,6 @@
              2. ŚRODKOWA PRZESTRZEŃ ROBOCZA
              ========================================================= -->
         <div class="main-workspace">
-            <!-- Mobilny nagłówek -->
             <div class="mobile-brand-row">
                 <div class="mobile-brand-title"><span>🚽</span><span>Gry Na Kibelek</span></div>
                 <div style="display:flex; gap:6px;">
@@ -1536,7 +1516,6 @@
                 </div>
             </div>
 
-            <!-- Górny pasek: Wyszukiwarka + Grid/List + Akcje -->
             <div class="topbar">
                 <div class="search-wrap">
                     <span class="search-icon">🔍</span>
@@ -1568,10 +1547,12 @@
                 </div>
 
                 <div class="daily-main-grid">
-                    <div class="daily-icon-box" id="dailyGameIcon">🎮</div>
+                    <div class="daily-head-inline">
+                        <div class="daily-icon-box" id="dailyGameIcon">🎮</div>
+                        <div class="daily-game-name" id="dailyGameTitleDesktop">Ładowanie gry...</div>
+                    </div>
 
                     <div>
-                        <div class="daily-game-name" id="dailyGameTitleDesktop">Ładowanie gry...</div>
                         <p class="daily-task-desc" id="dailyTaskDesc">Ładowanie opisu zadania...</p>
                         <div class="daily-progress-labels">
                             <span id="dailyProgressStatus">Status: Oczekuje na podjęcie</span>
@@ -1655,6 +1636,8 @@
             <!-- Szybkie filtry kategorii dla telefonu -->
             <div class="mobile-cat-strip">
                 <button type="button" class="m-chip active" onclick="setMobileCat('all', this)">🔥 Wszystkie (17)</button>
+                <button type="button" class="m-chip" onclick="setMobileSort('popular', this)">🏆 Najpopularniejsze</button>
+                <button type="button" class="m-chip" onclick="setMobileSort('rating', this)">⭐ Najwyżej oceniane</button>
                 <button type="button" class="m-chip" onclick="setMobileCat('akcja', this)">🔫 Akcja / 3D</button>
                 <button type="button" class="m-chip" onclick="setMobileCat('zrecznosciowe', this)">🕹️ Zręcznościowe</button>
                 <button type="button" class="m-chip" onclick="setMobileCat('karcianki', this)">🃏 Karcianki</button>
@@ -1664,7 +1647,7 @@
 
             <!-- Nagłówek siatki gier -->
             <div class="catalog-header">
-                <h2 id="catalogHeading">🔥 Katalog gier (17)</h2>
+                <h2 id="catalogHeading">🔥 Katalog gier (17) <span class="live-online-dot" id="onlineSyncStatus">● Łączenie...</span></h2>
                 <span class="catalog-count" id="catalogResultCount">Pokazano 17 z 17</span>
             </div>
 
@@ -1676,6 +1659,7 @@
                     <span class="ribbon-badge ribbon-new">⚡ NOWOŚĆ 3D</span>
                     <a href="gra17.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #0e7490, #0f172a);" onclick="handleLaunchGame('gra17')">
                         <span class="cover-emoji">🚽</span>
+                        <span class="cover-plays-pill" id="plays-gra17">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra17.html" class="card-title-link" onclick="handleLaunchGame('gra17')">
@@ -1685,7 +1669,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Tower Defense 3D</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra17"></span>
+                                </div>
                             </div>
                             <a href="gra17.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra17')">▶ GRAJ</a>
                         </div>
@@ -1698,6 +1685,7 @@
                     <span class="ribbon-badge ribbon-hit">⭐ HIT</span>
                     <a href="gra13.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #be123c, #1e1b4b);" onclick="handleLaunchGame('gra13')">
                         <span class="cover-emoji">🎈</span>
+                        <span class="cover-plays-pill" id="plays-gra13">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra13.html" class="card-title-link" onclick="handleLaunchGame('gra13')">
@@ -1707,7 +1695,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Zręcznościowa</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra13"></span>
+                                </div>
                             </div>
                             <a href="gra13.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra13')">▶ GRAJ</a>
                         </div>
@@ -1720,6 +1711,7 @@
                     <span class="ribbon-badge ribbon-hit">🔥 TOP</span>
                     <a href="gra15.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #15803d, #0f172a);" onclick="handleLaunchGame('gra15')">
                         <span class="cover-emoji">🧟</span>
+                        <span class="cover-plays-pill" id="plays-gra15">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra15.html" class="card-title-link" onclick="handleLaunchGame('gra15')">
@@ -1729,7 +1721,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Survival / RPG</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra15"></span>
+                                </div>
                             </div>
                             <a href="gra15.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra15')">▶ GRAJ</a>
                         </div>
@@ -1742,6 +1737,7 @@
                     <span class="ribbon-badge ribbon-hit">⚔️ 3D</span>
                     <a href="gra12.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #b45309, #1c1917);" onclick="handleLaunchGame('gra12')">
                         <span class="cover-emoji">🐉</span>
+                        <span class="cover-plays-pill" id="plays-gra12">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra12.html" class="card-title-link" onclick="handleLaunchGame('gra12')">
@@ -1751,7 +1747,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">RPG Akcji 3D</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra12"></span>
+                                </div>
                             </div>
                             <a href="gra12.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra12')">▶ GRAJ</a>
                         </div>
@@ -1764,6 +1763,7 @@
                     <span class="ribbon-badge ribbon-new">⚡ 3D</span>
                     <a href="gra16.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #1d4ed8, #0f172a);" onclick="handleLaunchGame('gra16')">
                         <span class="cover-emoji">🏎️</span>
+                        <span class="cover-plays-pill" id="plays-gra16">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra16.html" class="card-title-link" onclick="handleLaunchGame('gra16')">
@@ -1773,7 +1773,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Wyścigi 3D</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra16"></span>
+                                </div>
                             </div>
                             <a href="gra16.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra16')">▶ GRAJ</a>
                         </div>
@@ -1785,6 +1788,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra6')">🤍</button>
                     <a href="gra6.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #047857, #064e3b);" onclick="handleLaunchGame('gra6')">
                         <span class="cover-emoji">🃏</span>
+                        <span class="cover-plays-pill" id="plays-gra6">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra6.html" class="card-title-link" onclick="handleLaunchGame('gra6')">
@@ -1794,7 +1798,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Karcianki</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra6"></span>
+                                </div>
                             </div>
                             <a href="gra6.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra6')">▶ GRAJ</a>
                         </div>
@@ -1806,6 +1813,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra14')">🤍</button>
                     <a href="gra14.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #0369a1, #0c4a6e);" onclick="handleLaunchGame('gra14')">
                         <span class="cover-emoji">🦈</span>
+                        <span class="cover-plays-pill" id="plays-gra14">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra14.html" class="card-title-link" onclick="handleLaunchGame('gra14')">
@@ -1815,7 +1823,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Ocean / Akcja</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra14"></span>
+                                </div>
                             </div>
                             <a href="gra14.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra14')">▶ GRAJ</a>
                         </div>
@@ -1827,6 +1838,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra1')">🤍</button>
                     <a href="gra1.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #7f1d1d, #090d16);" onclick="handleLaunchGame('gra1')">
                         <span class="cover-emoji">💉</span>
+                        <span class="cover-plays-pill" id="plays-gra1">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra1.html" class="card-title-link" onclick="handleLaunchGame('gra1')">
@@ -1836,7 +1848,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Horror FPP</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra1"></span>
+                                </div>
                             </div>
                             <a href="gra1.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra1')">▶ GRAJ</a>
                         </div>
@@ -1848,6 +1863,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra2')">🤍</button>
                     <a href="gra2.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #6d28d9, #1e1b4b);" onclick="handleLaunchGame('gra2')">
                         <span class="cover-emoji">⚡</span>
+                        <span class="cover-plays-pill" id="plays-gra2">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra2.html" class="card-title-link" onclick="handleLaunchGame('gra2')">
@@ -1857,7 +1873,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Zręcznościowa</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra2"></span>
+                                </div>
                             </div>
                             <a href="gra2.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra2')">▶ GRAJ</a>
                         </div>
@@ -1869,6 +1888,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra3')">🤍</button>
                     <a href="gra3.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #4338ca, #111827);" onclick="handleLaunchGame('gra3')">
                         <span class="cover-emoji">🕹️</span>
+                        <span class="cover-plays-pill" id="plays-gra3">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra3.html" class="card-title-link" onclick="handleLaunchGame('gra3')">
@@ -1878,7 +1898,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Retro Arcade</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra3"></span>
+                                </div>
                             </div>
                             <a href="gra3.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra3')">▶ GRAJ</a>
                         </div>
@@ -1890,6 +1913,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra4')">🤍</button>
                     <a href="gra4.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #312e81, #090d16);" onclick="handleLaunchGame('gra4')">
                         <span class="cover-emoji">🚀</span>
+                        <span class="cover-plays-pill" id="plays-gra4">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra4.html" class="card-title-link" onclick="handleLaunchGame('gra4')">
@@ -1899,7 +1923,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Zręcznościowa</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra4"></span>
+                                </div>
                             </div>
                             <a href="gra4.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra4')">▶ GRAJ</a>
                         </div>
@@ -1911,6 +1938,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra5')">🤍</button>
                     <a href="gra5.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #a16207, #1c1917);" onclick="handleLaunchGame('gra5')">
                         <span class="cover-emoji">🏆</span>
+                        <span class="cover-plays-pill" id="plays-gra5">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra5.html" class="card-title-link" onclick="handleLaunchGame('gra5')">
@@ -1920,7 +1948,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Klasyk</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra5"></span>
+                                </div>
                             </div>
                             <a href="gra5.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra5')">▶ GRAJ</a>
                         </div>
@@ -1932,6 +1963,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra7')">🤍</button>
                     <a href="gra7.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #0f766e, #0f172a);" onclick="handleLaunchGame('gra7')">
                         <span class="cover-emoji">🛸</span>
+                        <span class="cover-plays-pill" id="plays-gra7">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra7.html" class="card-title-link" onclick="handleLaunchGame('gra7')">
@@ -1941,7 +1973,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Akcja / Kosmos</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra7"></span>
+                                </div>
                             </div>
                             <a href="gra7.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra7')">▶ GRAJ</a>
                         </div>
@@ -1953,6 +1988,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra8')">🤍</button>
                     <a href="gra8.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #4d7c0f, #14532d);" onclick="handleLaunchGame('gra8')">
                         <span class="cover-emoji">🐸</span>
+                        <span class="cover-plays-pill" id="plays-gra8">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra8.html" class="card-title-link" onclick="handleLaunchGame('gra8')">
@@ -1962,7 +1998,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Zręcznościowa</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra8"></span>
+                                </div>
                             </div>
                             <a href="gra8.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra8')">▶ GRAJ</a>
                         </div>
@@ -1974,6 +2013,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra9')">🤍</button>
                     <a href="gra9.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #9a3412, #111827);" onclick="handleLaunchGame('gra9')">
                         <span class="cover-emoji">🎯</span>
+                        <span class="cover-plays-pill" id="plays-gra9">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra9.html" class="card-title-link" onclick="handleLaunchGame('gra9')">
@@ -1983,7 +2023,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Akcja / Celność</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra9"></span>
+                                </div>
                             </div>
                             <a href="gra9.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra9')">▶ GRAJ</a>
                         </div>
@@ -1995,6 +2038,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra10')">🤍</button>
                     <a href="gra10.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #86198f, #0f172a);" onclick="handleLaunchGame('gra10')">
                         <span class="cover-emoji">🕶️</span>
+                        <span class="cover-plays-pill" id="plays-gra10">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra10.html" class="card-title-link" onclick="handleLaunchGame('gra10')">
@@ -2004,7 +2048,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Akcja 3D FPP</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra10"></span>
+                                </div>
                             </div>
                             <a href="gra10.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra10')">▶ GRAJ</a>
                         </div>
@@ -2016,6 +2063,7 @@
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra11')">🤍</button>
                     <a href="gra11.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #0284c7, #1e3a8a);" onclick="handleLaunchGame('gra11')">
                         <span class="cover-emoji">⛷️</span>
+                        <span class="cover-plays-pill" id="plays-gra11">🔥 0 zagrań</span>
                     </a>
                     <div class="card-body">
                         <a href="gra11.html" class="card-title-link" onclick="handleLaunchGame('gra11')">
@@ -2025,7 +2073,10 @@
                         <div>
                             <div class="card-meta-row">
                                 <span class="cat-pill-mini">Sport / DSJ</span>
-                                <div class="rating-box"></div>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra11"></span>
+                                </div>
                             </div>
                             <a href="gra11.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra11')">▶ GRAJ</a>
                         </div>
@@ -2042,12 +2093,28 @@
         </div>
 
         <!-- =========================================================
-             3. PRAWY PANEL FILTRÓW (DESKTOP + WYSUWANY NA MOBILE)
+             3. PRAWY PANEL FILTRÓW
              ========================================================= -->
         <aside class="right-filters" id="rightFiltersPanel" aria-label="Filtry gier">
             <div class="filter-header">
-                <h3>🎛️ Filtry gier</h3>
+                <h3>🎛️ Filtry i Ranking</h3>
                 <button type="button" class="filter-reset-btn" onclick="resetAllFilters()">Resetuj</button>
+            </div>
+
+            <div class="filter-group">
+                <div class="filter-group-title">Sortuj według</div>
+                <label class="filter-check-row">
+                    <span class="filter-check-left"><input type="radio" name="sortFilter" value="default" checked onchange="applyAllFilters()"><span>✨ Polecane / Nowe</span></span>
+                </label>
+                <label class="filter-check-row">
+                    <span class="filter-check-left"><input type="radio" name="sortFilter" value="popular" onchange="applyAllFilters()"><span>🔥 Najczęściej grane</span></span>
+                </label>
+                <label class="filter-check-row">
+                    <span class="filter-check-left"><input type="radio" name="sortFilter" value="rating" onchange="applyAllFilters()"><span>⭐ Najwyżej oceniane</span></span>
+                </label>
+                <label class="filter-check-row">
+                    <span class="filter-check-left"><input type="radio" name="sortFilter" value="az" onchange="applyAllFilters()"><span>🔤 Alfabetycznie A–Z</span></span>
+                </label>
             </div>
 
             <div class="filter-group">
@@ -2088,19 +2155,6 @@
                 </label>
             </div>
 
-            <div class="filter-group">
-                <div class="filter-group-title">Sortowanie</div>
-                <label class="filter-check-row">
-                    <span class="filter-check-left"><input type="radio" name="sortFilter" value="default" checked onchange="applyAllFilters()"><span>✨ Polecane / Nowe</span></span>
-                </label>
-                <label class="filter-check-row">
-                    <span class="filter-check-left"><input type="radio" name="sortFilter" value="az" onchange="applyAllFilters()"><span>🔤 Alfabetycznie A–Z</span></span>
-                </label>
-                <label class="filter-check-row">
-                    <span class="filter-check-left"><input type="radio" name="sortFilter" value="rating" onchange="applyAllFilters()"><span>⭐ Najwyżej oceniane</span></span>
-                </label>
-            </div>
-
             <button type="button" class="mobile-filter-close" onclick="closeMobileFilters()">✅ Zastosuj i zamknij</button>
         </aside>
     </div>
@@ -2124,12 +2178,89 @@
         </button>
     </nav>
 
+    <!-- FIREBASE SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
     <script data-goatcounter="https://grynakibelek.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <script>
         // =========================================================
-        // 0. MODAL NOWOŚCI I PWA
+        // 0. KONFIGURACJA FIREBASE (RANKING ONLINE OCEN I ZAGRAŃ)
         // =========================================================
-        const GNK_NEWS_VERSION = '2026_12_11_v3';
+        const firebaseConfig = {
+            apiKey: "AIzaSyBj0fVB2ViONq2_38DLQN6DLV--pLzy3h0",
+            authDomain: "grynakibelek.firebaseapp.com",
+            databaseURL: "https://grynakibelek-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "grynakibelek",
+            storageBucket: "grynakibelek.firebasestorage.app",
+            messagingSenderId: "776912522123",
+            appId: "1:776912522123:web:ee10b2e90cf13c216efd8e"
+        };
+
+        let firebaseDb = null;
+        let globalGameStats = {};
+
+        function initFirebaseOnlineStats() {
+            const statusDot = document.getElementById('onlineSyncStatus');
+            if (!window.firebase || !firebaseConfig.databaseURL) {
+                if (statusDot) statusDot.textContent = '● Tryb lokalny';
+                return;
+            }
+            try {
+                firebase.initializeApp(firebaseConfig);
+                firebaseDb = firebase.database();
+
+                firebaseDb.ref('games').on('value', (snapshot) => {
+                    globalGameStats = snapshot.val() || {};
+                    if (statusDot) statusDot.textContent = '● Ranking Online';
+                    renderAllRatings();
+                    renderOnlinePlayCounts();
+                    applyAllFilters();
+                }, () => {
+                    if (statusDot) statusDot.textContent = '● Tryb offline';
+                });
+            } catch (e) {
+                if (statusDot) statusDot.textContent = '● Tryb offline';
+            }
+        }
+
+        function getGameAverageRating(gameId) {
+            const stat = globalGameStats[gameId];
+            if (stat && Number(stat.ratingCount) > 0) {
+                const avg = Number(stat.ratingSum) / Number(stat.ratingCount);
+                return { avg, count: Number(stat.ratingCount) };
+            }
+            const localVal = savedRatings[gameId] || 0;
+            return { avg: localVal, count: localVal > 0 ? 1 : 0 };
+        }
+
+        function renderOnlinePlayCounts() {
+            document.querySelectorAll('.game-card').forEach(card => {
+                const gameId = card.dataset.gameId;
+                const pill = document.getElementById('plays-' + gameId);
+                if (!pill) return;
+                const plays = Number(globalGameStats[gameId]?.plays) || 0;
+                pill.textContent = `🔥 ${plays.toLocaleString('pl-PL')} zagrań`;
+            });
+        }
+
+        function recordOnlinePlay(gameId) {
+            if (!firebaseDb) return;
+            const spamKey = 'gnk_last_play_' + gameId;
+            const now = Date.now();
+            try {
+                const last = Number(localStorage.getItem(spamKey)) || 0;
+                if (now - last < 60000) return;
+                localStorage.setItem(spamKey, String(now));
+            } catch (e) {}
+
+            firebaseDb.ref('games/' + gameId + '/plays').transaction((current) => (Number(current) || 0) + 1);
+        }
+
+        // =========================================================
+        // 1. MODAL NOWOŚCI I PWA
+        // =========================================================
+        const GNK_NEWS_VERSION = '2026_12_11_v4';
 
         try {
             if (localStorage.getItem('gnk_seen_news') === GNK_NEWS_VERSION) {
@@ -2175,7 +2306,7 @@
         }
 
         // =========================================================
-        // 1. JASNY / CIEMNY MOTYW (WSPÓLNY DLA SIDEBARA I MOBILE)
+        // 2. JASNY / CIEMNY MOTYW
         // =========================================================
         const THEME_KEY = 'gnk_theme_mode_v1';
 
@@ -2208,7 +2339,7 @@
         } catch (e) {}
 
         // =========================================================
-        // 2. WIDOK SIATKA / LISTA + WYSZUKIWARKA + FILTRY BOCZNE
+        // 3. WIDOK SIATKA / LISTA + WYSZUKIWARKA + SORTOWANIE ONLINE
         // =========================================================
         const VIEW_MODE_KEY = 'gnk_catalog_view_v1';
         const initialCardsOrder = Array.from(document.querySelectorAll('#menu-screen .game-card'));
@@ -2231,8 +2362,7 @@
         } catch (e) {}
 
         function clearSearchInput() {
-            const inp = document.getElementById('gameSearchInput');
-            inp.value = '';
+            document.getElementById('gameSearchInput').value = '';
             applyAllFilters();
         }
 
@@ -2241,6 +2371,18 @@
             if (btn) btn.classList.add('active');
             const radio = document.querySelector(`input[name="genreFilter"][value="${cat}"]`);
             if (radio) radio.checked = true;
+            const sortDef = document.querySelector('input[name="sortFilter"][value="default"]');
+            if (sortDef) sortDef.checked = true;
+            applyAllFilters();
+        }
+
+        function setMobileSort(sortVal, btn) {
+            document.querySelectorAll('.m-chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const radioAll = document.querySelector('input[name="genreFilter"][value="all"]');
+            if (radioAll) radioAll.checked = true;
+            const sortRadio = document.querySelector(`input[name="sortFilter"][value="${sortVal}"]`);
+            if (sortRadio) sortRadio.checked = true;
             applyAllFilters();
         }
 
@@ -2249,13 +2391,19 @@
             if (btn) btn.classList.add('active');
 
             const favCheck = document.getElementById('filterOnlyFav');
-            if (mode === 'favorites') {
-                favCheck.checked = true;
+            favCheck.checked = mode === 'favorites';
+
+            if (mode === 'popular') {
+                const sortPop = document.querySelector('input[name="sortFilter"][value="popular"]');
+                if (sortPop) sortPop.checked = true;
             } else {
-                favCheck.checked = false;
-                const radioAll = document.querySelector('input[name="genreFilter"][value="all"]');
-                if (radioAll) radioAll.checked = true;
+                const sortDef = document.querySelector('input[name="sortFilter"][value="default"]');
+                if (sortDef) sortDef.checked = true;
             }
+
+            const radioAll = document.querySelector('input[name="genreFilter"][value="all"]');
+            if (radioAll) radioAll.checked = true;
+
             applyAllFilters();
             scrollToSection('menu-screen');
         }
@@ -2287,8 +2435,15 @@
 
             if (sortMode === 'az') {
                 cards.sort((a, b) => (a.dataset.title || '').localeCompare(b.dataset.title || '', 'pl'));
+            } else if (sortMode === 'popular') {
+                cards.sort((a, b) => (Number(globalGameStats[b.dataset.gameId]?.plays) || 0) - (Number(globalGameStats[a.dataset.gameId]?.plays) || 0));
             } else if (sortMode === 'rating') {
-                cards.sort((a, b) => (savedRatings[b.dataset.gameId] || 0) - (savedRatings[a.dataset.gameId] || 0));
+                cards.sort((a, b) => {
+                    const ra = getGameAverageRating(a.dataset.gameId);
+                    const rb = getGameAverageRating(b.dataset.gameId);
+                    if (rb.avg !== ra.avg) return rb.avg - ra.avg;
+                    return rb.count - ra.count;
+                });
             }
 
             let visibleCount = 0;
@@ -2335,7 +2490,7 @@
         }
 
         // =========================================================
-        // 3. ANALITYKA GOATCOUNTER
+        // 4. ANALITYKA GOATCOUNTER
         // =========================================================
         function zliczGre(nazwaGry) {
             if (window.goatcounter && window.goatcounter.count) {
@@ -2348,7 +2503,7 @@
         }
 
         // =========================================================
-        // 4. SYSTEM CODZIENNYCH WYZWAŃ, XP, POZIOMÓW I ODZNAK
+        // 5. SYSTEM CODZIENNYCH WYZWAŃ, XP, POZIOMÓW I ODZNAK
         // =========================================================
         const CHALLENGE_STATE_KEY = 'gnk_daily_challenge_state_v1';
         const CHALLENGE_LIVE_KEY = 'gnk_challenge_live_v1';
@@ -2584,9 +2739,7 @@
             renderDailyChallenge();
         });
 
-        function scrollToRewards() {
-            openAndScrollHub();
-        }
+        function scrollToRewards() { openAndScrollHub(); }
 
         async function shareDailyChallenge() {
             const dateInfo = getWarsawDateInfo();
@@ -2673,7 +2826,7 @@
         }
 
         // =========================================================
-        // 5. CENTRUM GRACZA (ULUBIONE, OSTATNIO GRANE, ODZNAKI)
+        // 6. CENTRUM GRACZA (ULUBIONE, OSTATNIO GRANE, ODZNAKI)
         // =========================================================
         const PLAYER_HUB_KEY = 'gnk_player_hub_v1';
         const TOTAL_GAMES_COUNT = initialCardsOrder.length;
@@ -2724,6 +2877,7 @@
             playerHub.recent = [gameId, ...playerHub.recent.filter(id => id !== gameId)].slice(0, 5);
             savePlayerHub();
             renderPlayerHub();
+            recordOnlinePlay(gameId);
             zliczGre(meta.track);
         }
 
@@ -2834,7 +2988,7 @@
         }
 
         // =========================================================
-        // 6. LOSOWANIE GRY I OCENY GWIAZDKOWE
+        // 7. LOSOWANIE GRY I GLOBALNE OCENY GWIAZDKOWE ONLINE
         // =========================================================
         function losujGre() {
             const visibleCards = initialCardsOrder.filter(c => !c.classList.contains('hidden-card'));
@@ -2853,21 +3007,47 @@
             document.querySelectorAll('.game-card').forEach(card => {
                 const gameId = card.dataset.gameId;
                 const box = card.querySelector('.rating-box');
+                const txt = document.getElementById('rate-txt-' + gameId);
                 if (!box || !gameId) return;
-                const currentRating = savedRatings[gameId] || 0;
+
+                const { avg, count } = getGameAverageRating(gameId);
+                const filledCount = Math.round(avg);
+
                 let html = '';
                 for (let i = 1; i <= 5; i++) {
-                    html += `<button type="button" class="star-btn ${i <= currentRating ? 'filled' : ''}" aria-label="Oceń na ${i}" onclick="ocenGre('${gameId}', ${i})">★</button>`;
+                    html += `<button type="button" class="star-btn ${i <= filledCount ? 'filled' : ''}" aria-label="Oceń na ${i}" onclick="ocenGre('${gameId}', ${i})">★</button>`;
                 }
                 box.innerHTML = html;
+
+                if (txt) {
+                    txt.textContent = count > 0 ? `${avg.toFixed(1)} (${count})` : '';
+                }
             });
         }
 
         function ocenGre(gameId, stars) {
+            const prevUserVote = Number(savedRatings[gameId]) || 0;
             savedRatings[gameId] = stars;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedRatings)); } catch (e) {}
+
+            if (firebaseDb) {
+                firebaseDb.ref('games/' + gameId).transaction((current) => {
+                    const data = current || { plays: 0, ratingSum: 0, ratingCount: 0 };
+                    if (prevUserVote > 0) {
+                        data.ratingSum = Math.max(0, (Number(data.ratingSum) || 0) - prevUserVote + stars);
+                        data.ratingCount = Math.max(1, Number(data.ratingCount) || 1);
+                    } else {
+                        data.ratingSum = (Number(data.ratingSum) || 0) + stars;
+                        data.ratingCount = (Number(data.ratingCount) || 0) + 1;
+                    }
+                    return data;
+                });
+            }
+
+            showXpToast(`⭐ Dziękujemy za ocenę (${stars}/5)!`);
             renderAllRatings();
             applyAllFilters();
+
             if (window.goatcounter && window.goatcounter.count) {
                 window.goatcounter.count({
                     path: 'ocena-gry/' + gameId + '-' + stars + 'gw',
@@ -2877,11 +3057,13 @@
             }
         }
 
+        initFirebaseOnlineStats();
         checkStoredLiveProgress();
         renderDailyChallenge();
         applyHubCollapseState();
         renderPlayerHub();
         renderAllRatings();
+        renderOnlinePlayCounts();
         applyAllFilters();
     </script>
 </body>
