@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TOILET APOCALYPSE – LAST DEFENSE | Gry Na Kibelek</title>
+<meta name="theme-color" content="#070b14">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg-dark: #070b14;
+    --panel-bg: rgba(11, 18, 32, 0.92);
+    --panel-border: rgba(34, 211, 238, 0.35);
+    --neon-green: #22c55e;
+    --neon-toxic: #84cc16;
+    --neon-cyan: #22d3ee;
+    --neon-orange: #f97316;
+    --neon-red: #ef4444;
+    --gold: #fbbf24;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-dark);
+    color: var(--text-main);
+  }
+
+  #gameCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    touch-action: none;
+  }
+
+  /* PASEK SUGESTII OBRÓCENIA TELEFONU W PIONIE */
+  #rotateHint {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(90deg, #f97316, #ea580c);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    padding: 6px 10px;
+    z-index: 900;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+
+  @media (orientation: portrait) and (max-width: 768px) {
+    #rotateHint { display: block; }
+  }
+
+  /* EKRANY NAKŁADKOWE (MENU, MAPY, INSTRUKCJA, KONIEC GRY) */
+  .overlay-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88) 0%, rgba(5, 8, 17, 0.97) 100%);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow-y: auto;
+  }
+
+  .overlay-screen.hidden {
+    display: none !important;
+  }
+
+  .modal-box {
+    background: var(--panel-bg);
+    border: 1.5px solid var(--panel-border);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 860px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 18px;
+    box-shadow: 0 0 40px rgba(34, 211, 238, 0.16), 0 20px 50px rgba(0, 0, 0, 0.8);
+  }
+
+  .game-logo-title {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .game-logo-badge {
+    display: inline-block;
+    background: rgba(132, 204, 22, 0.16);
+    border: 1px solid var(--neon-toxic);
+    color: var(--neon-toxic);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .game-logo-title h1 {
+    font-size: clamp(1.5rem, 4.5vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #22d3ee, #84cc16, #f97316);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+  }
+
+  .game-logo-title p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* PROFIL DOWÓDCY I TRWAŁE ULEPSZENIA */
+  .commander-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+
+  .cmd-stat {
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .cmd-stat span {
+    color: var(--gold);
+  }
+
+  .menu-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .btn-cyber {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: transform 0.12s ease, filter 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .btn-cyber:active { transform: scale(0.96); }
+  .btn-cyber:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-play {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #052e16;
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.35);
+  }
+
+  .btn-secondary {
+    background: rgba(30, 41, 59, 0.95);
+    color: var(--neon-cyan);
+    border: 1px solid var(--panel-border);
+  }
+
+  .btn-portal {
+    background: rgba(30, 41, 59, 0.8);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    font-size: 12px;
+    padding: 10px 14px;
+  }
+
+  /* LABORATORIUM TECHNOLOGII (TRWAŁE ULEPSZENIA) */
+  .tech-section-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+  }
+
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tech-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .tech-card h4 {
+    font-size: 13px;
+    color: #fff;
+  }
+
+  .tech-card p {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  .tech-buy-btn {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #111827;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .tech-buy-btn:disabled {
+    background: #334155;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  /* WYBÓR MAP */
+  .maps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .map-card {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1.5px solid rgba(34, 211, 238, 0.3);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    position: relative;
+  }
+
+  .map-card:hover:not(.locked) {
+    transform: translateY(-2px);
+    border-color: var(--neon-toxic);
+  }
+
+  .map-card.locked {
+    opacity: 0.52;
+    cursor: not-allowed;
+    border-color: rgba(148, 163, 184, 0.25);
+  }
+
+  .map-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    background: rgba(34, 211, 238, 0.15);
+    color: var(--neon-cyan);
+  }
+
+  .map-card h3 {
+    font-size: 15px;
+    margin-bottom: 4px;
+    color: #fff;
+  }
+
+  .map-card p {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  /* HUD ROZGRYWKI */
+  #hudLayer {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #hudLayer.hidden { display: none !important; }
+
+  .hud-top {
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.65) 100%);
+    border-bottom: 1px solid rgba(34, 211, 238, 0.25);
+  }
+
+  @media (orientation: portrait) and (max-width: 768px) {
+    .hud-top { padding-top: 32px; }
+  }
+
+  .hud-stats-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hud-pill {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 10px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pill-gold { border-color: rgba(251, 191, 36, 0.5); color: var(--gold); }
+  .pill-hp { border-color: rgba(34, 197, 94, 0.5); color: var(--neon-green); }
+  .pill-wave { border-color: rgba(34, 211, 238, 0.5); color: var(--neon-cyan); }
+  .pill-enemies { border-color: rgba(249, 115, 22, 0.5); color: var(--neon-orange); }
+
+  .wave-progress-mini {
+    width: 64px;
+    height: 7px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .wave-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #22d3ee, #84cc16);
+    transition: width 0.2s ease;
+  }
+
+  .hud-controls-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .hud-btn {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    color: #fff;
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 34px;
+  }
+
+  .hud-btn:active { transform: scale(0.95); }
+  .hud-btn.active {
+    background: var(--neon-cyan);
+    color: #042f2e;
+    border-color: var(--neon-cyan);
+  }
+
+  .hud-btn-wave {
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    border: none;
+    color: #fff;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+  }
+
+  .hud-btn-wave:disabled {
+    background: #334155;
+    color: #94a3b8;
+    box-shadow: none;
+  }
+
+  .hud-btn-repair {
+    background: rgba(249, 115, 22, 0.2);
+    border-color: var(--neon-orange);
+    color: #fdba74;
+  }
+
+  /* PASEK BOSSA I BANERY POWIADOMIEŃ */
+  #bossBarContainer {
+    pointer-events: none;
+    margin: 6px auto 0;
+    width: min(440px, 90vw);
+    background: rgba(15, 23, 42, 0.92);
+    border: 1.5px solid var(--neon-red);
+    border-radius: 12px;
+    padding: 7px 12px;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.45);
+    display: none;
+  }
+
+  #bossBarContainer.visible { display: block; }
+
+  .boss-bar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fca5a5;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .boss-hp-track {
+    width: 100%;
+    height: 10px;
+    background: #271014;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .boss-hp-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #dc2626, #f97316);
+    transition: width 0.15s ease;
+  }
+
+  #waveBanner {
+    pointer-events: none;
+    margin: 8px auto 0;
+    background: rgba(11, 18, 32, 0.9);
+    border: 1px solid var(--neon-toxic);
+    color: var(--neon-toxic);
+    font-size: 13px;
+    font-weight: 900;
+    padding: 7px 16px;
+    border-radius: 999px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    max-width: 92vw;
+  }
+
+  #waveBanner.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* DOLNY PANEL BUDOWY I ZARZĄDZANIA WIEŻYCZKĄ */
+  .hud-bottom {
+    pointer-events: auto;
+    padding: 8px 10px;
+    background: linear-gradient(0deg, rgba(7, 11, 20, 0.96) 0%, rgba(7, 11, 20, 0.72) 100%);
+    border-top: 1px solid rgba(34, 211, 238, 0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .build-hint-text {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    text-align: center;
+  }
+
+  .turret-dock {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 760px;
+    overflow-x: auto;
+  }
+
+  .turret-card-btn {
+    flex: 1 1 0;
+    min-width: 66px;
+    max-width: 140px;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1.5px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    padding: 6px 5px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+
+  .turret-card-btn:active { transform: scale(0.95); }
+  .turret-card-btn.selected {
+    border-color: var(--neon-toxic);
+    background: rgba(132, 204, 22, 0.18);
+    box-shadow: 0 0 14px rgba(132, 204, 22, 0.3);
+  }
+
+  .turret-card-btn.cant-afford {
+    opacity: 0.48;
+  }
+
+  .t-icon { font-size: 18px; line-height: 1.1; }
+  .t-name { font-size: 10px; font-weight: 800; white-space: nowrap; }
+  .t-cost { font-size: 11px; font-weight: 900; color: var(--gold); }
+  .t-role { font-size: 9px; color: var(--text-muted); }
+
+  /* PANEL ZARZĄDZANIA ISTNIEJĄCĄ WIEŻYCZKĄ */
+  #upgradePanel {
+    pointer-events: auto;
+    position: fixed;
+    bottom: 88px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(440px, 94vw);
+    background: rgba(11, 18, 32, 0.96);
+    border: 1.5px solid var(--neon-cyan);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+    z-index: 250;
+    display: none;
+  }
+
+  #upgradePanel.visible { display: block; }
+
+  .upg-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .upg-header h3 {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--neon-cyan);
+  }
+
+  .upg-close {
+    background: #1e293b;
+    border: none;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .upg-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .upg-stat-box {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+  }
+
+  .upg-stat-box span {
+    display: block;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .upg-stat-box strong {
+    font-size: 12px;
+    color: #fff;
+  }
+
+  .upg-actions {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 8px;
+  }
+
+  .btn-upg {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #052e16;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .btn-upg:disabled {
+    background: #334155;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  .btn-sell {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid var(--neon-red);
+    color: #fca5a5;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* INSTRUKCJA I WYNIKI */
+  .guide-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .guide-item {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #cbd5e1;
+  }
+
+  .guide-item strong { color: var(--neon-toxic); display: block; margin-bottom: 3px; }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 14px 0;
+  }
+
+  .res-box {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .res-box span { font-size: 11px; color: var(--text-muted); display: block; }
+  .res-box strong { font-size: 17px; color: var(--gold); }
+</style>
+</head>
+<body>
+
+<div id="rotateHint">📱 Obróć telefon poziomo, aby mieć najlepszy widok 3D na pole bitwy!</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- HUD ROZGRYWKI -->
+<div id="hudLayer" class="hidden">
+  <div>
+    <div class="hud-top">
+      <div class="hud-stats-group">
+        <div class="hud-pill pill-gold">💰 <span id="hudMoney">250</span></div>
+        <div class="hud-pill pill-hp">🚽 <span id="hudBaseHp">100</span>/<span id="hudBaseMaxHp">100</span></div>
+        <div class="hud-pill pill-wave">
+          🌊 Fala <span id="hudWave">1</span>/<span id="hudMaxWaves">20</span>
+          <div class="wave-progress-mini"><div class="wave-progress-fill" id="waveProgressFill"></div></div>
+        </div>
+        <div class="hud-pill pill-enemies">👾 <span id="hudEnemiesLeft">0</span></div>
+      </div>
+
+      <div class="hud-controls-group">
+        <button type="button" class="hud-btn hud-btn-wave" id="btnNextWave" onclick="startNextWave()">▶ START FALI</button>
+        <button type="button" class="hud-btn hud-btn-repair" id="btnRepairBase" onclick="repairBase()">🔧 Napraw (40💰)</button>
+        <button type="button" class="hud-btn" id="btnSpeed" onclick="cycleSpeed()">⏩ 1x</button>
+        <button type="button" class="hud-btn" id="btnPause" onclick="togglePause()">⏸</button>
+        <button type="button" class="hud-btn" id="btnMusicHud" onclick="toggleMusic()">🎵</button>
+        <button type="button" class="hud-btn" id="btnSfxHud" onclick="toggleSfx()">🔊</button>
+        <button type="button" class="hud-btn" onclick="returnToMenu()">🏠</button>
+      </div>
+    </div>
+
+    <div id="bossBarContainer">
+      <div class="boss-bar-header">
+        <span id="bossNameLabel">☠️ BOSS: BIO TITAN</span>
+        <span id="bossHpText">5000 / 5000</span>
+      </div>
+      <div class="boss-hp-track">
+        <div class="boss-hp-fill" id="bossHpFill"></div>
+      </div>
+    </div>
+
+    <div id="waveBanner">⚠️ Nadchodzi fala mutantów!</div>
+  </div>
+
+  <!-- PANEL ZARZĄDZANIA WIEŻYCZKĄ -->
+  <div id="upgradePanel">
+    <div class="upg-header">
+      <h3 id="upgTitle">🔫 MINI GUN (Poz. 1/3)</h3>
+      <button type="button" class="upg-close" onclick="closeUpgradePanel()">✕</button>
+    </div>
+    <div class="upg-stats">
+      <div class="upg-stat-box"><span>Obrażenia</span><strong id="upgDmg">14</strong></div>
+      <div class="upg-stat-box"><span>Zasięg</span><strong id="upgRange">5.2</strong></div>
+      <div class="upg-stat-box"><span>Szybkostrzelność</span><strong id="upgRate">4.0/s</strong></div>
+    </div>
+    <div class="upg-actions">
+      <button type="button" class="btn-upg" id="btnUpgradeTurret" onclick="upgradeSelectedTurret()">⬆ ULEPSZ (90💰)</button>
+      <button type="button" class="btn-sell" id="btnSellTurret" onclick="sellSelectedTurret()">🗑 SPRZEDAJ (+50💰)</button>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="build-hint-text" id="buildHintText">Dotknij świecącego pola budowy lub wybierz wieżyczkę poniżej</div>
+    <div class="turret-dock" id="turretDock"></div>
+  </div>
+</div>
+
+<!-- EKRAN MENU GŁÓWNEGO -->
+<div id="menuScreen" class="overlay-screen">
+  <div class="modal-box">
+    <div class="game-logo-title">
+      <div class="game-logo-badge">ROK 2049 • STACJA BADAWCZA TOILET-01</div>
+      <h1>🚽 Toilet Apocalypse: Last Defense</h1>
+      <p>Broń ostatniego bastionu ludzkości przed hordami mutantów w pełnym 3D!</p>
+    </div>
+
+    <div class="commander-bar">
+      <div class="cmd-stat">🎖️ Dowódca Poziom <span id="menuLevel">1</span> (<span id="menuXp">0</span>/<span id="menuNextXp">100</span> XP)</div>
+      <div class="cmd-stat">🧬 Punkty Badań (TP): <span id="menuTechPts">0</span></div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="hud-btn" id="btnMenuMusic" onclick="toggleMusic()">🎵 Muzyka: ON</button>
+        <button type="button" class="hud-btn" id="btnMenuSfx" onclick="toggleSfx()">🔊 Efekty: ON</button>
+      </div>
+    </div>
+
+    <div class="menu-actions-row">
+      <button type="button" class="btn-cyber btn-play" onclick="openMapSelect()">⚔️ WYBIERZ MAPĘ I GRAJ</button>
+      <button type="button" class="btn-cyber btn-secondary" onclick="openGuide()">📖 INSTRUKCJA I WIEŻYCZKI</button>
+      <a href="index.html" class="btn-cyber btn-portal">🚽 Powrót na GryNaKibelek.pl</a>
+    </div>
+
+    <div class="tech-section-title">🔬 Stałe ulepszenia bazy TOILET-01 (zapisywane automatycznie)</div>
+    <div class="tech-grid" id="techGrid"></div>
+  </div>
+</div>
+
+<!-- EKRAN WYBORU MAP -->
+<div id="mapScreen" class="overlay-screen hidden">
+  <div class="modal-box">
+    <div class="game-logo-title">
+      <div class="game-logo-badge">SEKTORY OBRONNE</div>
+      <h1 style="font-size:1.6rem;">🗺️ Wybierz Pole Bitwy</h1>
+      <p>Ukończ 20 fal na mapie, aby odblokować kolejny sektor i zdobyć Punkty Badań!</p>
+    </div>
+
+    <div class="maps-grid" id="mapsGrid"></div>
+
+    <div class="menu-actions-row" style="margin-top:12px; margin-bottom:0;">
+      <button type="button" class="btn-cyber btn-secondary" onclick="backToMainMenu()">⬅ Powrót do Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- EKRAN INSTRUKCJI -->
+<div id="guideScreen" class="overlay-screen hidden">
+  <div class="modal-box">
+    <div class="game-logo-title">
+      <div class="game-logo-badge">PODRĘCZNIK DOWÓDCY</div>
+      <h1 style="font-size:1.6rem;">📖 Jak bronić stacji TOILET-01?</h1>
+    </div>
+
+    <div class="guide-list">
+      <div class="guide-item">
+        <strong>📱 Sterowanie dotykowe</strong>
+        Dotknij świecącej platformy obok drogi, aby wybrać miejsce budowy, a następnie kliknij ikonę wieżyczki na dole (lub odwrotnie). Dotknij zbudowanej wieży, aby ją ulepszyć do poziomu 3 lub sprzedać.
+      </div>
+      <div class="guide-item">
+        <strong>🔫 Arsenał 5 Wieżyczek</strong>
+        • <b>Mini Gun (70💰):</b> Szybki ogień, zwalcza także cele latające.<br>
+        • <b>Rocket (120💰):</b> Eksplozje AoE przeciw grupom.<br>
+        • <b>Tesla (140💰):</b> Łańcuch prądu + ogłuszenie (działa na latające).<br>
+        • <b>Freeze (110💰):</b> Kriogenicznie spowalnia wrogów o 50%.<br>
+        • <b>Plasma (220💰):</b> Potężna wiązka na Tanki i Bossy (działa na latające).
+      </div>
+      <div class="guide-item">
+        <strong>👾 Typy Mutantów</strong>
+        • <b>Zombie:</b> Wolne grupy.<br>
+        • <b>Runner:</b> Bardzo szybkie mutanty.<br>
+        • <b>Tank Mutant:</b> Ciężki pancerz, odporny na słabe pociski.<br>
+        • <b>Exploder:</b> Wybucha przy bazie za 25 HP!<br>
+        • <b>Flying Mutant:</b> Lata nad przeszkodami – wymaga wież AA (Mini Gun, Tesla, Plasma).
+      </div>
+      <div class="guide-item">
+        <strong>☠️ Boss Bio Titan (co 5 fal)</strong>
+        Ogromny mutant z własnym paskiem życia. Co kilka sekund wywołuje falę toksycznego ryku, która na chwilę ogłusza pobliskie wieżyczki!
+      </div>
+    </div>
+
+    <div class="menu-actions-row" style="margin-top:12px; margin-bottom:0;">
+      <button type="button" class="btn-cyber btn-play" onclick="backToMainMenu()">✅ ZROZUMIAŁEM</button>
+    </div>
+  </div>
+</div>
+
+<!-- EKRAN WYNIKÓW (ZWYCIĘSTWO / PORAŻKA) -->
+<div id="resultScreen" class="overlay-screen hidden">
+  <div class="modal-box" style="max-width:520px; text-align:center;">
+    <div class="game-logo-title">
+      <div class="game-logo-badge" id="resultBadge">RAPORT MISJI</div>
+      <h1 id="resultTitle" style="font-size:1.8rem;">🏆 ZWYCIĘSTWO!</h1>
+      <p id="resultSubtitle">Stacja TOILET-01 została obroniona!</p>
+    </div>
+
+    <div class="result-stats">
+      <div class="res-box"><span>Przetrwane fale</span><strong id="resWaves">20 / 20</strong></div>
+      <div class="res-box"><span>Zlikwidowane mutanty</span><strong id="resKills">0</strong></div>
+      <div class="res-box"><span>Zdobyte XP</span><strong id="resXp">+0 XP</strong></div>
+      <div class="res-box"><span>Punkty Badań (TP)</span><strong id="resTech">+0 TP</strong></div>
+    </div>
+
+    <div class="menu-actions-row" style="margin-bottom:0;">
+      <button type="button" class="btn-cyber btn-play" onclick="restartCurrentMap()">🔄 ZAGRAJ PONOWNIE</button>
+      <button type="button" class="btn-cyber btn-secondary" onclick="openMapSelect()">🗺️ WYBIERZ MAPĘ</button>
+      <button type="button" class="btn-cyber btn-portal" onclick="backToMainMenu()">🏠 MENU GŁÓWNE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. ZAPIS POSTĘPU (LOCALSTORAGE) I SYSTEM PROGRESJI
+// ============================================================================
+const SAVE_KEY = 'gnk_toilet_apocalypse_save_v1';
+
+const DEFAULT_SAVE = {
+  xp: 0,
+  level: 1,
+  techPoints: 2,
+  unlockedMaps: [0],
+  completedMaps: [],
+  upgrades: {
+    startMoney: 0,   // +40$ za poziom (max 5)
+    baseHp: 0,       // +25 HP za poziom (max 5)
+    turretDmg: 0,    // +10% DMG za poziom (max 5)
+    killBounty: 0    // +15% złota za zabójstwa (max 5)
+  },
+  settings: {
+    music: true,
+    sfx: true
+  }
+};
+
+let saveData = loadSave();
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    const parsed = JSON.parse(raw);
+    return {
+      xp: Number(parsed.xp) || 0,
+      level: Number(parsed.level) || 1,
+      techPoints: Number(parsed.techPoints) || 0,
+      unlockedMaps: Array.isArray(parsed.unlockedMaps) && parsed.unlockedMaps.length ? parsed.unlockedMaps : [0],
+      completedMaps: Array.isArray(parsed.completedMaps) ? parsed.completedMaps : [],
+      upgrades: {
+        startMoney: Number(parsed.upgrades?.startMoney) || 0,
+        baseHp: Number(parsed.upgrades?.baseHp) || 0,
+        turretDmg: Number(parsed.upgrades?.turretDmg) || 0,
+        killBounty: Number(parsed.upgrades?.killBounty) || 0
+      },
+      settings: {
+        music: parsed.settings?.music !== false,
+        sfx: parsed.settings?.sfx !== false
+      }
+    };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+  }
+}
+
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+  } catch (e) {}
+}
+
+function getXpNeededForLevel(lvl) {
+  return lvl * 120;
+}
+
+function grantPlayerXp(amount) {
+  saveData.xp += amount;
+  while (saveData.xp >= getXpNeededForLevel(saveData.level)) {
+    saveData.xp -= getXpNeededForLevel(saveData.level);
+    saveData.level += 1;
+    saveData.techPoints += 2;
+  }
+  persistSave();
+}
+
+const TECH_DEFINITIONS = [
+  {
+    key: 'startMoney',
+    title: '💰 Fundusz Awaryjny',
+    desc: '+40$ do początkowego budżetu na starcie każdej bitwy.',
+    max: 5,
+    baseCost: 1
+  },
+  {
+    key: 'baseHp',
+    title: '🚽 Pancerz Porcelanowy',
+    desc: '+25 maksymalnej wytrzymałości bazy TOILET-01.',
+    max: 5,
+    baseCost: 1
+  },
+  {
+    key: 'turretDmg',
+    title: '⚡ Izotopy Bojowe',
+    desc: '+10% obrażeń dla wszystkich wieżyczek obronnych.',
+    max: 5,
+    baseCost: 2
+  },
+  {
+    key: 'killBounty',
+    title: '🧬 Recykling Mutantów',
+    desc: '+15% dodatkowych pieniędzy za likwidację wrogów.',
+    max: 5,
+    baseCost: 2
+  }
+];
+
+function buyTechUpgrade(key) {
+  const def = TECH_DEFINITIONS.find(t => t.key === key);
+  if (!def) return;
+  const curLvl = saveData.upgrades[key] || 0;
+  if (curLvl >= def.max) return;
+  const cost = def.baseCost + curLvl;
+  if (saveData.techPoints < cost) return;
+
+  saveData.techPoints -= cost;
+  saveData.upgrades[key] = curLvl + 1;
+  persistSave();
+  playSfx('upgrade');
+  renderMenuUI();
+}
+
+// ============================================================================
+// 2. SILNIK AUDIO (WEB AUDIO API – ZERO ZEWNĘTRZNYCH PLIKÓW)
+// ============================================================================
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.musicTimer = null;
+    this.step = 0;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
+  startMusic() {
+    if (this.musicTimer) return;
+    const bassNotes = [65.41, 65.41, 77.78, 65.41, 98.00, 87.31, 77.78, 58.27];
+    this.musicTimer = setInterval(() => {
+      if (!saveData.settings.music || !this.ctx || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      const freq = bassNotes[this.step % bassNotes.length];
+      osc.frequency.setValueAtTime(freq, now);
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(320, now);
+
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+      this.step++;
+    }, 280);
+  }
+
+  play(type) {
+    if (!saveData.settings.sfx) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    if (type === 'minigun') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.05);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.06);
+    } else if (type === 'rocket') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.25);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.27);
+    } else if (type === 'explosion') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.exponentialRampToValueAtTime(28, now + 0.35);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.37);
+    } else if (type === 'tesla') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(1150, now);
+      osc.frequency.exponentialRampToValueAtTime(290, now + 0.14);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (type === 'freeze') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.linearRampToValueAtTime(1320, now + 0.16);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.18);
+    } else if (type === 'plasma') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(90, now + 0.28);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.3);
+    } else if (type === 'build' || type === 'upgrade') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.setValueAtTime(520, now + 0.08);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.21);
+    } else if (type === 'wave') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(260, now);
+      osc.frequency.linearRampToValueAtTime(420, now + 0.25);
+      osc.frequency.linearRampToValueAtTime(260, now + 0.5);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.56);
+    } else if (type === 'boss') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(95, now);
+      osc.frequency.linearRampToValueAtTime(45, now + 0.85);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.92);
+    } else if (type === 'victory') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, now + idx * 0.12);
+        g.gain.setValueAtTime(0.11, now + idx * 0.12);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.35);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now + idx * 0.12); o.stop(now + idx * 0.12 + 0.36);
+      });
+    } else if (type === 'defeat') {
+      [300, 240, 180, 120].forEach((f, idx) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, now + idx * 0.16);
+        g.gain.setValueAtTime(0.11, now + idx * 0.16);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now + idx * 0.16); o.stop(now + idx * 0.16 + 0.36);
+      });
+    }
+  }
+}
+
+const sound = new SoundEngine();
+function playSfx(t) { sound.play(t); }
+
+function toggleMusic() {
+  sound.init();
+  sound.startMusic();
+  saveData.settings.music = !saveData.settings.music;
+  persistSave();
+  updateAudioButtons();
+}
+
+function toggleSfx() {
+  sound.init();
+  saveData.settings.sfx = !saveData.settings.sfx;
+  persistSave();
+  updateAudioButtons();
+}
+
+function updateAudioButtons() {
+  const mOn = saveData.settings.music;
+  const sOn = saveData.settings.sfx;
+  document.getElementById('btnMenuMusic').textContent = mOn ? '🎵 Muzyka: ON' : '🔇 Muzyka: OFF';
+  document.getElementById('btnMenuSfx').textContent = sOn ? '🔊 Efekty: ON' : '🔈 Efekty: OFF';
+  document.getElementById('btnMusicHud').textContent = mOn ? '🎵' : '🔇';
+  document.getElementById('btnSfxHud').textContent = sOn ? '🔊' : '🔈';
+}
+
+// ============================================================================
+// 3. DEFINICJE WIEŻYCZEK, PRZECIWNIKÓW I 4 MAP
+// ============================================================================
+const TURRET_TYPES = {
+  minigun: {
+    id: 'minigun',
+    name: 'MINI GUN',
+    icon: '🔫',
+    role: 'Hordy + AA',
+    cost: 70,
+    damage: 14,
+    range: 5.4,
+    fireRate: 4.2,
+    splash: 0,
+    antiAir: true,
+    color: 0x38bdf8,
+    accent: 0x0284c7
+  },
+  rocket: {
+    id: 'rocket',
+    name: 'ROCKET',
+    icon: '🚀',
+    role: 'Wybuch AoE',
+    cost: 120,
+    damage: 46,
+    range: 6.0,
+    fireRate: 0.95,
+    splash: 2.3,
+    antiAir: false,
+    color: 0xf97316,
+    accent: 0xea580c
+  },
+  tesla: {
+    id: 'tesla',
+    name: 'TESLA',
+    icon: '⚡',
+    role: 'Łańcuch + AA',
+    cost: 140,
+    damage: 28,
+    range: 4.9,
+    fireRate: 1.5,
+    chainCount: 3,
+    stunTime: 0.45,
+    antiAir: true,
+    color: 0x22d3ee,
+    accent: 0xa855f7
+  },
+  freeze: {
+    id: 'freeze',
+    name: 'FREEZE',
+    icon: '❄️',
+    role: 'Spowolnienie',
+    cost: 110,
+    damage: 8,
+    range: 4.8,
+    fireRate: 1.8,
+    slowFactor: 0.48,
+    slowDuration: 2.4,
+    antiAir: false,
+    color: 0x67e8f9,
+    accent: 0x06b6d4
+  },
+  plasma: {
+    id: 'plasma',
+    name: 'PLASMA',
+    icon: '🔮',
+    role: 'Zabójca Bossów',
+    cost: 220,
+    damage: 135,
+    range: 6.6,
+    fireRate: 0.72,
+    splash: 0,
+    antiAir: true,
+    color: 0x84cc16,
+    accent: 0x22c55e
+  }
+};
+
+const ENEMY_TYPES = {
+  zombie: {
+    id: 'zombie',
+    name: 'Zombie',
+    hp: 65,
+    speed: 1.55,
+    reward: 12,
+    baseDamage: 8,
+    armor: 0,
+    flying: false,
+    color: 0x4ade80,
+    scale: 1.0
+  },
+  runner: {
+    id: 'runner',
+    name: 'Runner',
+    hp: 45,
+    speed: 3.15,
+    reward: 14,
+    baseDamage: 7,
+    armor: 0,
+    flying: false,
+    color: 0xfacc15,
+    scale: 0.85
+  },
+  tank: {
+    id: 'tank',
+    name: 'Tank Mutant',
+    hp: 340,
+    speed: 0.95,
+    reward: 32,
+    baseDamage: 18,
+    armor: 0.35,
+    flying: false,
+    color: 0xa855f7,
+    scale: 1.45
+  },
+  exploder: {
+    id: 'exploder',
+    name: 'Exploder',
+    hp: 85,
+    speed: 2.15,
+    reward: 18,
+    baseDamage: 28,
+    armor: 0,
+    flying: false,
+    color: 0xf97316,
+    scale: 1.05
+  },
+  flying: {
+    id: 'flying',
+    name: 'Flying Mutant',
+    hp: 95,
+    speed: 2.35,
+    reward: 20,
+    baseDamage: 10,
+    armor: 0,
+    flying: true,
+    color: 0x22d3ee,
+    scale: 0.95
+  },
+  boss: {
+    id: 'boss',
+    name: 'BOSS: BIO TITAN',
+    hp: 1650,
+    speed: 0.75,
+    reward: 150,
+    baseDamage: 50,
+    armor: 0.25,
+    flying: false,
+    isBoss: true,
+    color: 0xef4444,
+    scale: 2.25
+  }
+};
+
+const MAPS = [
+  {
+    id: 0,
+    name: '1. Laboratorium',
+    difficulty: 'Poziom: Treningowy',
+    desc: 'Podziemny kompleks badawczy TOILET-01. Przejrzysta trasa i dużo miejsc pod wieżyczki.',
+    hpMult: 1.0,
+    startCash: 260,
+    groundColor: 0x0f172a,
+    pathColor: 0x1e293b,
+    glowColor: 0x22d3ee,
+    waypoints: [
+      [-11, -7], [-4, -7], [-4, -2], [3, -2], [3, -6], [8, -6], [8, 3], [-2, 3], [-2, 7], [9, 7]
+    ],
+    pads: [
+      [-7, -5], [-2, -5], [0, -4], [5, -4], [6, -1], [5, 1], [1, 1], [-4, 1], [1, 5], [5, 5], [-5, 5], [10, 2]
+    ]
+  },
+  {
+    id: 1,
+    name: '2. Skażone Miasto',
+    difficulty: 'Poziom: Średni',
+    desc: 'Ruiny metropolii zalane radioaktywnym szlamem. Szybkie ataki Runnerów i mutantów latających.',
+    hpMult: 1.25,
+    startCash: 280,
+    groundColor: 0x111a14,
+    pathColor: 0x243326,
+    glowColor: 0x84cc16,
+    waypoints: [
+      [-11, 6], [-6, 6], [-6, -5], [0, -5], [0, 5], [5, 5], [5, -6], [10, -6], [10, 4]
+    ],
+    pads: [
+      [-8, 4], [-4, 3], [-4, -2], [-2, -7], [2, -2], [2, 2], [3, 7], [7, 2], [7, -3], [8, -8], [-8, -2]
+    ]
+  },
+  {
+    id: 2,
+    name: '3. Fabryka',
+    difficulty: 'Poziom: Trudny',
+    desc: 'Zautomatyzowane zakłady chemiczne. Ciasne zakręty i pancerne fale Tank Mutantów.',
+    hpMult: 1.55,
+    startCash: 310,
+    groundColor: 0x18121e,
+    pathColor: 0x2d2138,
+    glowColor: 0xf97316,
+    waypoints: [
+      [-11, -6], [7, -6], [7, -1], [-7, -1], [-7, 4], [4, 4], [4, 7], [10, 7]
+    ],
+    pads: [
+      [-8, -4], [-3, -4], [2, -4], [5, -3], [1, -3], [-4, 1], [0, 1], [4, 1], [-3, 6], [1, 6], [7, 4]
+    ]
+  },
+  {
+    id: 3,
+    name: '4. Gniazdo',
+    difficulty: 'Poziom: Ekstremalny',
+    desc: 'Epicentrum mutacji. Podwójna pętla śmierci i potężni Bio Tytani szturmujący rdzeń!',
+    hpMult: 1.9,
+    startCash: 350,
+    groundColor: 0x1b0d12,
+    pathColor: 0x331620,
+    glowColor: 0xef4444,
+    waypoints: [
+      [-11, 0], [-6, 0], [-6, -6], [1, -6], [1, 6], [-6, 6], [-6, 2], [6, 2], [6, -4], [10, -4], [10, 5]
+    ],
+    pads: [
+      [-8, -3], [-3, -4], [-2, -1], [-2, 3], [-8, 4], [3, -3], [3, 0], [3, 5], [8, -1], [8, 2], [7, -6]
+    ]
+  }
+];
+
+// ============================================================================
+// 4. SILNIK 3D (THREE.JS) I STAN ROZGRYWKI
+// ============================================================================
+let scene, camera, renderer, raycaster, pointerVec;
+let worldGroup = new THREE.Group();
+let mapGroup = new THREE.Group();
+let padsGroup = new THREE.Group();
+let turretsGroup = new THREE.Group();
+let enemiesGroup = new THREE.Group();
+let effectsGroup = new THREE.Group();
+let rangeRingMesh = null;
+let toiletCoreMesh = null;
+let baseHpBarFill3D = null;
+
+let gameState = {
+  active: false,
+  paused: false,
+  speed: 1,
+  mapId: 0,
+  money: 250,
+  baseHp: 100,
+  baseMaxHp: 100,
+  wave: 1,
+  maxWaves: 20,
+  waveActive: false,
+  spawnQueue: [],
+  spawnTimer: 0,
+  totalWaveEnemies: 0,
+  kills: 0,
+  selectedTurretType: 'minigun',
+  selectedPad: null,
+  selectedTurret: null,
+  pads: [],
+  turrets: [],
+  enemies: [],
+  projectiles: [],
+  particles: [],
+  beams: []
+};
+
+function initThree() {
+  const canvas = document.getElementById('gameCanvas');
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x060a12);
+  scene.fog = new THREE.FogExp2(0x060a12, 0.022);
+
+  const aspect = window.innerWidth / window.innerHeight;
+  const frustumSize = 19;
+  camera = new THREE.OrthographicCamera(
+    (-frustumSize * aspect) / 2,
+    (frustumSize * aspect) / 2,
+    frustumSize / 2,
+    -frustumSize / 2,
+    0.1,
+    100
+  );
+  camera.position.set(14, 17, 14);
+  camera.lookAt(0, 0, 0);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  // Oświetlenie klimatyczne
+  const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.72);
+  scene.add(ambientLight);
+
+  const dirLight = new THREE.DirectionalLight(0xe0f2fe, 0.95);
+  dirLight.position.set(12, 22, 10);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 1024;
+  dirLight.shadow.mapSize.height = 1024;
+  dirLight.shadow.camera.near = 2;
+  dirLight.shadow.camera.far = 48;
+  const d = 15;
+  dirLight.shadow.camera.left = -d;
+  dirLight.shadow.camera.right = d;
+  dirLight.shadow.camera.top = d;
+  dirLight.shadow.camera.bottom = -d;
+  scene.add(dirLight);
+
+  const toxicPoint = new THREE.PointLight(0x84cc16, 1.1, 24);
+  toxicPoint.position.set(-7, 4, -5);
+  scene.add(toxicPoint);
+
+  const basePoint = new THREE.PointLight(0x22d3ee, 1.3, 22);
+  basePoint.position.set(9, 4, 6);
+  scene.add(basePoint);
+
+  worldGroup.add(mapGroup);
+  worldGroup.add(padsGroup);
+  worldGroup.add(turretsGroup);
+  worldGroup.add(enemiesGroup);
+  worldGroup.add(effectsGroup);
+  scene.add(worldGroup);
+
+  // Pierścień zasięgu wieżyczki
+  const ringGeo = new THREE.RingGeometry(0.95, 1.0, 48);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0x22d3ee,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.65
+  });
+  rangeRingMesh = new THREE.Mesh(ringGeo, ringMat);
+  rangeRingMesh.rotation.x = -Math.PI / 2;
+  rangeRingMesh.position.y = 0.08;
+  rangeRingMesh.visible = false;
+  scene.add(rangeRingMesh);
+
+  raycaster = new THREE.Raycaster();
+  pointerVec = new THREE.Vector2();
+
+  canvas.addEventListener('pointerdown', onCanvasPointerDown);
+  window.addEventListener('resize', onWindowResize);
+}
+
+function onWindowResize() {
+  if (!camera || !renderer) return;
+  const aspect = window.innerWidth / window.innerHeight;
+  const frustumSize = aspect < 1 ? 23 : 19;
+  camera.left = (-frustumSize * aspect) / 2;
+  camera.right = (frustumSize * aspect) / 2;
+  camera.top = frustumSize / 2;
+  camera.bottom = -frustumSize / 2;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+function clearGroup(grp) {
+  while (grp.children.length > 0) {
+    grp.remove(grp.children[0]);
+  }
+}
+
+// ============================================================================
+// 5. BUDOWANIE SCENY 3D MAPY I GIGANTYCZNEJ BAZY-TOALETY TOILET-01
+// ============================================================================
+function buildMap3D(mapObj) {
+  clearGroup(mapGroup);
+  clearGroup(padsGroup);
+  clearGroup(turretsGroup);
+  clearGroup(enemiesGroup);
+  clearGroup(effectsGroup);
+
+  gameState.pads = [];
+  gameState.turrets = [];
+  gameState.enemies = [];
+  gameState.projectiles = [];
+  gameState.particles = [];
+  gameState.beams = [];
+  toiletCoreMesh = null;
+
+  // Podłoże główne
+  const floorGeo = new THREE.BoxGeometry(26, 0.6, 20);
+  const floorMat = new THREE.MeshStandardMaterial({
+    color: mapObj.groundColor,
+    roughness: 0.85,
+    metalness: 0.2
+  });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.position.y = -0.3;
+  floor.receiveShadow = true;
+  mapGroup.add(floor);
+
+  // Siatka taktyczna
+  const grid = new THREE.GridHelper(24, 24, mapObj.glowColor, 0x1e293b);
+  grid.position.y = 0.01;
+  grid.material.opacity = 0.22;
+  grid.material.transparent = true;
+  mapGroup.add(grid);
+
+  // Segmenty drogi mutantów
+  const pathMat = new THREE.MeshStandardMaterial({
+    color: mapObj.pathColor,
+    roughness: 0.7,
+    metalness: 0.3
+  });
+  const edgeMat = new THREE.MeshBasicMaterial({ color: mapObj.glowColor });
+
+  const wps = mapObj.waypoints;
+  for (let i = 0; i < wps.length - 1; i++) {
+    const [x1, z1] = wps[i];
+    const [x2, z2] = wps[i + 1];
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const len = Math.hypot(dx, dz) + 1.2;
+    const cx = (x1 + x2) / 2;
+    const cz = (z1 + z2) / 2;
+
+    const segGeo = new THREE.BoxGeometry(
+      Math.abs(dx) > Math.abs(dz) ? len : 1.35,
+      0.08,
+      Math.abs(dz) > Math.abs(dx) ? len : 1.35
+    );
+    const seg = new THREE.Mesh(segGeo, pathMat);
+    seg.position.set(cx, 0.04, cz);
+    seg.receiveShadow = true;
+    mapGroup.add(seg);
+
+    // Neonowa linia prowadząca po środku
+    const lineGeo = new THREE.BoxGeometry(
+      Math.abs(dx) > Math.abs(dz) ? len - 0.3 : 0.1,
+      0.09,
+      Math.abs(dz) > Math.abs(dx) ? len - 0.3 : 0.1
+    );
+    const line = new THREE.Mesh(lineGeo, edgeMat);
+    line.position.set(cx, 0.045, cz);
+    mapGroup.add(line);
+  }
+
+  // Portal wejściowy mutantów
+  const [sx, sz] = wps[0];
+  const portalGroup = new THREE.Group();
+  portalGroup.position.set(sx, 0.1, sz);
+  const portalRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.95, 0.14, 10, 24),
+    new THREE.MeshStandardMaterial({ color: 0x84cc16, emissive: 0x4d7c0f, emissiveIntensity: 0.9 })
+  );
+  portalRing.position.y = 1.0;
+  portalGroup.add(portalRing);
+  mapGroup.add(portalGroup);
+
+  // GIGANTYCZNA FUTURYSTYCZNA TOALETA-FORTECA (BAZA TOILET-01)
+  const [bx, bz] = wps[wps.length - 1];
+  const baseGroup = new THREE.Group();
+  baseGroup.position.set(bx, 0, bz);
+
+  // Platforma pancerna bazy
+  const basePlat = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.75, 1.95, 0.35, 16),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 })
+  );
+  basePlat.position.y = 0.18;
+  basePlat.castShadow = true;
+  baseGroup.add(basePlat);
+
+  // Porcelanowo-tytanowa podstawa muszli
+  const pedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.75, 0.95, 0.85, 16),
+    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.15 })
+  );
+  pedestal.position.y = 0.75;
+  pedestal.castShadow = true;
+  baseGroup.add(pedestal);
+
+  // Misa muszli klozetowej
+  const bowl = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.15, 0.72, 0.75, 18),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.1 })
+  );
+  bowl.position.set(0.15, 1.35, 0);
+  bowl.castShadow = true;
+  baseGroup.add(bowl);
+
+  // Świecąca turkusowa deska / pierścień plazmowy
+  const seat = new THREE.Mesh(
+    new THREE.TorusGeometry(0.92, 0.16, 10, 24),
+    new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.7 })
+  );
+  seat.rotation.x = Math.PI / 2;
+  seat.position.set(0.15, 1.74, 0);
+  baseGroup.add(seat);
+
+  // Futurystyczny zbiornik reaktora (spłuczka)
+  const tank = new THREE.Mesh(
+    new THREE.BoxGeometry(0.75, 1.55, 1.45),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.3 })
+  );
+  tank.position.set(-0.78, 1.85, 0);
+  tank.castShadow = true;
+  baseGroup.add(tank);
+
+  // Obracający się rdzeń energetyczny nad bazą
+  toiletCoreMesh = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.45, 0),
+    new THREE.MeshStandardMaterial({ color: 0x84cc16, emissive: 0x65a30d, emissiveIntensity: 1.0 })
+  );
+  toiletCoreMesh.position.set(0.15, 2.55, 0);
+  baseGroup.add(toiletCoreMesh);
+
+  // Pasek HP 3D nad bazą
+  const hpBg = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.2, 0.24),
+    new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })
+  );
+  hpBg.position.set(0, 3.35, 0);
+  hpBg.lookAt(camera.position);
+  baseGroup.add(hpBg);
+
+  baseHpBarFill3D = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.1, 0.16),
+    new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide })
+  );
+  baseHpBarFill3D.position.set(0, 3.35, 0.02);
+  baseHpBarFill3D.lookAt(camera.position);
+  baseGroup.add(baseHpBarFill3D);
+
+  mapGroup.add(baseGroup);
+
+  // Dekoracje środowiskowe (beczki toksyczne / kryształy / kominy)
+  for (let i = 0; i < 12; i++) {
+    const angle = (i / 12) * Math.PI * 2;
+    const rx = Math.cos(angle) * 10.5;
+    const rz = Math.sin(angle) * 8.2;
+    const prop = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.32, 0.75, 10),
+      new THREE.MeshStandardMaterial({
+        color: mapObj.glowColor,
+        emissive: mapObj.glowColor,
+        emissiveIntensity: 0.25,
+        roughness: 0.5
+      })
+    );
+    prop.position.set(rx, 0.38, rz);
+    mapGroup.add(prop);
+  }
+
+  // Pola budowy wieżyczek
+  mapObj.pads.forEach((coord, idx) => {
+    const [px, pz] = coord;
+    const padGroup = new THREE.Group();
+    padGroup.position.set(px, 0, pz);
+
+    const basePlate = new THREE.Mesh(
+      new THREE.BoxGeometry(1.25, 0.14, 1.25),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.35 })
+    );
+    basePlate.position.y = 0.07;
+    basePlate.receiveShadow = true;
+    padGroup.add(basePlate);
+
+    const holoRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.36, 0.5, 24),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide })
+    );
+    holoRing.rotation.x = -Math.PI / 2;
+    holoRing.position.y = 0.15;
+    padGroup.add(holoRing);
+
+    const padData = {
+      id: idx,
+      x: px,
+      z: pz,
+      mesh: padGroup,
+      ring: holoRing,
+      turret: null
+    };
+    basePlate.userData = { pad: padData };
+    holoRing.userData = { pad: padData };
+
+    padsGroup.add(padGroup);
+    gameState.pads.push(padData);
+  });
+}
+
+// ============================================================================
+// 6. MODELE 3D WIEŻYCZEK (Z WIDOCZNYMI ZMIANAMI PO ULEPSZENIU POZ. 1-3)
+// ============================================================================
+function createTurretMesh(typeKey, level) {
+  const def = TURRET_TYPES[typeKey];
+  const root = new THREE.Group();
+
+  // Podstawa wieżyczki (rośnie z poziomem)
+  const baseRadius = 0.48 + level * 0.05;
+  const pedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(baseRadius * 0.85, baseRadius, 0.35 + level * 0.06, 12),
+    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.75, roughness: 0.25 })
+  );
+  pedestal.position.y = 0.25;
+  pedestal.castShadow = true;
+  root.add(pedestal);
+
+  // Pierścień poziomu (złote/neonowe obręcze dla poz. 2 i 3)
+  if (level >= 2) {
+    const collar = new THREE.Mesh(
+      new THREE.TorusGeometry(baseRadius * 0.82, 0.05, 8, 20),
+      new THREE.MeshStandardMaterial({
+        color: level === 3 ? 0xfbbf24 : def.color,
+        emissive: level === 3 ? 0xd97706 : def.accent,
+        emissiveIntensity: 0.7
+      })
+    );
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 0.44;
+    root.add(collar);
+  }
+
+  // Obrotowa głowica
+  const head = new THREE.Group();
+  head.position.y = 0.58 + level * 0.05;
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: def.color,
+    metalness: 0.55,
+    roughness: 0.3
+  });
+  const barrelMat = new THREE.MeshStandardMaterial({
+    color: level === 3 ? 0xfbbf24 : 0xe2e8f0,
+    metalness: 0.85,
+    roughness: 0.2
+  });
+
+  if (typeKey === 'minigun') {
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.62), bodyMat);
+    housing.castShadow = true;
+    head.add(housing);
+
+    const barrelCount = level; // 1, 2 lub 3 lufy
+    for (let b = 0; b < barrelCount; b++) {
+      const offset = (b - (barrelCount - 1) / 2) * 0.16;
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.78, 8), barrelMat);
+      barrel.rotation.x = Math.PI / 2;
+      barrel.position.set(offset, 0.02, 0.45);
+      head.add(barrel);
+    }
+  } else if (typeKey === 'rocket') {
+    const pod = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.52, 0.68), bodyMat);
+    pod.castShadow = true;
+    head.add(pod);
+
+    const tubes = level + 1; // 2, 3 lub 4 wyrzutnie
+    for (let t = 0; t < tubes; t++) {
+      const ox = ((t % 2) - 0.5) * 0.28;
+      const oy = t >= 2 ? 0.14 : -0.1;
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.75, 10), barrelMat);
+      tube.rotation.x = Math.PI / 2;
+      tube.position.set(ox, oy, 0.32);
+      head.add(tube);
+    }
+  } else if (typeKey === 'tesla') {
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.65 + level * 0.15, 12), bodyMat);
+    core.position.y = 0.2;
+    head.add(core);
+
+    for (let r = 0; r < level; r++) {
+      const coil = new THREE.Mesh(
+        new THREE.TorusGeometry(0.32 - r * 0.05, 0.045, 8, 18),
+        new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.9 })
+      );
+      coil.rotation.x = Math.PI / 2;
+      coil.position.y = 0.22 + r * 0.2;
+      head.add(coil);
+    }
+
+    const orb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18 + level * 0.03, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x38bdf8, emissiveIntensity: 1.2 })
+    );
+    orb.position.y = 0.65 + level * 0.15;
+    head.add(orb);
+  } else if (typeKey === 'freeze') {
+    const tank = new THREE.Mesh(new THREE.SphereGeometry(0.38 + level * 0.03, 14, 14), bodyMat);
+    head.add(tank);
+
+    const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.22 + level * 0.03, 0.65, 12), barrelMat);
+    nozzle.rotation.x = -Math.PI / 2;
+    nozzle.position.set(0, 0, 0.45);
+    head.add(nozzle);
+  } else if (typeKey === 'plasma') {
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.48, 0.8), bodyMat);
+    head.add(chassis);
+
+    const railLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.95 + level * 0.1), barrelMat);
+    railLeft.position.set(-0.22, 0.05, 0.48);
+    head.add(railLeft);
+
+    const railRight = railLeft.clone();
+    railRight.position.x = 0.22;
+    head.add(railRight);
+
+    const plasmaCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.1, 0.1, 0.85, 10),
+      new THREE.MeshStandardMaterial({ color: 0x84cc16, emissive: 0x84cc16, emissiveIntensity: 1.3 })
+    );
+    plasmaCore.rotation.x = Math.PI / 2;
+    plasmaCore.position.set(0, 0.05, 0.45);
+    head.add(plasmaCore);
+  }
+
+  root.add(head);
+  return { root, head };
+}
+
+// ============================================================================
+// 7. MODELE 3D PRZECIWNIKÓW I PASKI ZDROWIA
+// ============================================================================
+function createEnemyMesh(typeDef) {
+  const grp = new THREE.Group();
+  const s = typeDef.scale;
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: typeDef.color,
+    roughness: 0.5,
+    metalness: typeDef.armor > 0 ? 0.6 : 0.15
+  });
+
+  if (typeDef.id === 'flying') {
+    const hull = new THREE.Mesh(new THREE.OctahedronGeometry(0.36 * s, 0), bodyMat);
+    hull.position.y = 1.65;
+    grp.add(hull);
+
+    const wingGeo = new THREE.BoxGeometry(1.15 * s, 0.06, 0.28 * s);
+    const wingMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.6 });
+    const wings = new THREE.Mesh(wingGeo, wingMat);
+    wings.position.y = 1.68;
+    grp.add(wings);
+  } else if (typeDef.id === 'exploder') {
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.42 * s, 12, 12), bodyMat);
+    body.position.y = 0.48 * s;
+    body.castShadow = true;
+    grp.add(body);
+
+    const bombCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24 * s, 10, 10),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 1.2 })
+    );
+    bombCore.position.y = 0.82 * s;
+    grp.add(bombCore);
+  } else {
+    // Zombie, Runner, Tank, Boss Bio Titan
+    const torso = new THREE.Mesh(
+      new THREE.BoxGeometry(0.52 * s, 0.72 * s, 0.36 * s),
+      bodyMat
+    );
+    torso.position.y = 0.55 * s;
+    torso.castShadow = true;
+    grp.add(torso);
+
+    const head = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36 * s, 0.36 * s, 0.36 * s),
+      new THREE.MeshStandardMaterial({
+        color: typeDef.isBoss ? 0xfbbf24 : 0xd9f99d,
+        emissive: typeDef.isBoss ? 0xb91c1c : 0x000000,
+        emissiveIntensity: 0.6
+      })
+    );
+    head.position.y = 1.08 * s;
+    grp.add(head);
+
+    if (typeDef.isBoss) {
+      // Toksyczne kolce na ramionach Bossa
+      const spikeGeo = new THREE.ConeGeometry(0.22, 0.7, 6);
+      const spikeMat = new THREE.MeshStandardMaterial({ color: 0x84cc16, emissive: 0x4d7c0f, emissiveIntensity: 0.9 });
+      const spL = new THREE.Mesh(spikeGeo, spikeMat);
+      spL.position.set(-0.75, 1.85, 0);
+      spL.rotation.z = 0.35;
+      grp.add(spL);
+
+      const spR = spL.clone();
+      spR.position.x = 0.75;
+      spR.rotation.z = -0.35;
+      grp.add(spR);
+    }
+  }
+
+  // Pasek zdrowia nad przeciwnikiem
+  const barY = (typeDef.id === 'flying' ? 2.25 : 1.48 * s);
+  const barW = typeDef.isBoss ? 1.8 : 0.85;
+  const hpBg = new THREE.Mesh(
+    new THREE.PlaneGeometry(barW, 0.11),
+    new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.DoubleSide })
+  );
+  hpBg.position.set(0, barY, 0);
+  hpBg.lookAt(camera.position);
+  grp.add(hpBg);
+
+  const hpFill = new THREE.Mesh(
+    new THREE.PlaneGeometry(barW - 0.04, 0.07),
+    new THREE.MeshBasicMaterial({ color: typeDef.isBoss ? 0xef4444 : 0x22c55e, side: THREE.DoubleSide })
+  );
+  hpFill.position.set(0, barY, 0.01);
+  hpFill.lookAt(camera.position);
+  grp.add(hpFill);
+
+  return { grp, hpFill, barW };
+}
+
+// ============================================================================
+// 8. ZARZĄDZANIE ROZGRYWKĄ, BUDOWĄ I INTERFEJSEM DOTYKOWYM
+// ============================================================================
+function renderTurretDock() {
+  const dock = document.getElementById('turretDock');
+  dock.innerHTML = Object.values(TURRET_TYPES).map(t => {
+    const isSelected = gameState.selectedTurretType === t.id;
+    const cantAfford = gameState.money < t.cost;
+    return `
+      <button type="button"
+        class="turret-card-btn ${isSelected ? 'selected' : ''} ${cantAfford ? 'cant-afford' : ''}"
+        onclick="selectTurretBlueprint('${t.id}')">
+        <span class="t-icon">${t.icon}</span>
+        <span class="t-name">${t.name}</span>
+        <span class="t-cost">${t.cost}💰</span>
+        <span class="t-role">${t.role}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function selectTurretBlueprint(typeKey) {
+  gameState.selectedTurretType = typeKey;
+  closeUpgradePanel();
+  renderTurretDock();
+
+  // Jeśli gracz wcześniej dotknął pustego pola budowy, zbuduj od razu!
+  if (gameState.selectedPad && !gameState.selectedPad.turret) {
+    tryBuildTurretOnPad(gameState.selectedPad, typeKey);
+    gameState.selectedPad = null;
+  } else {
+    const def = TURRET_TYPES[typeKey];
+    document.getElementById('buildHintText').textContent =
+      `Wybrano: ${def.icon} ${def.name} (${def.cost}💰) – dotknij wolnego pola budowy na mapie`;
+  }
+}
+
+function onCanvasPointerDown(event) {
+  if (!gameState.active || gameState.paused) return;
+  sound.init();
+  sound.startMusic();
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointerVec.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  pointerVec.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(pointerVec, camera);
+
+  // 1. Sprawdź kliknięcie w istniejącą wieżyczkę
+  const turretMeshes = gameState.turrets.map(t => t.mesh);
+  const tHits = raycaster.intersectObjects(turretMeshes, true);
+  if (tHits.length > 0) {
+    let obj = tHits[0].object;
+    while (obj && !obj.userData.turret) obj = obj.parent;
+    if (obj && obj.userData.turret) {
+      openUpgradePanel(obj.userData.turret);
+      return;
+    }
+  }
+
+  // 2. Sprawdź kliknięcie w pole budowy (lub najbliższe pole w promieniu dotyku)
+  const padMeshes = gameState.pads.map(p => p.mesh);
+  const pHits = raycaster.intersectObjects(padMeshes, true);
+  let targetPad = null;
+
+  if (pHits.length > 0) {
+    let obj = pHits[0].object;
+    while (obj && !obj.userData.pad) obj = obj.parent;
+    if (obj && obj.userData.pad) targetPad = obj.userData.pad;
+  } else {
+    // Pomocnik dotykowy na małych ekranach: znajdź pole blisko miejsca kliknięcia na płaszczyźnie Y=0
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hitPt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(plane, hitPt)) {
+      let bestDist = 1.35;
+      gameState.pads.forEach(p => {
+        const d = Math.hypot(p.x - hitPt.x, p.z - hitPt.z);
+        if (d < bestDist) {
+          bestDist = d;
+          targetPad = p;
+        }
+      });
+    }
+  }
+
+  if (targetPad) {
+    if (targetPad.turret) {
+      openUpgradePanel(targetPad.turret);
+    } else {
+      gameState.selectedPad = targetPad;
+      highlightPad(targetPad);
+      if (gameState.selectedTurretType) {
+        tryBuildTurretOnPad(targetPad, gameState.selectedTurretType);
+      }
+    }
+  } else {
+    closeUpgradePanel();
+  }
+}
+
+function highlightPad(pad) {
+  gameState.pads.forEach(p => {
+    p.ring.material.color.setHex(p === pad ? 0x84cc16 : 0x22d3ee);
+  });
+}
+
+function tryBuildTurretOnPad(pad, typeKey) {
+  if (!pad || pad.turret) return;
+  const def = TURRET_TYPES[typeKey];
+  if (!def) return;
+
+  if (gameState.money < def.cost) {
+    showWaveBanner(`❌ Za mało pieniędzy! Potrzebujesz ${def.cost}💰`);
+    return;
+  }
+
+  gameState.money -= def.cost;
+  const dmgMult = 1 + (saveData.upgrades.turretDmg || 0) * 0.10;
+  const builtModel = createTurretMesh(typeKey, 1);
+  builtModel.root.position.set(pad.x, 0.14, pad.z);
+
+  const turretObj = {
+    id: Date.now() + Math.random(),
+    type: typeKey,
+    def,
+    level: 1,
+    x: pad.x,
+    z: pad.z,
+    pad,
+    totalInvested: def.cost,
+    damage: Math.round(def.damage * dmgMult),
+    range: def.range,
+    fireRate: def.fireRate,
+    cooldown: 0,
+    stunnedTimer: 0,
+    mesh: builtModel.root,
+    head: builtModel.head
+  };
+
+  builtModel.root.traverse(child => {
+    child.userData.turret = turretObj;
+  });
+
+  turretsGroup.add(builtModel.root);
+  pad.turret = turretObj;
+  pad.ring.visible = false;
+  gameState.turrets.push(turretObj);
+  gameState.selectedPad = null;
+
+  spawnBurstParticles(pad.x, 0.6, pad.z, def.color, 10);
+  playSfx('build');
+  updateHud();
+  openUpgradePanel(turretObj);
+}
+
+function openUpgradePanel(turret) {
+  gameState.selectedTurret = turret;
+  const panel = document.getElementById('upgradePanel');
+  panel.classList.add('visible');
+
+  document.getElementById('upgTitle').textContent = `${turret.def.icon} ${turret.def.name} (Poz. ${turret.level}/3)`;
+  document.getElementById('upgDmg').textContent = turret.damage;
+  document.getElementById('upgRange').textContent = turret.range.toFixed(1);
+  document.getElementById('upgRate').textContent = turret.fireRate.toFixed(1) + '/s';
+
+  const upgBtn = document.getElementById('btnUpgradeTurret');
+  if (turret.level >= 3) {
+    upgBtn.textContent = '⭐ POZIOM MAKSYMALNY';
+    upgBtn.disabled = true;
+  } else {
+    const upgCost = Math.round(turret.def.cost * (turret.level === 1 ? 1.25 : 1.75));
+    upgBtn.textContent = `⬆ ULEPSZ (${upgCost}💰)`;
+    upgBtn.disabled = gameState.money < upgCost;
+  }
+
+  const sellValue = Math.round(turret.totalInvested * 0.7);
+  document.getElementById('btnSellTurret').textContent = `🗑 SPRZEDAJ (+${sellValue}💰)`;
+
+  // Pokaż pierścień zasięgu 3D
+  rangeRingMesh.position.set(turret.x, 0.16, turret.z);
+  rangeRingMesh.scale.set(turret.range, turret.range, 1);
+  rangeRingMesh.visible = true;
+}
+
+function closeUpgradePanel() {
+  gameState.selectedTurret = null;
+  document.getElementById('upgradePanel').classList.remove('visible');
+  if (rangeRingMesh) rangeRingMesh.visible = false;
+}
+
+function upgradeSelectedTurret() {
+  const t = gameState.selectedTurret;
+  if (!t || t.level >= 3) return;
+  const upgCost = Math.round(t.def.cost * (t.level === 1 ? 1.25 : 1.75));
+  if (gameState.money < upgCost) return;
+
+  gameState.money -= upgCost;
+  t.totalInvested += upgCost;
+  t.level += 1;
+  t.damage = Math.round(t.damage * 1.48);
+  t.range = +(t.range + 0.55).toFixed(2);
+  t.fireRate = +(t.fireRate * 1.18).toFixed(2);
+
+  // Podmień model 3D na wyższy poziom
+  const oldRotY = t.head.rotation.y;
+  turretsGroup.remove(t.mesh);
+  const newModel = createTurretMesh(t.type, t.level);
+  newModel.root.position.set(t.x, 0.14, t.z);
+  newModel.head.rotation.y = oldRotY;
+  newModel.root.traverse(c => { c.userData.turret = t; });
+  turretsGroup.add(newModel.root);
+  t.mesh = newModel.root;
+  t.head = newModel.head;
+
+  spawnBurstParticles(t.x, 0.8, t.z, 0xfbbf24, 14);
+  playSfx('upgrade');
+  updateHud();
+  openUpgradePanel(t);
+}
+
+function sellSelectedTurret() {
+  const t = gameState.selectedTurret;
+  if (!t) return;
+  const refund = Math.round(t.totalInvested * 0.7);
+  gameState.money += refund;
+
+  turretsGroup.remove(t.mesh);
+  t.pad.turret = null;
+  t.pad.ring.visible = true;
+  gameState.turrets = gameState.turrets.filter(item => item.id !== t.id);
+
+  spawnBurstParticles(t.x, 0.5, t.z, 0x94a3b8, 8);
+  playSfx('build');
+  closeUpgradePanel();
+  updateHud();
+}
+
+function repairBase() {
+  if (gameState.baseHp >= gameState.baseMaxHp) return;
+  const repairCost = 40;
+  if (gameState.money < repairCost) {
+    showWaveBanner('❌ Potrzebujesz 40💰 do naprawy stacji!');
+    return;
+  }
+  gameState.money -= repairCost;
+  gameState.baseHp = Math.min(gameState.baseMaxHp, gameState.baseHp + 25);
+  playSfx('upgrade');
+  updateHud();
+}
+
+// ============================================================================
+// 9. GENERATOR 20 FAL I LOGIKA BOSSA BIO TITAN
+// ============================================================================
+function buildWaveQueue(waveNum, mapObj) {
+  const queue = [];
+  const countBase = 6 + Math.floor(waveNum * 2.1);
+
+  for (let i = 0; i < countBase; i++) {
+    let type = 'zombie';
+    const r = Math.random();
+    if (waveNum >= 2 && r < 0.28) type = 'runner';
+    if (waveNum >= 3 && r >= 0.28 && r < 0.45) type = 'exploder';
+    if (waveNum >= 4 && r >= 0.45 && r < 0.62) type = 'tank';
+    if (waveNum >= 5 && r >= 0.62 && r < 0.78) type = 'flying';
+    queue.push(type);
+  }
+
+  // Co 5 fala: BOSS BIO TITAN
+  if (waveNum % 5 === 0) {
+    queue.push('boss');
+  }
+  return queue;
+}
+
+function startNextWave() {
+  if (!gameState.active || gameState.waveActive || gameState.wave > gameState.maxWaves) return;
+  sound.init();
+  sound.startMusic();
+
+  const mapObj = MAPS[gameState.mapId];
+  gameState.spawnQueue = buildWaveQueue(gameState.wave, mapObj);
+  gameState.totalWaveEnemies = gameState.spawnQueue.length;
+  gameState.waveActive = true;
+  gameState.spawnTimer = 0.2;
+
+  const isBossWave = gameState.wave % 5 === 0;
+  if (isBossWave) {
+    showWaveBanner(`☠️ ALARM! FALA ${gameState.wave}: NADCHODZI BOSS BIO TITAN!`);
+    playSfx('boss');
+  } else {
+    showWaveBanner(`⚠️ FALA ${gameState.wave} / ${gameState.maxWaves} – MUTANTY ATAKUJĄ!`);
+    playSfx('wave');
+  }
+  updateHud();
+}
+
+function spawnEnemy(typeKey) {
+  const mapObj = MAPS[gameState.mapId];
+  const baseDef = ENEMY_TYPES[typeKey];
+  const waveScale = 1 + (gameState.wave - 1) * 0.19;
+  const maxHp = Math.round(baseDef.hp * waveScale * mapObj.hpMult);
+
+  const model = createEnemyMesh(baseDef);
+  const [sx, sz] = mapObj.waypoints[0];
+  model.grp.position.set(sx, 0, sz);
+  enemiesGroup.add(model.grp);
+
+  const enemy = {
+    id: Date.now() + Math.random(),
+    type: typeKey,
+    def: baseDef,
+    x: sx,
+    z: sz,
+    wpIndex: 1,
+    hp: maxHp,
+    maxHp: maxHp,
+    speed: baseDef.speed,
+    slowTimer: 0,
+    slowFactor: 1,
+    stunTimer: 0,
+    bossAbilityTimer: 4.5,
+    animPhase: Math.random() * Math.PI * 2,
+    mesh: model.grp,
+    hpFill: model.hpFill,
+    barW: model.barW
+  };
+
+  gameState.enemies.push(enemy);
+}
+
+// ============================================================================
+// 10. WALKA, POCISKI, EFEKTY WIZUALNE I AKTUALIZACJA KLATEK
+// ============================================================================
+function spawnBurstParticles(x, y, z, colorHex, count = 8) {
+  const geo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    effectsGroup.add(m);
+    gameState.particles.push({
+      mesh: m,
+      vx: (Math.random() - 0.5) * 4.5,
+      vy: 1.5 + Math.random() * 3.2,
+      vz: (Math.random() - 0.5) * 4.5,
+      life: 0.45 + Math.random() * 0.25
+    });
+  }
+}
+
+function spawnBeamEffect(x1, y1, z1, x2, y2, z2, colorHex, duration = 0.14) {
+  const pts = [new THREE.Vector3(x1, y1, z1), new THREE.Vector3(x2, y2, z2)];
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = new THREE.LineBasicMaterial({ color: colorHex });
+  const line = new THREE.Line(geo, mat);
+  effectsGroup.add(line);
+  gameState.beams.push({ mesh: line, life: duration });
+}
+
+function damageEnemy(enemy, rawDmg, sourceType) {
+  if (!enemy || enemy.hp <= 0) return;
+
+  let dmg = rawDmg;
+  if (enemy.def.armor > 0 && sourceType === 'minigun') {
+    dmg = Math.max(2, Math.round(rawDmg * (1 - enemy.def.armor)));
+  }
+
+  enemy.hp -= dmg;
+
+  if (enemy.hp <= 0) {
+    const bountyMult = 1 + (saveData.upgrades.killBounty || 0) * 0.15;
+    const reward = Math.round(enemy.def.reward * bountyMult);
+    gameState.money += reward;
+    gameState.kills += 1;
+
+    spawnBurstParticles(enemy.x, 0.6, enemy.z, enemy.def.color, enemy.def.isBoss ? 26 : 9);
+    if (enemy.def.isBoss) playSfx('explosion');
+
+    enemiesGroup.remove(enemy.mesh);
+    gameState.enemies = gameState.enemies.filter(e => e.id !== enemy.id);
+  }
+}
+
+function fireTurretAt(turret, target) {
+  const tx = turret.x;
+  const tz = turret.z;
+  const ty = 0.72;
+  const ex = target.x;
+  const ez = target.z;
+  const ey = target.def.flying ? 1.65 : 0.6;
+
+  if (turret.type === 'tesla') {
+    playSfx('tesla');
+    let currentTarget = target;
+    const hitIds = new Set();
+    let prevPos = { x: tx, y: ty, z: tz };
+    const maxJumps = (turret.def.chainCount || 3) + (turret.level - 1);
+
+    for (let j = 0; j < maxJumps && currentTarget; j++) {
+      hitIds.add(currentTarget.id);
+      spawnBeamEffect(prevPos.x, prevPos.y, prevPos.z, currentTarget.x, ey, currentTarget.z, 0x22d3ee, 0.18);
+      currentTarget.stunTimer = Math.max(currentTarget.stunTimer, turret.def.stunTime || 0.45);
+      damageEnemy(currentTarget, Math.round(turret.damage * Math.pow(0.82, j)), 'tesla');
+
+      prevPos = { x: currentTarget.x, y: ey, z: currentTarget.z };
+      currentTarget = gameState.enemies.find(e =>
+        !hitIds.has(e.id) && e.hp > 0 && Math.hypot(e.x - prevPos.x, e.z - prevPos.z) <= 3.2
+      );
+    }
+    return;
+  }
+
+  if (turret.type === 'plasma') {
+    playSfx('plasma');
+    spawnBeamEffect(tx, ty, tz, ex, ey, ez, 0x84cc16, 0.22);
+    spawnBurstParticles(ex, ey, ez, 0x84cc16, 8);
+    damageEnemy(target, turret.damage, 'plasma');
+    return;
+  }
+
+  // Pociski fizyczne dla Mini Gun, Rocket oraz Freeze
+  playSfx(turret.type);
+  const pColor = turret.type === 'rocket' ? 0xf97316 : (turret.type === 'freeze' ? 0x67e8f9 : 0xfef08a);
+  const pSize = turret.type === 'rocket' ? 0.16 : 0.1;
+  const pMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(pSize, 8, 8),
+    new THREE.MeshBasicMaterial({ color: pColor })
+  );
+  pMesh.position.set(tx, ty, tz);
+  effectsGroup.add(pMesh);
+
+  gameState.projectiles.push({
+    mesh: pMesh,
+    x: tx,
+    y: ty,
+    z: tz,
+    target,
+    speed: turret.type === 'rocket' ? 11.5 : 17.5,
+    damage: turret.damage,
+    type: turret.type,
+    splash: turret.def.splash ? turret.def.splash + (turret.level - 1) * 0.35 : 0,
+    slowFactor: turret.def.slowFactor || 1,
+    slowDuration: turret.def.slowDuration || 0
+  });
+}
+
+function updateSimulation(dt) {
+  if (!gameState.active || gameState.paused) return;
+
+  const mapObj = MAPS[gameState.mapId];
+
+  // Animacja rdzenia toalety TOILET-01
+  if (toiletCoreMesh) {
+    toiletCoreMesh.rotation.y += dt * 2.2;
+    toiletCoreMesh.position.y = 2.55 + Math.sin(performance.now() * 0.004) * 0.12;
+  }
+
+  // 1. Spawnowanie wrogów fali
+  if (gameState.waveActive && gameState.spawnQueue.length > 0) {
+    gameState.spawnTimer -= dt;
+    if (gameState.spawnTimer <= 0) {
+      const nextType = gameState.spawnQueue.shift();
+      spawnEnemy(nextType);
+      gameState.spawnTimer = nextType === 'boss' ? 1.4 : Math.max(0.35, 0.92 - gameState.wave * 0.02);
+    }
+  }
+
+  // 2. Ruch i zdolności przeciwników
+  for (let i = gameState.enemies.length - 1; i >= 0; i--) {
+    const e = gameState.enemies[i];
+    e.animPhase += dt * 8;
+
+    if (e.stunTimer > 0) {
+      e.stunTimer -= dt;
+      continue;
+    }
+
+    if (e.slowTimer > 0) {
+      e.slowTimer -= dt;
+    } else {
+      e.slowFactor = 1;
+    }
+
+    // Specjalna zdolność Bossa Bio Titana: toksyczny ryk ogłuszający pobliskie wieżyczki
+    if (e.def.isBoss) {
+      e.bossAbilityTimer -= dt;
+      if (e.bossAbilityTimer <= 0) {
+        e.bossAbilityTimer = 6.5;
+        spawnBurstParticles(e.x, 1.2, e.z, 0xef4444, 22);
+        gameState.turrets.forEach(t => {
+          if (Math.hypot(t.x - e.x, t.z - e.z) <= 4.5) {
+            t.stunnedTimer = 1.6;
+          }
+        });
+        showWaveBanner('☠️ BIO TITAN RYKNĄŁ! Pobliskie wieżyczki ogłuszone na 1.6s!');
+      }
+    }
+
+    const wp = mapObj.waypoints[e.wpIndex];
+    if (!wp) continue;
+
+    const dx = wp[0] - e.x;
+    const dz = wp[1] - e.z;
+    const dist = Math.hypot(dx, dz);
+    const curSpeed = e.speed * e.slowFactor;
+
+    if (dist <= curSpeed * dt) {
+      e.x = wp[0];
+      e.z = wp[1];
+      e.wpIndex += 1;
+
+      // Dotarcie do bazy TOILET-01
+      if (e.wpIndex >= mapObj.waypoints.length) {
+        gameState.baseHp = Math.max(0, gameState.baseHp - e.def.baseDamage);
+        spawnBurstParticles(e.x, 0.9, e.z, e.type === 'exploder' ? 0xf97316 : 0xef4444, 18);
+        playSfx('explosion');
+
+        enemiesGroup.remove(e.mesh);
+        gameState.enemies.splice(i, 1);
+
+        if (gameState.baseHp <= 0) {
+          finishGame(false);
+          return;
+        }
+        continue;
+      }
+    } else {
+      e.x += (dx / dist) * curSpeed * dt;
+      e.z += (dz / dist) * curSpeed * dt;
+    }
+
+    e.mesh.position.set(e.x, e.def.flying ? Math.sin(e.animPhase * 0.5) * 0.15 : Math.abs(Math.sin(e.animPhase)) * 0.08, e.z);
+    e.mesh.rotation.y = Math.atan2(dx, dz);
+
+    // Aktualizacja paska HP 3D
+    const hpRatio = Math.max(0, e.hp / e.maxHp);
+    e.hpFill.scale.x = Math.max(0.01, hpRatio);
+    e.hpFill.lookAt(camera.position);
+  }
+
+  // 3. Logika celowania i strzelania wieżyczek
+  gameState.turrets.forEach(t => {
+    if (t.stunnedTimer > 0) {
+      t.stunnedTimer -= dt;
+      return;
+    }
+
+    t.cooldown -= dt;
+
+    // Znajdź cel najbardziej zaawansowany na trasie w zasięgu
+    let bestTarget = null;
+    let bestProgress = -1;
+
+    for (const e of gameState.enemies) {
+      if (e.hp <= 0) continue;
+      if (e.def.flying && !t.def.antiAir) continue;
+      const dist = Math.hypot(e.x - t.x, e.z - t.z);
+      if (dist <= t.range) {
+        const progress = e.wpIndex * 100 - dist;
+        if (progress > bestProgress) {
+          bestProgress = progress;
+          bestTarget = e;
+        }
+      }
+    }
+
+    if (bestTarget) {
+      const targetAngle = Math.atan2(bestTarget.x - t.x, bestTarget.z - t.z);
+      t.head.rotation.y = targetAngle;
+
+      if (t.cooldown <= 0) {
+        t.cooldown = 1 / t.fireRate;
+        fireTurretAt(t, bestTarget);
+      }
+    }
+  });
+
+  // 4. Ruch pocisków i trafienia
+  for (let i = gameState.projectiles.length - 1; i >= 0; i--) {
+    const p = gameState.projectiles[i];
+    const tx = p.target && p.target.hp > 0 ? p.target.x : p.x;
+    const tz = p.target && p.target.hp > 0 ? p.target.z : p.z;
+    const ty = p.target && p.target.def.flying ? 1.65 : 0.6;
+
+    const dx = tx - p.x;
+    const dy = ty - p.y;
+    const dz = tz - p.z;
+    const dist = Math.hypot(dx, dy, dz);
+
+    if (dist <= p.speed * dt || !p.target || p.target.hp <= 0) {
+      if (p.type === 'rocket' && p.splash > 0) {
+        playSfx('explosion');
+        spawnBurstParticles(tx, 0.5, tz, 0xf97316, 16);
+        gameState.enemies.slice().forEach(e => {
+          if (!e.def.flying && Math.hypot(e.x - tx, e.z - tz) <= p.splash) {
+            damageEnemy(e, p.damage, 'rocket');
+          }
+        });
+      } else if (p.target && p.target.hp > 0) {
+        if (p.type === 'freeze') {
+          p.target.slowTimer = p.slowDuration;
+          p.target.slowFactor = p.slowFactor;
+          spawnBurstParticles(tx, 0.6, tz, 0x67e8f9, 6);
+        } else {
+          spawnBurstParticles(tx, ty, tz, 0xfef08a, 4);
+        }
+        damageEnemy(p.target, p.damage, p.type);
+      }
+
+      effectsGroup.remove(p.mesh);
+      gameState.projectiles.splice(i, 1);
+    } else {
+      p.x += (dx / dist) * p.speed * dt;
+      p.y += (dy / dist) * p.speed * dt;
+      p.z += (dz / dist) * p.speed * dt;
+      p.mesh.position.set(p.x, p.y, p.z);
+    }
+  }
+
+  // 5. Cząsteczki i wiązki laserowe/elektryczne
+  for (let i = gameState.particles.length - 1; i >= 0; i--) {
+    const pt = gameState.particles[i];
+    pt.life -= dt;
+    pt.vy -= 9.8 * dt;
+    pt.mesh.position.x += pt.vx * dt;
+    pt.mesh.position.y += pt.vy * dt;
+    pt.mesh.position.z += pt.vz * dt;
+    pt.mesh.scale.setScalar(Math.max(0.01, pt.life * 1.6));
+    if (pt.life <= 0) {
+      effectsGroup.remove(pt.mesh);
+      gameState.particles.splice(i, 1);
+    }
+  }
+
+  for (let i = gameState.beams.length - 1; i >= 0; i--) {
+    const b = gameState.beams[i];
+    b.life -= dt;
+    if (b.life <= 0) {
+      effectsGroup.remove(b.mesh);
+      gameState.beams.splice(i, 1);
+    }
+  }
+
+  // 6. Sprawdzenie zakończenia aktualnej fali
+  if (gameState.waveActive && gameState.spawnQueue.length === 0 && gameState.enemies.length === 0) {
+    gameState.waveActive = false;
+    const waveBonus = 35 + gameState.wave * 10;
+    gameState.money += waveBonus;
+
+    if (gameState.wave >= gameState.maxWaves) {
+      finishGame(true);
+      return;
+    } else {
+      showWaveBanner(`✅ Fala ${gameState.wave} odparta! Nagroda: +${waveBonus}💰`);
+      gameState.wave += 1;
+    }
+  }
+
+  updateHud();
+}
+
+// ============================================================================
+// 11. AKTUALIZACJA HUD, EKRANY I PRZEPŁYW GRY
+// ============================================================================
+let bannerTimeout = null;
+function showWaveBanner(text) {
+  const el = document.getElementById('waveBanner');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(bannerTimeout);
+  bannerTimeout = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function updateHud() {
+  document.getElementById('hudMoney').textContent = gameState.money;
+  document.getElementById('hudBaseHp').textContent = gameState.baseHp;
+  document.getElementById('hudBaseMaxHp').textContent = gameState.baseMaxHp;
+  document.getElementById('hudWave').textContent = Math.min(gameState.wave, gameState.maxWaves);
+  document.getElementById('hudMaxWaves').textContent = gameState.maxWaves;
+
+  const leftCount = gameState.spawnQueue.length + gameState.enemies.length;
+  document.getElementById('hudEnemiesLeft').textContent = leftCount;
+
+  const progressPct = gameState.waveActive && gameState.totalWaveEnemies > 0
+    ? Math.round(((gameState.totalWaveEnemies - leftCount) / gameState.totalWaveEnemies) * 100)
+    : (gameState.waveActive ? 0 : 100);
+  document.getElementById('waveProgressFill').style.width = progressPct + '%';
+
+  const nextWaveBtn = document.getElementById('btnNextWave');
+  nextWaveBtn.disabled = gameState.waveActive;
+  nextWaveBtn.textContent = gameState.waveActive
+    ? `⚔️ FALA ${gameState.wave} TRWA`
+    : `▶ FALA ${gameState.wave}`;
+
+  const repairBtn = document.getElementById('btnRepairBase');
+  repairBtn.disabled = gameState.baseHp >= gameState.baseMaxHp || gameState.money < 40;
+
+  // Pasek HP 3D bazy
+  if (baseHpBarFill3D) {
+    const ratio = Math.max(0.01, gameState.baseHp / gameState.baseMaxHp);
+    baseHpBarFill3D.scale.x = ratio;
+    baseHpBarFill3D.material.color.setHex(ratio > 0.5 ? 0x22c55e : (ratio > 0.25 ? 0xf59e0b : 0xef4444));
+  }
+
+  // Pasek Bossa Bio Titana
+  const boss = gameState.enemies.find(e => e.def.isBoss && e.hp > 0);
+  const bossBox = document.getElementById('bossBarContainer');
+  if (boss) {
+    bossBox.classList.add('visible');
+    document.getElementById('bossHpText').textContent = `${Math.max(0, boss.hp)} / ${boss.maxHp}`;
+    document.getElementById('bossHpFill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+  } else {
+    bossBox.classList.remove('visible');
+  }
+
+  renderTurretDock();
+}
+
+function cycleSpeed() {
+  gameState.speed = gameState.speed === 1 ? 2 : (gameState.speed === 2 ? 3 : 1);
+  const btn = document.getElementById('btnSpeed');
+  btn.textContent = `⏩ ${gameState.speed}x`;
+  btn.classList.toggle('active', gameState.speed > 1);
+}
+
+function togglePause() {
+  gameState.paused = !gameState.paused;
+  const btn = document.getElementById('btnPause');
+  btn.textContent = gameState.paused ? '▶' : '⏸';
+  btn.classList.toggle('active', gameState.paused);
+}
+
+function startMap(mapId) {
+  sound.init();
+  sound.startMusic();
+  const mapObj = MAPS[mapId] || MAPS[0];
+
+  const bonusCash = (saveData.upgrades.startMoney || 0) * 40;
+  const bonusHp = (saveData.upgrades.baseHp || 0) * 25;
+
+  gameState.active = true;
+  gameState.paused = false;
+  gameState.speed = 1;
+  gameState.mapId = mapObj.id;
+  gameState.money = mapObj.startCash + bonusCash;
+  gameState.baseMaxHp = 100 + bonusHp;
+  gameState.baseHp = gameState.baseMaxHp;
+  gameState.wave = 1;
+  gameState.maxWaves = 20;
+  gameState.waveActive = false;
+  gameState.spawnQueue = [];
+  gameState.kills = 0;
+  gameState.selectedTurretType = 'minigun';
+  gameState.selectedPad = null;
+  gameState.selectedTurret = null;
+
+  document.getElementById('btnSpeed').textContent = '⏩ 1x';
+  document.getElementById('btnSpeed').classList.remove('active');
+  document.getElementById('btnPause').textContent = '⏸';
+  document.getElementById('btnPause').classList.remove('active');
+
+  buildMap3D(mapObj);
+  closeUpgradePanel();
+  updateHud();
+
+  document.getElementById('menuScreen').classList.add('hidden');
+  document.getElementById('mapScreen').classList.add('hidden');
+  document.getElementById('guideScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('hudLayer').classList.remove('hidden');
+
+  showWaveBanner(`🚽 Sektor: ${mapObj.name} – Zbuduj wieżyczki i kliknij START FALI!`);
+}
+
+function finishGame(isVictory) {
+  gameState.active = false;
+  closeUpgradePanel();
+  document.getElementById('hudLayer').classList.add('hidden');
+
+  const wavesCleared = isVictory ? gameState.maxWaves : Math.max(0, gameState.wave - 1);
+  const earnedXp = wavesCleared * 18 + gameState.kills * 2 + (isVictory ? 150 : 0);
+  const earnedTp = isVictory ? 3 : (wavesCleared >= 10 ? 1 : 0);
+
+  grantPlayerXp(earnedXp);
+  saveData.techPoints += earnedTp;
+
+  if (isVictory) {
+    if (!saveData.completedMaps.includes(gameState.mapId)) {
+      saveData.completedMaps.push(gameState.mapId);
+    }
+    const nextMapId = gameState.mapId + 1;
+    if (nextMapId < MAPS.length && !saveData.unlockedMaps.includes(nextMapId)) {
+      saveData.unlockedMaps.push(nextMapId);
+    }
+    playSfx('victory');
+  } else {
+    playSfx('defeat');
+  }
+
+  persistSave();
+
+  document.getElementById('resultBadge').textContent = isVictory ? 'SEKTOR OCZYSZCZONY' : 'BAZA ZNISZCZONA';
+  document.getElementById('resultTitle').textContent = isVictory ? '🏆 ZWYCIĘSTWO!' : '💀 PORAŻKA!';
+  document.getElementById('resultSubtitle').textContent = isVictory
+    ? 'Stacja TOILET-01 obroniona! Kolejny sektor stoi otworem.'
+    : 'Mutanty przedarły się do głównego reaktora TOILET-01.';
+  document.getElementById('resWaves').textContent = `${wavesCleared} / ${gameState.maxWaves}`;
+  document.getElementById('resKills').textContent = gameState.kills;
+  document.getElementById('resXp').textContent = `+${earnedXp} XP`;
+  document.getElementById('resTech').textContent = `+${earnedTp} TP`;
+
+  document.getElementById('resultScreen').classList.remove('hidden');
+}
+
+function restartCurrentMap() {
+  startMap(gameState.mapId);
+}
+
+function returnToMenu() {
+  gameState.active = false;
+  closeUpgradePanel();
+  document.getElementById('hudLayer').classList.add('hidden');
+  renderMenuUI();
+  document.getElementById('menuScreen').classList.remove('hidden');
+}
+
+function openMapSelect() {
+  document.getElementById('menuScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+
+  const grid = document.getElementById('mapsGrid');
+  grid.innerHTML = MAPS.map(m => {
+    const unlocked = saveData.unlockedMaps.includes(m.id);
+    const completed = saveData.completedMaps.includes(m.id);
+    return `
+      <div class="map-card ${unlocked ? '' : 'locked'}" onclick="${unlocked ? `startMap(${m.id})` : ''}">
+        <span class="map-badge">${completed ? '✅ UKOŃCZONO' : (unlocked ? '🟢 ODBLOKOWANA' : '🔒 ZABLOKOWANA')}</span>
+        <h3>${m.name}</h3>
+        <p style="color:#22d3ee; font-weight:700; margin-bottom:4px;">${m.difficulty}</p>
+        <p>${m.desc}</p>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('mapScreen').classList.remove('hidden');
+}
+
+function openGuide() {
+  document.getElementById('menuScreen').classList.add('hidden');
+  document.getElementById('guideScreen').classList.remove('hidden');
+}
+
+function backToMainMenu() {
+  document.getElementById('mapScreen').classList.add('hidden');
+  document.getElementById('guideScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  renderMenuUI();
+  document.getElementById('menuScreen').classList.remove('hidden');
+}
+
+function renderMenuUI() {
+  document.getElementById('menuLevel').textContent = saveData.level;
+  document.getElementById('menuXp').textContent = saveData.xp;
+  document.getElementById('menuNextXp').textContent = getXpNeededForLevel(saveData.level);
+  document.getElementById('menuTechPts').textContent = saveData.techPoints;
+  updateAudioButtons();
+
+  const techGrid = document.getElementById('techGrid');
+  techGrid.innerHTML = TECH_DEFINITIONS.map(t => {
+    const lvl = saveData.upgrades[t.key] || 0;
+    const isMax = lvl >= t.max;
+    const cost = t.baseCost + lvl;
+    const canBuy = !isMax && saveData.techPoints >= cost;
+    return `
+      <div class="tech-card">
+        <div>
+          <h4>${t.title} (${lvl}/${t.max})</h4>
+          <p>${t.desc}</p>
+        </div>
+        <button type="button" class="tech-buy-btn" ${canBuy ? '' : 'disabled'} onclick="buyTechUpgrade('${t.key}')">
+          ${isMax ? '⭐ MAKSIMUM' : `⬆ ULEPSZ (${cost} TP)`}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================================================
+// 12. PĘTLA RENDEROWANIA (60 FPS + SKALOWANIE PRĘDKOŚCI 1x / 2x / 3x)
+// ============================================================================
+let lastFrameTime = performance.now();
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const rawDt = Math.min(0.05, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  if (gameState.active && !gameState.paused) {
+    for (let step = 0; step < gameState.speed; step++) {
+      updateSimulation(rawDt);
+      if (!gameState.active) break;
+    }
+  }
+
+  if (renderer && scene && camera) {
+    renderer.render(scene, camera);
+  }
+}
+
+initThree();
+buildMap3D(MAPS[0]);
+renderMenuUI();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
