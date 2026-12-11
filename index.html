@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Gry Na Kibelek 🚽 – Darmowe gry na telefon w przeglądarce</title>
-    <meta name="description" content="Darmowe gry przeglądarkowe 2D i 3D na telefon Android, iOS oraz komputer bez instalowania i bez reklam. Wyścigi 3D, strzelanki, survival, karcianki i zręcznościówki!">
+    <meta name="description" content="Darmowe gry przeglądarkowe 2D i 3D na telefon Android, iOS oraz komputer bez instalowania i bez reklam. Wyścigi 3D, Tower Defense 3D, strzelanki, survival, karcianki i zręcznościówki!">
     <meta name="theme-color" content="#12151c">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Gry Na Kibelek">
     <link rel="manifest" href="manifest.json">
     <meta property="og:title" content="Gry Na Kibelek 🚽 – Darmowe gry na telefon bez pobierania">
-    <meta property="og:description" content="16 darmowych gier 2D i 3D gotowych do odpalenia w przeglądarce w 2 sekundy. Zero reklam, zero instalacji!">
+    <meta property="og:description" content="17 darmowych gier 2D i 3D gotowych do odpalenia w przeglądarce w 2 sekundy. Zero reklam, zero instalacji!">
     <meta property="og:type" content="website">
     <style>
         :root {
@@ -162,7 +162,7 @@
             50% { transform: scale(1.1); opacity: 0.85; }
         }
 
-        /* MODAL NOWOŚCI (DOPASOWANY DO JASNEGO I CIEMNEGO MOTYWU) */
+        /* MODAL NOWOŚCI */
         .gnk-modal-backdrop {
             display: none;
             position: fixed;
@@ -868,7 +868,7 @@
             display: none;
         }
 
-        /* STATYSTYKI GRACZA (6 KAFELKÓW: GRY + WYZWANIA/XP/POZIOM) */
+        /* STATYSTYKI GRACZA */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -1403,11 +1403,11 @@
                 <!-- Wpis 1 -->
                 <div class="gnk-news-item gnk-highlight">
                     <div class="gnk-news-meta">
-                        <span class="gnk-tag gnk-tag-fix">POPRAWKA</span>
+                        <span class="gnk-tag gnk-tag-new">NOWA GRA 3D</span>
                         <span class="gnk-date">11.12.2026</span>
                     </div>
-                    <h4>⚔️ Lost World 3D – Naprawione sterowanie!</h4>
-                    <p>Poprawiliśmy kierunki poruszania się postaci względem kamery. Teraz analog i klawiatura reagują idealnie w 360°!</p>
+                    <h4>🚽 Toilet Apocalypse: Last Defense!</h4>
+                    <p>Nowy izometryczny Tower Defense 3D! Broń stacji badawczej TOILET-01 przed mutantami i Bio Tytanami. 5 wieżyczek, 4 mapy i 20 fal!</p>
                 </div>
 
                 <!-- Wpis 2 -->
@@ -1427,7 +1427,7 @@
                         <span class="gnk-date">Grudzień 2026</span>
                     </div>
                     <h4>🚽 100% Gier bez reklam!</h4>
-                    <p>Wszystkie gry działają błyskawicznie w przeglądarce na telefonie bez wyskakujących okienek. Miłego posiedzenia!</p>
+                    <p>Wszystkie 17 gier działa błyskawicznie w przeglądarce na telefonie bez wyskakujących okienek. Miłego posiedzenia!</p>
                 </div>
             </div>
         </div>
@@ -1532,14 +1532,14 @@
             </button>
 
             <div class="hub-body" id="hubBody">
-                <!-- Statystyki gracza + Wyzwania/XP/Poziom (zapisywane w LocalStorage) -->
+                <!-- Statystyki gracza + Wyzwania/XP/Poziom -->
                 <div class="stats-grid">
                     <div class="stat-box">
                         <div class="stat-val" id="statTotalPlays">0</div>
                         <div class="stat-lbl">Uruchomione gry</div>
                     </div>
                     <div class="stat-box">
-                        <div class="stat-val" id="statUniqueGames">0 / 16</div>
+                        <div class="stat-val" id="statUniqueGames">0 / 17</div>
                         <div class="stat-lbl">Odwiedzone tytuły</div>
                     </div>
                     <div class="stat-box">
@@ -1606,7 +1606,7 @@
 
     <!-- Pasek filtrowania kategorii -->
     <nav class="category-bar" aria-label="Kategorie gier">
-        <button class="cat-btn active" onclick="filtrujKategorie('all', this)">🔥 Wszystkie (16)</button>
+        <button class="cat-btn active" onclick="filtrujKategorie('all', this)">🔥 Wszystkie (17)</button>
         <button class="cat-btn" onclick="filtrujKategorie('akcja', this)">🔫 Akcja / 3D</button>
         <button class="cat-btn" onclick="filtrujKategorie('zrecznosciowe', this)">🕹️ Zręcznościowe</button>
         <button class="cat-btn" onclick="filtrujKategorie('karcianki', this)">🃏 Karcianki</button>
@@ -1615,7 +1615,23 @@
     </nav>
 
     <main id="menu-screen" class="games-grid">
-        <!-- 1. Balloon Shooter -->
+        <!-- 1. Toilet Apocalypse: Last Defense (NOWOŚĆ) -->
+        <article class="game-card" data-category="strategia" data-game-id="gra17" data-title="Toilet Apocalypse 3D" data-icon="🚽" data-href="gra17.html" data-track="Toilet Apocalypse 3D (gra17.html)">
+            <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra17')">🤍</button>
+            <span class="ribbon-badge ribbon-new">⚡ NOWOŚĆ 3D</span>
+            <a href="gra17.html" class="card-top-link" onclick="handleLaunchGame('gra17')">
+                <span class="cat-tag">Tower Defense 3D</span>
+                <div class="game-icon-wrap">🚽</div>
+                <h2>Toilet Apocalypse 3D</h2>
+                <p>Broń bazy TOILET-01 przed mutantami! 5 wieżyczek, 4 mapy, 20 fal i bossowie.</p>
+            </a>
+            <div>
+                <div class="rating-box"></div>
+                <a href="gra17.html" class="play-btn" onclick="handleLaunchGame('gra17')">▶ GRAJ TERAZ</a>
+            </div>
+        </article>
+
+        <!-- 2. Balloon Shooter -->
         <article class="game-card" data-category="zrecznosciowe" data-game-id="gra13" data-title="Balloon Shooter" data-icon="🎈" data-href="gra13.html" data-track="Balloon Shooter (gra13.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra13')">🤍</button>
             <span class="ribbon-badge ribbon-hit">⭐ HIT</span>
@@ -1631,7 +1647,7 @@
             </div>
         </article>
 
-        <!-- 2. Zombie Apocalypse -->
+        <!-- 3. Zombie Apocalypse -->
         <article class="game-card" data-category="akcja" data-game-id="gra15" data-title="Zombie Apocalypse" data-icon="🧟" data-href="gra15.html" data-track="Zombie Apocalypse (gra15.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra15')">🤍</button>
             <span class="ribbon-badge ribbon-hit">🔥 TOP</span>
@@ -1647,7 +1663,7 @@
             </div>
         </article>
 
-        <!-- 3. The Last Knight 3D -->
+        <!-- 4. The Last Knight 3D -->
         <article class="game-card" data-category="akcja" data-game-id="gra12" data-title="The Last Knight 3D" data-icon="🐉" data-href="gra12.html" data-track="The Last Knight 3D (gra12.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra12')">🤍</button>
             <span class="ribbon-badge ribbon-hit">⚔️ 3D</span>
@@ -1663,7 +1679,7 @@
             </div>
         </article>
 
-        <!-- 4. Street Chaos 3D -->
+        <!-- 5. Street Chaos 3D -->
         <article class="game-card" data-category="akcja" data-game-id="gra16" data-title="Street Chaos 3D" data-icon="🏎️" data-href="gra16.html" data-track="Street Chaos 3D (gra16.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra16')">🤍</button>
             <span class="ribbon-badge ribbon-new">⚡ NOWOŚĆ 3D</span>
@@ -1679,7 +1695,7 @@
             </div>
         </article>
 
-        <!-- 5. Karcianki -->
+        <!-- 6. Karcianki -->
         <article class="game-card" data-category="karcianki" data-game-id="gra6" data-title="Karcianki" data-icon="🃏" data-href="gra6.html" data-track="Karcianki (gra6.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra6')">🤍</button>
             <a href="gra6.html" class="card-top-link" onclick="handleLaunchGame('gra6')">
@@ -1694,7 +1710,7 @@
             </div>
         </article>
 
-        <!-- 6. Shark Evolution -->
+        <!-- 7. Shark Evolution -->
         <article class="game-card" data-category="zrecznosciowe" data-game-id="gra14" data-title="Shark Evolution" data-icon="🦈" data-href="gra14.html" data-track="Shark Evolution (gra14.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra14')">🤍</button>
             <a href="gra14.html" class="card-top-link" onclick="handleLaunchGame('gra14')">
@@ -1709,7 +1725,7 @@
             </div>
         </article>
 
-        <!-- 7. Xanaxar (lokalny plik gra1.html pod PWA/APK) -->
+        <!-- 8. Xanaxar -->
         <article class="game-card" data-category="inne" data-game-id="gra1" data-title="Xanaxar" data-icon="💉" data-href="gra1.html" data-track="Xanaxar (gra1.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra1')">🤍</button>
             <a href="gra1.html" class="card-top-link" onclick="handleLaunchGame('gra1')">
@@ -1724,7 +1740,7 @@
             </div>
         </article>
 
-        <!-- 8. Neonowy Refleks (gra2) -->
+        <!-- 9. Neonowy Refleks (gra2) -->
         <article class="game-card" data-category="zrecznosciowe" data-game-id="gra2" data-title="Neonowy Refleks" data-icon="⚡" data-href="gra2.html" data-track="Neonowy Refleks (gra2.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra2')">🤍</button>
             <a href="gra2.html" class="card-top-link" onclick="handleLaunchGame('gra2')">
@@ -1739,7 +1755,7 @@
             </div>
         </article>
 
-        <!-- 9. Arcade Klasyk (gra3) -->
+        <!-- 10. Arcade Klasyk (gra3) -->
         <article class="game-card" data-category="zrecznosciowe" data-game-id="gra3" data-title="Arcade Klasyk" data-icon="🕹️" data-href="gra3.html" data-track="Arcade Klasyk (gra3.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra3')">🤍</button>
             <a href="gra3.html" class="card-top-link" onclick="handleLaunchGame('gra3')">
@@ -1754,7 +1770,7 @@
             </div>
         </article>
 
-        <!-- 10. Kosmiczny Skok (gra4) -->
+        <!-- 11. Kosmiczny Skok (gra4) -->
         <article class="game-card" data-category="zrecznosciowe" data-game-id="gra4" data-title="Kosmiczny Skok" data-icon="🚀" data-href="gra4.html" data-track="Kosmiczny Skok (gra4.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra4')">🤍</button>
             <a href="gra4.html" class="card-top-link" onclick="handleLaunchGame('gra4')">
@@ -1769,7 +1785,7 @@
             </div>
         </article>
 
-        <!-- 11. Mistrz Zręczności (gra5) -->
+        <!-- 12. Mistrz Zręczności (gra5) -->
         <article class="game-card" data-category="inne" data-game-id="gra5" data-title="Mistrz Zręczności" data-icon="🏆" data-href="gra5.html" data-track="Mistrz Zręczności (gra5.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra5')">🤍</button>
             <a href="gra5.html" class="card-top-link" onclick="handleLaunchGame('gra5')">
@@ -1784,7 +1800,7 @@
             </div>
         </article>
 
-        <!-- 12. Kosmiczny Patrol (lokalny plik gra7.html pod PWA/APK) -->
+        <!-- 13. Kosmiczny Patrol -->
         <article class="game-card" data-category="akcja" data-game-id="gra7" data-title="Kosmiczny Patrol" data-icon="🛸" data-href="gra7.html" data-track="Kosmiczny Patrol (gra7.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra7')">🤍</button>
             <a href="gra7.html" class="card-top-link" onclick="handleLaunchGame('gra7')">
@@ -1799,7 +1815,7 @@
             </div>
         </article>
 
-        <!-- 13. Żabka na Pasach -->
+        <!-- 14. Żabka na Pasach -->
         <article class="game-card" data-category="zrecznosciowe" data-game-id="gra8" data-title="Żabka na Pasach" data-icon="🐸" data-href="gra8.html" data-track="Żabka na Pasach (gra8.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra8')">🤍</button>
             <a href="gra8.html" class="card-top-link" onclick="handleLaunchGame('gra8')">
@@ -1814,7 +1830,7 @@
             </div>
         </article>
 
-        <!-- 14. Nocna Strzelnica -->
+        <!-- 15. Nocna Strzelnica -->
         <article class="game-card" data-category="akcja" data-game-id="gra9" data-title="Nocna Strzelnica" data-icon="🎯" data-href="gra9.html" data-track="Nocna Strzelnica (gra9.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra9')">🤍</button>
             <a href="gra9.html" class="card-top-link" onclick="handleLaunchGame('gra9')">
@@ -1829,7 +1845,7 @@
             </div>
         </article>
 
-        <!-- 15. Neon Arena 3D -->
+        <!-- 16. Neon Arena 3D -->
         <article class="game-card" data-category="akcja" data-game-id="gra10" data-title="Neon Arena 3D" data-icon="🕶️" data-href="gra10.html" data-track="Neon Arena 3D (gra10.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra10')">🤍</button>
             <a href="gra10.html" class="card-top-link" onclick="handleLaunchGame('gra10')">
@@ -1844,7 +1860,7 @@
             </div>
         </article>
 
-        <!-- 16. Skoki Narciarskie -->
+        <!-- 17. Skoki Narciarskie -->
         <article class="game-card" data-category="strategia" data-game-id="gra11" data-title="Skoki Narciarskie" data-icon="⛷️" data-href="gra11.html" data-track="Skoki Narciarskie (gra11.html)">
             <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra11')">🤍</button>
             <a href="gra11.html" class="card-top-link" onclick="handleLaunchGame('gra11')">
@@ -1873,7 +1889,7 @@
         // =========================================================
         // 0. MODAL NOWOŚCI I ZNACZNIK "NEW"
         // =========================================================
-        const GNK_NEWS_VERSION = '2026_12_11';
+        const GNK_NEWS_VERSION = '2026_12_11_v2';
 
         try {
             if (localStorage.getItem('gnk_seen_news') === GNK_NEWS_VERSION) {
@@ -2031,6 +2047,16 @@
         ];
 
         const DAILY_CHALLENGE_POOL = [
+            {
+                id: 'ch_toilet_td_5waves',
+                gameId: 'gra17',
+                task: 'Odeprzyj pierwsze 5 fal mutantów i pokonaj pierwszego Bossa Bio Titana w Toilet Apocalypse 3D.',
+                difficulty: 'medium',
+                diffLabel: 'Średni',
+                xp: 20,
+                targetValue: 5,
+                unit: 'fal'
+            },
             {
                 id: 'ch_balloon_30',
                 gameId: 'gra13',
