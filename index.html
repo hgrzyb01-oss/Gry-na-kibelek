@@ -83,254 +83,6 @@
 
         /* NAGŁÓWEK */
         header {
-            <!-- PRZYCISK NOWOŚCI (NA GÓRĘ STRONY) -->
-<div class="gnk-news-bar">
-    <button id="gnk-news-btn" class="gnk-news-btn" onclick="gnkOpenNews()">
-        <span class="gnk-news-icon">🔥</span>
-        <span>Nowości</span>
-        <span id="gnk-news-badge" class="gnk-news-badge">NEW</span>
-    </button>
-</div>
-
-<!-- OKIENKO (MODAL) Z NOWOŚCIAMI -->
-<div id="gnk-news-modal" class="gnk-modal-backdrop" onclick="if(event.target === this) gnkCloseNews()">
-    <div class="gnk-modal-card">
-        <div class="gnk-modal-header">
-            <h3>📢 Co nowego na GryNaKibelek.pl?</h3>
-            <button class="gnk-close-btn" onclick="gnkCloseNews()">✕</button>
-        </div>
-
-        <div class="gnk-modal-body">
-            <!-- Wpis 1 -->
-            <div class="gnk-news-item gnk-highlight">
-                <div class="gnk-news-meta">
-                    <span class="gnk-tag gnk-tag-fix">POPRAWKA</span>
-                    <span class="gnk-date">11.12.2026</span>
-                </div>
-                <h4>⚔️ Lost World 3D – Naprawione sterowanie!</h4>
-                <p>Poprawiliśmy kierunki poruszania się postaci względem kamery. Teraz analog i klawiatura reagują idealnie w 360°!</p>
-            </div>
-
-            <!-- Wpis 2 -->
-            <div class="gnk-news-item">
-                <div class="gnk-news-meta">
-                    <span class="gnk-tag gnk-tag-new">NOWA GRA</span>
-                    <span class="gnk-date">Grudzień 2026</span>
-                </div>
-                <h4>💉 XANAXAR – Oddział Ostatniej Igły</h4>
-                <p>Nowy etap „Biedronka – Piekło na Promocji” już dostępny. Sprawdź, czy przetrwasz walkę o karpia i promocje!</p>
-            </div>
-
-            <!-- Wpis 3 -->
-            <div class="gnk-news-item">
-                <div class="gnk-news-meta">
-                    <span class="gnk-tag gnk-tag-info">PORTAL</span>
-                    <span class="gnk-date">Grudzień 2026</span>
-                </div>
-                <h4>🚽 100% Gier bez reklam!</h4>
-                <p>Wszystkie gry działają błyskawicznie w przeglądarce na telefonie bez wyskakujących okienek. Miłego posiedzenia!</p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- STYLE CSS (DOPASOWANE DO DARK MODE I TELEFONÓW) -->
-<style>
-    .gnk-news-bar {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 10px 14px;
-        width: 100%;
-        position: relative;
-        z-index: 999;
-    }
-
-    .gnk-news-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-        color: #f8fafc;
-        border: 1.5px solid rgba(251, 191, 36, 0.55);
-        border-radius: 999px;
-        padding: 9px 18px;
-        font-family: system-ui, -apple-system, sans-serif;
-        font-size: 14px;
-        font-weight: 700;
-        cursor: pointer;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35), 0 0 12px rgba(251, 191, 36, 0.15);
-        transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .gnk-news-btn:hover {
-        border-color: #fbbf24;
-        box-shadow: 0 6px 20px rgba(251, 191, 36, 0.28);
-    }
-
-    .gnk-news-btn:active {
-        transform: scale(0.95);
-    }
-
-    .gnk-news-badge {
-        background: #ef4444;
-        color: #ffffff;
-        font-size: 10px;
-        font-weight: 800;
-        padding: 2px 6px;
-        border-radius: 999px;
-        letter-spacing: 0.5px;
-        animation: gnkPulse 1.8s infinite;
-    }
-
-    @keyframes gnkPulse {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.1); opacity: 0.85; }
-    }
-
-    /* Modal */
-    .gnk-modal-backdrop {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(5, 8, 17, 0.82);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        z-index: 9999;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-    }
-
-    .gnk-modal-backdrop.open {
-        display: flex;
-    }
-
-    .gnk-modal-card {
-        background: #0f172a;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 20px;
-        max-width: 460px;
-        width: 100%;
-        max-height: 82vh;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-        color: #f8fafc;
-        font-family: system-ui, -apple-system, sans-serif;
-    }
-
-    .gnk-modal-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 16px 20px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(30, 41, 59, 0.6);
-    }
-
-    .gnk-modal-header h3 {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 800;
-        color: #fbbf24;
-    }
-
-    .gnk-close-btn {
-        background: rgba(255, 255, 255, 0.08);
-        border: none;
-        color: #cbd5e1;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        font-size: 14px;
-        font-weight: bold;
-        cursor: pointer;
-    }
-
-    .gnk-modal-body {
-        padding: 16px;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .gnk-news-item {
-        background: rgba(30, 41, 59, 0.55);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 14px;
-        padding: 14px;
-    }
-
-    .gnk-news-item.gnk-highlight {
-        border-color: rgba(251, 191, 36, 0.4);
-        background: linear-gradient(145deg, rgba(251, 191, 36, 0.08), rgba(30, 41, 59, 0.65));
-    }
-
-    .gnk-news-meta {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 6px;
-    }
-
-    .gnk-tag {
-        font-size: 10px;
-        font-weight: 800;
-        padding: 2px 8px;
-        border-radius: 6px;
-        text-transform: uppercase;
-    }
-
-    .gnk-tag-fix { background: #10b981; color: #022c22; }
-    .gnk-tag-new { background: #f59e0b; color: #271300; }
-    .gnk-tag-info { background: #38bdf8; color: #082f49; }
-
-    .gnk-date {
-        font-size: 11px;
-        color: #94a3b8;
-    }
-
-    .gnk-news-item h4 {
-        margin: 0 0 4px 0;
-        font-size: 14px;
-        font-weight: 700;
-        color: #ffffff;
-    }
-
-    .gnk-news-item p {
-        margin: 0;
-        font-size: 12.5px;
-        line-height: 1.45;
-        color: #cbd5e1;
-    }
-</style>
-
-<!-- SKRYPT OBSŁUGUJĄCY OTWIERANIE I ZNACZNIK "NEW" -->
-<script>
-    const GNK_NEWS_VERSION = '2026_12_11'; // Zmień tę wartość przy kolejnej aktualizacji, żeby znów pokazać znaczek NEW!
-
-    document.addEventListener('DOMContentLoaded', () => {
-        if (localStorage.getItem('gnk_seen_news') === GNK_NEWS_VERSION) {
-            const badge = document.getElementById('gnk-news-badge');
-            if (badge) badge.style.display = 'none';
-        }
-    });
-
-    function gnkOpenNews() {
-        document.getElementById('gnk-news-modal').classList.add('open');
-        localStorage.setItem('gnk_seen_news', GNK_NEWS_VERSION);
-        const badge = document.getElementById('gnk-news-badge');
-        if (badge) badge.style.display = 'none';
-    }
-
-    function gnkCloseNews() {
-        document.getElementById('gnk-news-modal').classList.remove('open');
-    }
-</script>
-
             text-align: center;
             padding: 1.5rem 1rem 1rem;
         }
@@ -358,7 +110,7 @@
             font-weight: 500;
         }
 
-        /* GÓRNE PRZYCISKI (BUYCOFFEE + LOSOWANIE + MOTYW + PWA) */
+        /* GÓRNE PRZYCISKI (NOWOŚCI + BUYCOFFEE + LOSOWANIE + MOTYW + PWA) */
         .quick-actions {
             display: flex;
             flex-wrap: wrap;
@@ -366,6 +118,167 @@
             align-items: center;
             gap: 10px;
             margin-top: 14px;
+        }
+
+        .gnk-news-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1.5px solid #f59e0b;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.2);
+            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .gnk-news-btn:hover {
+            background-color: var(--bg-card-hover);
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+            transform: translateY(-1px);
+        }
+
+        .gnk-news-btn:active {
+            transform: scale(0.97);
+        }
+
+        .gnk-news-badge {
+            background-color: #ef4444;
+            color: #ffffff;
+            font-size: 0.62rem;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+            animation: gnkPulse 1.8s infinite;
+        }
+
+        @keyframes gnkPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.85; }
+        }
+
+        /* MODAL NOWOŚCI (DOPASOWANY DO JASNEGO I CIEMNEGO MOTYWU) */
+        .gnk-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 17, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .gnk-modal-backdrop.open {
+            display: flex;
+        }
+
+        .gnk-modal-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 18px;
+            max-width: 460px;
+            width: 100%;
+            max-height: 82vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            color: var(--text-main);
+        }
+
+        .gnk-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--border-card);
+            background-color: var(--bg-subpanel);
+        }
+
+        .gnk-modal-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .gnk-close-btn {
+            background-color: var(--bg-pill);
+            border: 1px solid var(--border-card);
+            color: var(--text-desc);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .gnk-modal-body {
+            padding: 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .gnk-news-item {
+            background-color: var(--bg-subpanel);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            padding: 13px;
+        }
+
+        .gnk-news-item.gnk-highlight {
+            border-color: #f59e0b;
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.09), var(--bg-subpanel));
+        }
+
+        .gnk-news-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .gnk-tag {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .gnk-tag-fix { background: #10b981; color: #ffffff; }
+        .gnk-tag-new { background: #f59e0b; color: #111827; }
+        .gnk-tag-info { background: #2563eb; color: #ffffff; }
+
+        .gnk-date {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .gnk-news-item h4 {
+            margin: 0 0 4px 0;
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .gnk-news-item p {
+            margin: 0;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            color: var(--text-desc);
         }
 
         .coffee-top-btn {
@@ -1478,10 +1391,57 @@
 
     <div id="xpFloatToast" class="xp-float-toast" role="status" aria-live="polite"></div>
 
+    <!-- OKIENKO (MODAL) Z NOWOŚCIAMI -->
+    <div id="gnk-news-modal" class="gnk-modal-backdrop" onclick="if(event.target === this) gnkCloseNews()">
+        <div class="gnk-modal-card">
+            <div class="gnk-modal-header">
+                <h3>📢 Co nowego na GryNaKibelek.pl?</h3>
+                <button type="button" class="gnk-close-btn" onclick="gnkCloseNews()">✕</button>
+            </div>
+
+            <div class="gnk-modal-body">
+                <!-- Wpis 1 -->
+                <div class="gnk-news-item gnk-highlight">
+                    <div class="gnk-news-meta">
+                        <span class="gnk-tag gnk-tag-fix">POPRAWKA</span>
+                        <span class="gnk-date">11.12.2026</span>
+                    </div>
+                    <h4>⚔️ Lost World 3D – Naprawione sterowanie!</h4>
+                    <p>Poprawiliśmy kierunki poruszania się postaci względem kamery. Teraz analog i klawiatura reagują idealnie w 360°!</p>
+                </div>
+
+                <!-- Wpis 2 -->
+                <div class="gnk-news-item">
+                    <div class="gnk-news-meta">
+                        <span class="gnk-tag gnk-tag-new">NOWA GRA</span>
+                        <span class="gnk-date">Grudzień 2026</span>
+                    </div>
+                    <h4>💉 XANAXAR – Oddział Ostatniej Igły</h4>
+                    <p>Nowy etap „Biedronka – Piekło na Promocji” już dostępny. Sprawdź, czy przetrwasz walkę o karpia i promocje!</p>
+                </div>
+
+                <!-- Wpis 3 -->
+                <div class="gnk-news-item">
+                    <div class="gnk-news-meta">
+                        <span class="gnk-tag gnk-tag-info">PORTAL</span>
+                        <span class="gnk-date">Grudzień 2026</span>
+                    </div>
+                    <h4>🚽 100% Gier bez reklam!</h4>
+                    <p>Wszystkie gry działają błyskawicznie w przeglądarce na telefonie bez wyskakujących okienek. Miłego posiedzenia!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <header>
         <h1><span class="logo-toilet" aria-hidden="true">🚽</span><span>Gry Na Kibelek</span></h1>
         <p>Szybkie rundy 2D i 3D na krótkie posiedzenia • Bez pobierania i bez reklam</p>
         <div class="quick-actions">
+            <button type="button" id="gnk-news-btn" class="gnk-news-btn" onclick="gnkOpenNews()">
+                <span>🔥</span>
+                <span>Nowości</span>
+                <span id="gnk-news-badge" class="gnk-news-badge">NEW</span>
+            </button>
             <a href="https://buycoffee.to/grynakibekek" target="_blank" rel="noopener noreferrer" class="coffee-top-btn">
                 ☕ Postaw kawę
             </a>
@@ -1911,7 +1871,34 @@
     <script data-goatcounter="https://grynakibelek.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <script>
         // =========================================================
-        // 0. REJESTRACJA SERVICE WORKERA (PWA + OFFLINE)
+        // 0. MODAL NOWOŚCI I ZNACZNIK "NEW"
+        // =========================================================
+        const GNK_NEWS_VERSION = '2026_12_11';
+
+        try {
+            if (localStorage.getItem('gnk_seen_news') === GNK_NEWS_VERSION) {
+                const badge = document.getElementById('gnk-news-badge');
+                if (badge) badge.style.display = 'none';
+            }
+        } catch (e) {}
+
+        function gnkOpenNews() {
+            const modal = document.getElementById('gnk-news-modal');
+            if (modal) modal.classList.add('open');
+            try {
+                localStorage.setItem('gnk_seen_news', GNK_NEWS_VERSION);
+            } catch (e) {}
+            const badge = document.getElementById('gnk-news-badge');
+            if (badge) badge.style.display = 'none';
+        }
+
+        function gnkCloseNews() {
+            const modal = document.getElementById('gnk-news-modal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        // =========================================================
+        // 0B. REJESTRACJA SERVICE WORKERA (PWA + OFFLINE)
         // =========================================================
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -2043,7 +2030,6 @@
             }
         ];
 
-        // Pula wyzwań dopasowanych do faktycznych możliwości 16 gier portalu
         const DAILY_CHALLENGE_POOL = [
             {
                 id: 'ch_balloon_30',
@@ -2207,7 +2193,6 @@
             }
         ];
 
-        // Pobranie aktualnej daty w czasie polskim (Europe/Warsaw)
         function getWarsawDateInfo() {
             const now = new Date();
             const parts = new Intl.DateTimeFormat('en-CA', {
@@ -2229,15 +2214,12 @@
                 year: 'numeric'
             }).format(now);
 
-            // Liczba dni od epoki UTC dla daty warszawskiej (deterministyczny licznik dnia)
             const epochDay = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
 
             return { dateKey, displayDate, epochDay };
         }
 
-        // Deterministyczny wybór jednego wyzwania na podstawie daty (identyczny dla wszystkich)
         function getTodaysChallenge(dateInfo) {
-            // Mieszanie bitowe oparte wyłącznie na numerze dnia w strefie Europe/Warsaw
             let hash = (dateInfo.epochDay * 2654435761) >>> 0;
             hash = ((hash ^ (hash >>> 16)) * 2246822519) >>> 0;
             const index = hash % DAILY_CHALLENGE_POOL.length;
@@ -2306,7 +2288,6 @@
             }, 3400);
         }
 
-        // Rozpoczęcie wyzwania (nie przyznaje nagrody automatycznie)
         function startDailyChallenge() {
             const dateInfo = getWarsawDateInfo();
             const challenge = getTodaysChallenge(dateInfo);
@@ -2323,23 +2304,19 @@
             renderDailyChallenge();
         }
 
-        // Uczciwe zakończenie i przyznanie nagrody (zabezpieczone przed wielokrotnym odbiorem)
         function completeDailyChallenge(sourceMode = 'manual') {
             const dateInfo = getWarsawDateInfo();
             const challenge = getTodaysChallenge(dateInfo);
 
-            // Zabezpieczenie przed wielokrotnym odbieraniem nagrody tego samego dnia
             if (challengeState.completedDates[dateInfo.dateKey]) {
                 return false;
             }
 
-            // W trybie ręcznym wymagane wcześniejsze podjęcie wyzwania (otwarcie gry)
             if (sourceMode === 'manual' && !challengeState.startedDates[dateInfo.dateKey]) {
                 showXpToast('Najpierw kliknij „PODEJMIJ WYZWANIE” i zagraj w grę!');
                 return false;
             }
 
-            // Obliczanie serii dni z rzędu (wczorajsza data w strefie Europe/Warsaw)
             const yesterdayEpoch = dateInfo.epochDay - 1;
             let lastCompletedEpoch = null;
             if (challengeState.lastCompletedDate) {
@@ -2408,7 +2385,6 @@
             completeDailyChallenge('manual');
         }
 
-        // Odbieranie rzeczywistego postępu z gier obsługujących integrację (postMessage / localStorage)
         function applyLiveGameProgress(gameId, numericValue, forceComplete = false) {
             const dateInfo = getWarsawDateInfo();
             const challenge = getTodaysChallenge(dateInfo);
@@ -2543,7 +2519,6 @@
                 modeChip.textContent = '🛡️ Uczciwe potwierdzenie po rundzie';
             }
 
-            // Pasek postępu
             const progressFill = document.getElementById('dailyProgressFill');
             const progressStatus = document.getElementById('dailyProgressStatus');
             const progressCounter = document.getElementById('dailyProgressCounter');
@@ -2571,7 +2546,6 @@
                 progressCounter.textContent = `0 / ${challenge.targetValue} ${challenge.unit}`;
             }
 
-            // Przyciski akcji
             const startBtn = document.getElementById('dailyStartBtn');
             const confirmBtn = document.getElementById('dailyConfirmBtn');
             const honestyNote = document.getElementById('dailyHonestyNote');
@@ -2724,13 +2698,11 @@
             document.getElementById('hubSummaryPill').textContent =
                 `❤️ ${playerHub.favorites.length} ulubionych • 🎮 ${playerHub.totalPlays} gier • ⭐ Poz. ${lvlInfo.level} (${challengeState.xp} XP)`;
 
-            // Pasek poziomu XP
             document.getElementById('levelTitleText').textContent = `🎖️ Poziom ${lvlInfo.level} – ${lvlInfo.title}`;
             document.getElementById('levelXpProgressText').textContent =
                 `${lvlInfo.currentLevelXp} / ${lvlInfo.neededXp} XP do Poziomu ${lvlInfo.level + 1}`;
             document.getElementById('levelBarFill').style.width = `${lvlInfo.percent}%`;
 
-            // Odznaki
             const badgesGrid = document.getElementById('badgesGrid');
             badgesGrid.innerHTML = BADGE_DEFINITIONS.map(b => {
                 const unlocked = b.check(challengeState);
@@ -2743,7 +2715,6 @@
                 `;
             }).join('');
 
-            // Ulubione
             const favContainer = document.getElementById('favGamesList');
             const validFavs = playerHub.favorites.map(getGameMeta).filter(Boolean);
             if (validFavs.length === 0) {
@@ -2763,7 +2734,6 @@
                 `).join('');
             }
 
-            // Ostatnio grane
             const recentContainer = document.getElementById('recentGamesList');
             const validRecent = playerHub.recent.map(getGameMeta).filter(Boolean).slice(0, 5);
             if (validRecent.length === 0) {
@@ -2782,7 +2752,6 @@
                 `).join('');
             }
 
-            // Historia ukończonych wyzwań
             const historyContainer = document.getElementById('challengeHistoryList');
             if (!challengeState.history || challengeState.history.length === 0) {
                 historyContainer.innerHTML = `<p class="hub-empty">Brak ukończonych wyzwań. Podejmij dzisiejsze wyzwanie powyżej!</p>`;
@@ -2805,7 +2774,7 @@
         }
 
         // =========================================================
-        // 5. LOSOWANIE GRY (Z ZAPISANIEM DO CENTRUM GRACZA)
+        // 5. LOSOWANIE GRY
         // =========================================================
         function losujGre() {
             const cards = Array.from(document.querySelectorAll('.game-card'));
@@ -2835,7 +2804,7 @@
         }
 
         // =========================================================
-        // 7. SYSTEM OCEN 1-5 GWIAZDEK (LOCALSTORAGE)
+        // 7. SYSTEM OCEN 1-5 GWIAZDEK
         // =========================================================
         const STORAGE_KEY = 'gnk_game_ratings_v1';
         let savedRatings = {};
@@ -2876,7 +2845,6 @@
             }
         }
 
-        // Automatyczne odświeżenie wyzwania o północy czasu polskiego, jeśli karta jest otwarta
         let lastKnownWarsawDate = getWarsawDateInfo().dateKey;
         setInterval(() => {
             const currentWarsawDate = getWarsawDateInfo().dateKey;
