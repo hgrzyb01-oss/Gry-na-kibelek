@@ -882,7 +882,7 @@
         }
 
         /* =========================================================
-           SIATKA KART GIER + STATYSTYKI ONLINE
+           SIATKA KART GIER + STATYSTYKI ONLINE + KOMENTARZE
            ========================================================= */
         #menu-screen.games-grid {
             display: grid;
@@ -1101,12 +1101,19 @@
             white-space: nowrap;
         }
 
+        .card-actions-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
         .play-btn {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            width: 100%;
+            flex: 1;
             text-decoration: none;
             padding: 9px 10px;
             border-radius: 9px;
@@ -1120,6 +1127,29 @@
         }
 
         .play-btn:hover { background-color: var(--accent-primary-hover); }
+
+        .comment-open-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 9px 10px;
+            border-radius: 9px;
+            background-color: var(--bg-app);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-desc);
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .comment-open-btn:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--neon-cyan);
+            color: var(--text-main);
+        }
 
         /* WIDOK LISTY */
         #menu-screen.games-grid.list-view .game-card {
@@ -1150,6 +1180,10 @@
         #menu-screen.games-grid.list-view .card-meta-row {
             border-top: none;
             padding-top: 0;
+        }
+
+        #menu-screen.games-grid.list-view .card-actions-row {
+            margin-top: 0;
         }
 
         #menu-screen.games-grid.list-view .play-btn {
@@ -1303,7 +1337,7 @@
         .mb-nav-btn.active { color: var(--accent-text); }
 
         /* =========================================================
-           MODALE I POWIADOMIENIA
+           MODALE (NOWOŚCI + KOMENTARZE DO GIER)
            ========================================================= */
         .gnk-modal-backdrop {
             display: none;
@@ -1323,9 +1357,9 @@
             background-color: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: 18px;
-            max-width: 460px;
+            max-width: 480px;
             width: 100%;
-            max-height: 82vh;
+            max-height: 85vh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -1337,17 +1371,19 @@
             justify-content: space-between;
             padding: 14px 16px;
             border-bottom: 1px solid var(--border-subtle);
+            gap: 10px;
         }
 
         .gnk-close-btn {
             background-color: var(--bg-app);
             border: 1px solid var(--border-subtle);
             color: var(--text-desc);
-            width: 28px;
-            height: 28px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             cursor: pointer;
             font-weight: 800;
+            flex-shrink: 0;
         }
 
         .gnk-modal-body {
@@ -1374,6 +1410,105 @@
         .gnk-news-item h4 { font-size: 0.9rem; margin-bottom: 3px; }
         .gnk-news-item p { font-size: 0.78rem; color: var(--text-desc); line-height: 1.4; }
 
+        /* FORMULARZ I LISTA KOMENTARZY */
+        .comment-form-box {
+            background-color: var(--bg-app);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .comment-input, .comment-textarea {
+            width: 100%;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 9px 11px;
+            color: var(--text-main);
+            font-size: 0.84rem;
+            outline: none;
+        }
+
+        .comment-input:focus, .comment-textarea:focus {
+            border-color: var(--neon-cyan);
+        }
+
+        .comment-textarea {
+            resize: vertical;
+            min-height: 68px;
+            max-height: 140px;
+        }
+
+        .comment-form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .comment-char-count {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .comment-submit-btn {
+            background-color: var(--accent-primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 9px;
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .comment-submit-btn:hover {
+            background-color: var(--accent-primary-hover);
+        }
+
+        .comments-list-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .comment-item {
+            background-color: var(--bg-app);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 10px 12px;
+        }
+
+        .comment-item-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .comment-author {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--neon-cyan);
+        }
+
+        .comment-time {
+            font-size: 0.69rem;
+            color: var(--text-muted);
+        }
+
+        .comment-body-txt {
+            font-size: 0.82rem;
+            color: var(--text-desc);
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
         .xp-float-toast {
             position: fixed;
             top: 20px;
@@ -1385,7 +1520,7 @@
             font-size: 0.88rem;
             padding: 10px 18px;
             border-radius: 999px;
-            z-index: 9999;
+            z-index: 10005;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease, transform 0.35s ease;
@@ -1411,6 +1546,30 @@
 
     <div id="xpFloatToast" class="xp-float-toast" role="status" aria-live="polite"></div>
 
+    <!-- MODAL KOMENTARZY DLA KONKRETNEJ GRY -->
+    <div id="gnk-comments-modal" class="gnk-modal-backdrop" onclick="if(event.target === this) closeCommentsModal()">
+        <div class="gnk-modal-card">
+            <div class="gnk-modal-header">
+                <h3 id="commentsModalTitle">💬 Komentarze</h3>
+                <button type="button" class="gnk-close-btn" onclick="closeCommentsModal()">✕</button>
+            </div>
+            <div class="gnk-modal-body">
+                <form class="comment-form-box" onsubmit="submitGameComment(event)">
+                    <input type="text" id="commentNickInput" class="comment-input" placeholder="Twój nick (2–20 znaków)" minlength="2" maxlength="20" required>
+                    <textarea id="commentTextInput" class="comment-textarea" placeholder="Napisz swoją opinię lub pochwal się wynikiem..." minlength="3" maxlength="250" oninput="updateCommentCharCount()" required></textarea>
+                    <div class="comment-form-footer">
+                        <span class="comment-char-count" id="commentCharCount">0 / 250</span>
+                        <button type="submit" class="comment-submit-btn">💬 Dodaj komentarz</button>
+                    </div>
+                </form>
+
+                <div class="comments-list-wrap" id="commentsListWrap">
+                    <p class="hub-empty">Ładowanie komentarzy...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL NOWOŚCI -->
     <div id="gnk-news-modal" class="gnk-modal-backdrop" onclick="if(event.target === this) gnkCloseNews()">
         <div class="gnk-modal-card">
@@ -1421,11 +1580,11 @@
             <div class="gnk-modal-body">
                 <div class="gnk-news-item gnk-highlight">
                     <div class="gnk-news-meta">
-                        <span class="gnk-tag gnk-tag-new">RANKING ONLINE</span>
+                        <span class="gnk-tag gnk-tag-new">KOMENTARZE LIVE</span>
                         <span class="gnk-date">11.12.2026</span>
                     </div>
-                    <h4>🌐 Globalne oceny i licznik zagrań!</h4>
-                    <p>Oceniaj gry gwiazdkami i sprawdzaj, które tytuły gracze odpalają najczęściej!</p>
+                    <h4>💬 Komentarze graczy pod każdą grą!</h4>
+                    <p>Kliknij ikonę 💬 na karcie dowolnej gry, aby napisać opinię lub pochwalić się rekordem.</p>
                 </div>
                 <div class="gnk-news-item">
                     <div class="gnk-news-meta">
@@ -1674,7 +1833,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra17"></span>
                                 </div>
                             </div>
-                            <a href="gra17.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra17')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra17.html" class="play-btn" onclick="handleLaunchGame('gra17')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra17')">💬 <span id="cmt-cnt-gra17">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1700,7 +1862,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra13"></span>
                                 </div>
                             </div>
-                            <a href="gra13.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra13')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra13.html" class="play-btn" onclick="handleLaunchGame('gra13')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra13')">💬 <span id="cmt-cnt-gra13">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1726,7 +1891,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra15"></span>
                                 </div>
                             </div>
-                            <a href="gra15.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra15')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra15.html" class="play-btn" onclick="handleLaunchGame('gra15')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra15')">💬 <span id="cmt-cnt-gra15">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1752,7 +1920,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra12"></span>
                                 </div>
                             </div>
-                            <a href="gra12.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra12')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra12.html" class="play-btn" onclick="handleLaunchGame('gra12')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra12')">💬 <span id="cmt-cnt-gra12">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1778,7 +1949,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra16"></span>
                                 </div>
                             </div>
-                            <a href="gra16.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra16')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra16.html" class="play-btn" onclick="handleLaunchGame('gra16')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra16')">💬 <span id="cmt-cnt-gra16">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1803,7 +1977,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra6"></span>
                                 </div>
                             </div>
-                            <a href="gra6.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra6')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra6.html" class="play-btn" onclick="handleLaunchGame('gra6')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra6')">💬 <span id="cmt-cnt-gra6">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1828,7 +2005,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra14"></span>
                                 </div>
                             </div>
-                            <a href="gra14.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra14')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra14.html" class="play-btn" onclick="handleLaunchGame('gra14')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra14')">💬 <span id="cmt-cnt-gra14">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1853,7 +2033,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra1"></span>
                                 </div>
                             </div>
-                            <a href="gra1.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra1')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra1.html" class="play-btn" onclick="handleLaunchGame('gra1')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra1')">💬 <span id="cmt-cnt-gra1">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1878,7 +2061,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra2"></span>
                                 </div>
                             </div>
-                            <a href="gra2.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra2')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra2.html" class="play-btn" onclick="handleLaunchGame('gra2')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra2')">💬 <span id="cmt-cnt-gra2">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1903,7 +2089,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra3"></span>
                                 </div>
                             </div>
-                            <a href="gra3.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra3')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra3.html" class="play-btn" onclick="handleLaunchGame('gra3')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra3')">💬 <span id="cmt-cnt-gra3">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1928,7 +2117,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra4"></span>
                                 </div>
                             </div>
-                            <a href="gra4.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra4')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra4.html" class="play-btn" onclick="handleLaunchGame('gra4')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra4')">💬 <span id="cmt-cnt-gra4">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1953,7 +2145,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra5"></span>
                                 </div>
                             </div>
-                            <a href="gra5.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra5')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra5.html" class="play-btn" onclick="handleLaunchGame('gra5')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra5')">💬 <span id="cmt-cnt-gra5">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -1978,7 +2173,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra7"></span>
                                 </div>
                             </div>
-                            <a href="gra7.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra7')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra7.html" class="play-btn" onclick="handleLaunchGame('gra7')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra7')">💬 <span id="cmt-cnt-gra7">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -2003,7 +2201,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra8"></span>
                                 </div>
                             </div>
-                            <a href="gra8.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra8')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra8.html" class="play-btn" onclick="handleLaunchGame('gra8')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra8')">💬 <span id="cmt-cnt-gra8">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -2028,7 +2229,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra9"></span>
                                 </div>
                             </div>
-                            <a href="gra9.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra9')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra9.html" class="play-btn" onclick="handleLaunchGame('gra9')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra9')">💬 <span id="cmt-cnt-gra9">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -2053,7 +2257,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra10"></span>
                                 </div>
                             </div>
-                            <a href="gra10.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra10')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra10.html" class="play-btn" onclick="handleLaunchGame('gra10')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra10')">💬 <span id="cmt-cnt-gra10">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -2078,7 +2285,10 @@
                                     <span class="rating-score-txt" id="rate-txt-gra11"></span>
                                 </div>
                             </div>
-                            <a href="gra11.html" class="play-btn" style="margin-top:8px;" onclick="handleLaunchGame('gra11')">▶ GRAJ</a>
+                            <div class="card-actions-row">
+                                <a href="gra11.html" class="play-btn" onclick="handleLaunchGame('gra11')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra11')">💬 <span id="cmt-cnt-gra11">0</span></button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -2185,7 +2395,7 @@
     <script data-goatcounter="https://grynakibelek.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <script>
         // =========================================================
-        // 0. KONFIGURACJA FIREBASE (RANKING ONLINE OCEN I ZAGRAŃ)
+        // 0. KONFIGURACJA FIREBASE (RANKING ONLINE + KOMENTARZE GIER)
         // =========================================================
         const firebaseConfig = {
             apiKey: "AIzaSyBj0fVB2ViONq2_38DLQN6DLV--pLzy3h0",
@@ -2199,6 +2409,8 @@
 
         let firebaseDb = null;
         let globalGameStats = {};
+        let globalComments = {};
+        let activeCommentGameId = null;
 
         function initFirebaseOnlineStats() {
             const statusDot = document.getElementById('onlineSyncStatus');
@@ -2219,9 +2431,143 @@
                 }, () => {
                     if (statusDot) statusDot.textContent = '● Tryb offline';
                 });
+
+                firebaseDb.ref('comments').on('value', (snapshot) => {
+                    globalComments = snapshot.val() || {};
+                    renderCommentCounts();
+                    if (activeCommentGameId) {
+                        renderCommentsList(activeCommentGameId);
+                    }
+                });
             } catch (e) {
                 if (statusDot) statusDot.textContent = '● Tryb offline';
             }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderCommentCounts() {
+            document.querySelectorAll('.game-card').forEach(card => {
+                const gameId = card.dataset.gameId;
+                const badge = document.getElementById('cmt-cnt-' + gameId);
+                if (!badge) return;
+                const gameComments = globalComments[gameId];
+                const count = gameComments ? Object.keys(gameComments).length : 0;
+                badge.textContent = count;
+            });
+        }
+
+        function openCommentsModal(gameId) {
+            activeCommentGameId = gameId;
+            const meta = getGameMeta(gameId);
+            const titleEl = document.getElementById('commentsModalTitle');
+            if (titleEl) {
+                titleEl.textContent = `💬 ${meta ? meta.icon + ' ' + meta.title : 'Komentarze'}`;
+            }
+
+            try {
+                const savedNick = localStorage.getItem('gnk_comment_nick');
+                const nickInput = document.getElementById('commentNickInput');
+                if (savedNick && nickInput && !nickInput.value) {
+                    nickInput.value = savedNick;
+                }
+            } catch (e) {}
+
+            renderCommentsList(gameId);
+            document.getElementById('gnk-comments-modal').classList.add('open');
+        }
+
+        function closeCommentsModal() {
+            activeCommentGameId = null;
+            document.getElementById('gnk-comments-modal').classList.remove('open');
+        }
+
+        function updateCommentCharCount() {
+            const ta = document.getElementById('commentTextInput');
+            const counter = document.getElementById('commentCharCount');
+            if (ta && counter) {
+                counter.textContent = `${ta.value.length} / 250`;
+            }
+        }
+
+        function renderCommentsList(gameId) {
+            const wrap = document.getElementById('commentsListWrap');
+            if (!wrap) return;
+
+            const rawObj = globalComments[gameId];
+            if (!rawObj) {
+                wrap.innerHTML = `<p class="hub-empty">Brak komentarzy dla tej gry. Bądź pierwszą osobą, która napisze opinię!</p>`;
+                return;
+            }
+
+            const items = Object.values(rawObj).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+            wrap.innerHTML = items.map(item => {
+                const dateStr = item.ts
+                    ? new Date(Number(item.ts)).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+                    : '';
+                return `
+                    <div class="comment-item">
+                        <div class="comment-item-head">
+                            <span class="comment-author">👤 ${escapeHtml(item.nick || 'Gracz')}</span>
+                            <span class="comment-time">${escapeHtml(dateStr)}</span>
+                        </div>
+                        <div class="comment-body-txt">${escapeHtml(item.text || '')}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function submitGameComment(event) {
+            event.preventDefault();
+            if (!activeCommentGameId) return;
+
+            if (!firebaseDb) {
+                showXpToast('⚠️ Brak połączenia z bazą online.');
+                return;
+            }
+
+            const now = Date.now();
+            try {
+                const lastPost = Number(localStorage.getItem('gnk_last_comment_ts')) || 0;
+                if (now - lastPost < 30000) {
+                    const waitSec = Math.ceil((30000 - (now - lastPost)) / 1000);
+                    showXpToast(`⏳ Odczekaj ${waitSec} s przed kolejnym komentarzem.`);
+                    return;
+                }
+            } catch (e) {}
+
+            const nickInput = document.getElementById('commentNickInput');
+            const textInput = document.getElementById('commentTextInput');
+            const nick = (nickInput.value || '').trim();
+            const text = (textInput.value || '').trim();
+
+            if (nick.length < 2 || nick.length > 20 || text.length < 3 || text.length > 250) {
+                showXpToast('⚠️ Sprawdź długość nicku (2–20) i komentarza (3–250).');
+                return;
+            }
+
+            firebaseDb.ref('comments/' + activeCommentGameId).push({
+                nick: nick,
+                text: text,
+                ts: firebase.database.ServerValue.TIMESTAMP
+            }).then(() => {
+                try {
+                    localStorage.setItem('gnk_last_comment_ts', String(Date.now()));
+                    localStorage.setItem('gnk_comment_nick', nick);
+                } catch (e) {}
+                textInput.value = '';
+                updateCommentCharCount();
+                showXpToast('💬 Komentarz został dodany!');
+            }).catch(() => {
+                showXpToast('❌ Nie udało się zapisać komentarza. Sprawdź reguły bazy.');
+            });
         }
 
         function getGameAverageRating(gameId) {
@@ -2260,7 +2606,7 @@
         // =========================================================
         // 1. MODAL NOWOŚCI I PWA
         // =========================================================
-        const GNK_NEWS_VERSION = '2026_12_11_v4';
+        const GNK_NEWS_VERSION = '2026_12_11_v5';
 
         try {
             if (localStorage.getItem('gnk_seen_news') === GNK_NEWS_VERSION) {
@@ -3064,6 +3410,7 @@
         renderPlayerHub();
         renderAllRatings();
         renderOnlinePlayCounts();
+        renderCommentCounts();
         applyAllFilters();
     </script>
 </body>
