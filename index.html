@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="Gry Na Kibelek">
     <link rel="manifest" href="manifest.json">
     <meta property="og:title" content="Gry Na Kibelek 🎄 – Christmas Edition">
-    <meta property="og:description" content="17 darmowych gier 2D i 3D gotowych do odpalenia w przeglądarce w 2 sekundy. Zero reklam, zero instalacji!">
+    <meta property="og:description" content="18 darmowych gier 2D i 3D gotowych do odpalenia w przeglądarce w 2 sekundy. Zero reklam, zero instalacji!">
     <meta property="og:type" content="website">
     <style>
         :root {
@@ -2324,6 +2324,14 @@
             <div class="gnk-modal-body">
                 <div class="gnk-news-item gnk-highlight">
                     <div class="gnk-news-meta">
+                        <span class="gnk-tag gnk-tag-new">NOWA GRA 3D</span>
+                        <span class="gnk-date">Grudzień 2026</span>
+                    </div>
+                    <h4>🌃 Midnight Run 3D już dostępny!</h4>
+                    <p>Przypięliśmy nową grę wyścigową na samej górze katalogu! Nocne neony, drift, nitro i ruch uliczny w 3D.</p>
+                </div>
+                <div class="gnk-news-item">
+                    <div class="gnk-news-meta">
                         <span class="gnk-tag gnk-tag-new">CHRISTMAS EDITION</span>
                         <span class="gnk-date">Grudzień 2026</span>
                     </div>
@@ -2332,19 +2340,11 @@
                 </div>
                 <div class="gnk-news-item">
                     <div class="gnk-news-meta">
-                        <span class="gnk-tag gnk-tag-new">KOMENTARZE LIVE</span>
-                        <span class="gnk-date">11.12.2026</span>
-                    </div>
-                    <h4>💬 Komentarze i ranking online pod każdą grą!</h4>
-                    <p>Kliknij ikonę 💬 na karcie dowolnej gry, aby napisać opinię lub pochwalić się rekordem.</p>
-                </div>
-                <div class="gnk-news-item">
-                    <div class="gnk-news-meta">
                         <span class="gnk-tag gnk-tag-info">PORTAL</span>
                         <span class="gnk-date">Grudzień 2026</span>
                     </div>
                     <h4>🚽 100% Gier bez reklam!</h4>
-                    <p>Wszystkie 17 gier działa błyskawicznie w przeglądarce na telefonie bez wyskakujących okienek.</p>
+                    <p>Wszystkie 18 gier działa błyskawicznie w przeglądarce na telefonie bez wyskakujących okienek.</p>
                 </div>
             </div>
         </div>
@@ -2370,7 +2370,7 @@
                 <div class="nav-group-label">Gry i Rozrywka</div>
                 <button type="button" class="side-nav-btn active" id="navAllGames" onclick="navQuickFilter('all', this)">
                     <span class="side-nav-left"><span>🧭</span><span>Odkrywaj gry</span></span>
-                    <span class="nav-pill-count">17</span>
+                    <span class="nav-pill-count">18</span>
                 </button>
                 <button type="button" class="side-nav-btn" id="navTopPlayed" onclick="navQuickFilter('popular', this)">
                     <span class="side-nav-left"><span>🔥</span><span>Najpopularniejsze</span></span>
@@ -2530,7 +2530,7 @@
                 <div class="hub-body collapsed" id="hubBody">
                     <div class="stats-grid">
                         <div class="stat-box"><div class="stat-val" id="statTotalPlays">0</div><div class="stat-lbl">Uruchomione</div></div>
-                        <div class="stat-box"><div class="stat-val" id="statUniqueGames">0 / 17</div><div class="stat-lbl">Odwiedzone</div></div>
+                        <div class="stat-box"><div class="stat-val" id="statUniqueGames">0 / 18</div><div class="stat-lbl">Odwiedzone</div></div>
                         <div class="stat-box"><div class="stat-val" id="statFavCount">0</div><div class="stat-lbl">Ulubione</div></div>
                         <div class="stat-box"><div class="stat-val streak-color" id="statChallengesDone">0</div><div class="stat-lbl">Wyzwania</div></div>
                         <div class="stat-box"><div class="stat-val xp-color" id="statTotalXP">0 XP</div><div class="stat-lbl" id="statPlayerLevelLbl">Poziom 1</div></div>
@@ -2570,7 +2570,7 @@
 
             <!-- Szybkie filtry kategorii dla telefonu -->
             <div class="mobile-cat-strip">
-                <button type="button" class="m-chip active" onclick="setMobileCat('all', this)">🔥 Wszystkie (17)</button>
+                <button type="button" class="m-chip active" onclick="setMobileCat('all', this)">🔥 Wszystkie (18)</button>
                 <button type="button" class="m-chip" onclick="setMobileSort('popular', this)">🏆 Najpopularniejsze</button>
                 <button type="button" class="m-chip" onclick="setMobileSort('rating', this)">⭐ Najwyżej oceniane</button>
                 <button type="button" class="m-chip" onclick="setMobileCat('akcja', this)">🔫 Akcja / 3D</button>
@@ -2582,12 +2582,41 @@
 
             <!-- Nagłówek siatki gier -->
             <div class="catalog-header">
-                <h2 id="catalogHeading">🔥 Katalog gier (17) <span class="live-online-dot" id="onlineSyncStatus">● Łączenie...</span></h2>
-                <span class="catalog-count" id="catalogResultCount">Pokazano 17 z 17</span>
+                <h2 id="catalogHeading">🔥 Katalog gier (18) <span class="live-online-dot" id="onlineSyncStatus">● Łączenie...</span></h2>
+                <span class="catalog-count" id="catalogResultCount">Pokazano 18 z 18</span>
             </div>
 
             <!-- SIATKA KART GIER -->
             <main id="menu-screen" class="games-grid">
+                <!-- 0. MIDNIGHT RUN • NEON EXPRESS (PRZYPIĘTA NA 1. MIEJSCU) -->
+                <article class="game-card" data-category="akcja" data-is-3d="1" data-pinned="1" data-game-id="gra18" data-title="Midnight Run 3D" data-icon="🌃" data-href="gra18.html" data-track="Midnight Run 3D (gra18.html)">
+                    <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra18')">🤍</button>
+                    <span class="ribbon-badge ribbon-new">📌 NOWOŚĆ 3D</span>
+                    <a href="gra18.html" class="card-cover" style="--cover-grad: linear-gradient(135deg, #c026d3, #0891b2, #05020d);" onclick="handleLaunchGame('gra18')">
+                        <span class="cover-emoji">🌃</span>
+                        <span class="cover-plays-pill" id="plays-gra18">🔥 0 zagrań</span>
+                    </a>
+                    <div class="card-body">
+                        <a href="gra18.html" class="card-title-link" onclick="handleLaunchGame('gra18')">
+                            <h2>Midnight Run 3D</h2>
+                            <p class="card-short-desc">Nocny wyścig neonowy przez 6 dzielnic! Drift, nitro, misje i ruch uliczny w 3D.</p>
+                        </a>
+                        <div>
+                            <div class="card-meta-row">
+                                <span class="cat-pill-mini">Wyścigi 3D</span>
+                                <div class="rating-wrap">
+                                    <div class="rating-box"></div>
+                                    <span class="rating-score-txt" id="rate-txt-gra18"></span>
+                                </div>
+                            </div>
+                            <div class="card-actions-row">
+                                <a href="gra18.html" class="play-btn" onclick="handleLaunchGame('gra18')">▶ GRAJ</a>
+                                <button type="button" class="comment-open-btn" aria-label="Komentarze" onclick="openCommentsModal('gra18')">💬 <span id="cmt-cnt-gra18">0</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
                 <!-- 1. Toilet Apocalypse: Last Defense -->
                 <article class="game-card" data-category="strategia" data-is-3d="1" data-game-id="gra17" data-title="Toilet Apocalypse 3D" data-icon="🚽" data-href="gra17.html" data-track="Toilet Apocalypse 3D (gra17.html)">
                     <button type="button" class="fav-btn" aria-label="Dodaj do ulubionych" onclick="toggleFavorite('gra17')">🤍</button>
@@ -3110,11 +3139,11 @@
                 <div class="filter-group-title">Gatunek gry</div>
                 <label class="filter-check-row">
                     <span class="filter-check-left"><input type="radio" name="genreFilter" value="all" checked onchange="applyAllFilters()"><span>🔥 Wszystkie gry</span></span>
-                    <span>17</span>
+                    <span>18</span>
                 </label>
                 <label class="filter-check-row">
                     <span class="filter-check-left"><input type="radio" name="genreFilter" value="akcja" onchange="applyAllFilters()"><span>🔫 Akcja / Strzelanki</span></span>
-                    <span>5</span>
+                    <span>7</span>
                 </label>
                 <label class="filter-check-row">
                     <span class="filter-check-left"><input type="radio" name="genreFilter" value="zrecznosciowe" onchange="applyAllFilters()"><span>🕹️ Zręcznościowe</span></span>
@@ -3385,7 +3414,7 @@
         // =========================================================
         // 1. MODAL NOWOŚCI I PWA
         // =========================================================
-        const GNK_NEWS_VERSION = '2026_12_11_xmas';
+        const GNK_NEWS_VERSION = '2026_12_18_gra18';
 
         try {
             if (localStorage.getItem('gnk_seen_news') === GNK_NEWS_VERSION) {
@@ -3558,18 +3587,24 @@
             const container = document.getElementById('menu-screen');
             let cards = [...initialCardsOrder];
 
-            if (sortMode === 'az') {
-                cards.sort((a, b) => (a.dataset.title || '').localeCompare(b.dataset.title || '', 'pl'));
-            } else if (sortMode === 'popular') {
-                cards.sort((a, b) => (Number(globalGameStats[b.dataset.gameId]?.plays) || 0) - (Number(globalGameStats[a.dataset.gameId]?.plays) || 0));
-            } else if (sortMode === 'rating') {
-                cards.sort((a, b) => {
+            // Zawsze przypnij karty z data-pinned="1" (gra18) na samym początku
+            cards.sort((a, b) => {
+                const pinA = a.dataset.pinned === '1' ? 1 : 0;
+                const pinB = b.dataset.pinned === '1' ? 1 : 0;
+                if (pinA !== pinB) return pinB - pinA;
+
+                if (sortMode === 'az') {
+                    return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'pl');
+                } else if (sortMode === 'popular') {
+                    return (Number(globalGameStats[b.dataset.gameId]?.plays) || 0) - (Number(globalGameStats[a.dataset.gameId]?.plays) || 0);
+                } else if (sortMode === 'rating') {
                     const ra = getGameAverageRating(a.dataset.gameId);
                     const rb = getGameAverageRating(b.dataset.gameId);
                     if (rb.avg !== ra.avg) return rb.avg - ra.avg;
                     return rb.count - ra.count;
-                });
-            }
+                }
+                return 0;
+            });
 
             let visibleCount = 0;
             cards.forEach(card => {
@@ -3653,6 +3688,7 @@
         ];
 
         const DAILY_CHALLENGE_POOL = [
+            { id: 'ch_midnight_run_1', gameId: 'gra18', task: 'Przejedź 1500 m w Midnight Run 3D, używając driftu i nitro bez rozbicia!', difficulty: 'medium', diffLabel: 'Średni', xp: 20, targetValue: 1500, unit: 'm' },
             { id: 'ch_toilet_td_5waves', gameId: 'gra17', task: 'Odeprzyj pierwsze 5 fal mutantów i pokonaj Bossa Bio Titana w Toilet Apocalypse 3D.', difficulty: 'medium', diffLabel: 'Średni', xp: 20, targetValue: 5, unit: 'fal' },
             { id: 'ch_balloon_30', gameId: 'gra13', task: 'Przebij co najmniej 30 kolorowych balonów w jednej lub kilku rundach.', difficulty: 'easy', diffLabel: 'Łatwy', xp: 10, targetValue: 30, unit: 'balonów' },
             { id: 'ch_zombie_waves_3', gameId: 'gra15', task: 'Przetrwaj 3 nocne fale zombie i rozbuduj obronę bazy.', difficulty: 'medium', diffLabel: 'Średni', xp: 20, targetValue: 3, unit: 'fal' },
@@ -4404,7 +4440,7 @@
         }
 
         // --- LICZNIK DNI DO WIGILII + ŚWIĄTECZNA GRA DNIA ---
-        const XMAS_GOTD_IDS = ['gra13', 'gra17', 'gra11', 'gra15', 'gra12', 'gra16', 'gra6', 'gra14'];
+        const XMAS_GOTD_IDS = ['gra18', 'gra13', 'gra17', 'gra11', 'gra15', 'gra12', 'gra16', 'gra6', 'gra14'];
 
         function updateXmasEventBanner() {
             const dateInfo = getWarsawDateInfo();
@@ -4458,7 +4494,7 @@
 
         function launchXmasGotd() {
             const linkEl = document.getElementById('xmasGotdLink');
-            const id = linkEl?.dataset?.gotdId || 'gra13';
+            const id = linkEl?.dataset?.gotdId || 'gra18';
             handleLaunchGame(id);
         }
 
