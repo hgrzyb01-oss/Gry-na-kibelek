@@ -25,6 +25,7 @@
     .overlay p { color: #8f98a8; font-size: 0.9rem; margin-bottom: 18px; line-height: 1.45; }
     .btn { background: #ff4757; color: #fff; border: none; padding: 14px 28px; border-radius: 12px; font-size: 1rem; font-weight: 900; cursor: pointer; }
   </style>
+  <script src="challenge-bridge.js"></script>
 </head>
 <body>
   <header>
@@ -147,6 +148,7 @@
     const MAX_AMMO = 8;
     let run = false, score = 0, combo = 1, timeLeft = 45, ammo = MAX_AMMO, reloading = false;
     let targets = [], effects = [], timerInt = null, raf = null;
+    let bombHit = false;
 
     function updateHUD() {
       document.getElementById('scoreEl').textContent = score;
@@ -223,6 +225,7 @@
       if (hitIdx !== -1) {
         const t = targets.splice(hitIdx, 1)[0];
         if (t.type === 'bomb') {
+          bombHit = true;
           playBomb();
           combo = 1;
           timeLeft = Math.max(0, timeLeft - 4);
@@ -250,6 +253,7 @@
       initAudio();
       resize();
       score = 0; combo = 1; timeLeft = 45; ammo = MAX_AMMO; reloading = false;
+      bombHit = false;
       targets = []; effects = [];
       updateHUD();
       document.getElementById('startBox').classList.add('hidden');
@@ -263,6 +267,7 @@
         updateHUD();
         if (timeLeft <= 0) {
           run = false;
+          if (!bombHit) window.GNKChallenge?.report('gra9', score);
           clearInterval(timerInt);
           document.getElementById('finalStats').textContent = `Zdobyte punkty: ${score} pkt • Rekord: ${best} pkt`;
           document.getElementById('overBox').classList.remove('hidden');

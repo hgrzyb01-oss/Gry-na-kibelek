@@ -691,6 +691,7 @@
   .res-box span { font-size: 11px; color: var(--text-muted); display: block; }
   .res-box strong { font-size: 17px; color: var(--gold); }
 </style>
+  <script src="challenge-bridge.js"></script>
 </head>
 <body>
 
@@ -1458,7 +1459,7 @@ function initThree() {
 
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -2625,6 +2626,7 @@ function updateSimulation(dt) {
     gameState.waveActive = false;
     const waveBonus = 35 + gameState.wave * 10;
     gameState.money += waveBonus;
+    window.GNKChallenge?.report("gra17", gameState.wave);
 
     if (gameState.wave >= gameState.maxWaves) {
       finishGame(true);
