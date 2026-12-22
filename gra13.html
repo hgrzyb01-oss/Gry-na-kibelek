@@ -326,6 +326,7 @@
       accent-color: var(--gold);
     }
   </style>
+  <script src="challenge-bridge.js"></script>
 </head>
 <body>
 
@@ -1067,6 +1068,7 @@
       comboPitchBoost++;
       poppedInLevel++;
       totalPopped++;
+      window.GNKChallenge?.report("gra13", totalPopped);
 
       const cfg = BALLOON_TYPES[b.type];
       const earnedPts = cfg.pts + Math.min(50, comboPitchBoost * 2);

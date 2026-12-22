@@ -2,24 +2,27 @@
   "id": "pl.grynakibelek.app",
   "name": "Gry Na Kibelek – Darmowe Gry 2D i 3D",
   "short_name": "Gry Na Kibelek",
-  "description": "16 darmowych gier przeglądarkowych 2D i 3D na telefon Android, iOS i komputer. Bez reklam i bez pobierania!",
-  "start_url": "/",
-  "scope": "/",
+  "description": "18 darmowych gier przeglądarkowych 2D i 3D na telefon Android, iOS i komputer. Bez reklam i bez pobierania!",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#12151c",
   "theme_color": "#12151c",
   "lang": "pl",
-  "categories": ["games", "entertainment"],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"

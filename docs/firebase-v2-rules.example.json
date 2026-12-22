@@ -1,0 +1,18 @@
+{
+  "v2": {
+    ".read": false,
+    ".write": false,
+    "votes": {
+      "$gameId": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && $gameId.matches(/^gra([1-9]|1[0-8])$/) && newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0"
+        }
+      }
+    },
+    "publicRatings": { ".read": true, ".write": false },
+    "publicComments": { ".read": true, ".write": false },
+    "publicLeaderboard": { ".read": true, ".write": false, ".indexOn": ["score"] }
+  }
+}

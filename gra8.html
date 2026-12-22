@@ -21,6 +21,7 @@
     .overlay p { color: #8f98a8; font-size: 0.9rem; margin-bottom: 18px; line-height: 1.4; }
     .btn { background: #2ed573; color: #06180d; border: none; padding: 14px 28px; border-radius: 12px; font-size: 1rem; font-weight: 900; cursor: pointer; }
   </style>
+  <script src="challenge-bridge.js"></script>
 </head>
 <body>
   <header>
@@ -287,6 +288,7 @@
       if (frog.r === 0) {
         score += 100 * lvl;
         lvl++;
+        window.GNKChallenge?.report("gra8", lvl - 1);
         playWinSound();
         hud();
         resetFrog();

@@ -33,6 +33,7 @@
     .judge-box { background: #0c1526; border: 1px solid #2a4068; padding: 4px 7px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; color: #fbbf24; }
     .judge-box.dropped { opacity: 0.4; text-decoration: line-through; }
   </style>
+  <script src="challenge-bridge.js"></script>
 </head>
 <body>
   <header>
@@ -304,6 +305,8 @@
         jumper.landedType = 'twofoot';
         playTone(440, 660, 0.2, 'triangle', 0.2);
       }
+
+      if (jumper.landedType === "telemark") window.GNKChallenge?.report("gra11", jumper.distance);
 
       // Obliczanie not sędziowskich (5 sędziów, odrzucana skrajna min i max)
       let baseNote = jumper.landedType === 'crash' ? 11.5 : (jumper.landedType === 'telemark' ? 19.0 : 17.5);
