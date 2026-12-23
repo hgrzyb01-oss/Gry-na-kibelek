@@ -1,9 +1,8 @@
-```html
 <!DOCTYPE html>
 <html lang="pl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>MIDNIGHT RUN • NEON EXPRESS</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,7 +17,6 @@
       box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
-      touch-action: none;
     }
     html, body {
       margin: 0;
@@ -26,6 +24,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background-color: #05020d;
       font-family: 'Inter', sans-serif;
       color: #ffffff;
@@ -34,6 +33,7 @@
       display: block;
       width: 100vw;
       height: 100vh;
+      touch-action: none;
     }
     .font-display {
       font-family: 'Orbitron', sans-serif;
@@ -57,6 +57,70 @@
       pointer-events: none;
       background: radial-gradient(circle at center, transparent 45%, rgba(34, 211, 238, 0.18) 100%);
       transition: opacity 0.2s ease;
+    }
+    /* Sterowanie niezależne od breakpointów Tailwinda, również na iPadzie. */
+    #touch-controls {
+      display: none;
+      position: fixed;
+      z-index: 40;
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      gap: 8px;
+    }
+    #touch-controls .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    #touch-controls .control-row {
+      display: flex;
+      gap: 8px;
+    }
+    #touch-controls .touch-btn {
+      display: grid;
+      place-items: center;
+      width: clamp(48px, 13vw, 72px);
+      height: clamp(48px, 13vw, 72px);
+      border-radius: 14px;
+      pointer-events: auto;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    #touch-controls .control-mini {
+      height: 44px;
+      font-size: 11px;
+      letter-spacing: .03em;
+    }
+    #touch-controls .touch-btn[aria-pressed="true"] {
+      background: rgba(34, 211, 238, .35);
+      border-color: #22d3ee;
+    }
+    #title-touch-hint { display: none; }
+    #title-screen, #pause-screen, #finish-screen {
+      overflow-y: auto;
+      justify-content: safe center;
+    }
+    @media (max-width: 1023px), (any-pointer: coarse) {
+      #touch-controls.is-playing { display: flex; }
+      #hud-legend, #title-keyboard-hint { display: none !important; }
+      #title-touch-hint { display: block; }
+      body.is-driving #hud {
+        padding-bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+    @media (min-width: 680px) and (max-width: 1023px) and (max-height: 500px), (min-width: 680px) and (max-height: 500px) and (any-pointer: coarse) {
+      body.is-driving #hud { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+      body.is-driving #hud > div:last-child > div:last-child {
+        margin: 0 auto;
+        min-width: 0;
+      }
     }
     .touch-btn {
       background: rgba(15, 12, 35, 0.6);
@@ -212,28 +276,28 @@
     </div>
   </div>
 
-  <!-- On-screen Touch Controls (Visible on touch/mobile or small screens) -->
-  <div id="touch-controls" class="fixed inset-x-0 bottom-28 sm:bottom-6 z-30 flex justify-between items-end px-3 sm:px-6 pointer-events-none opacity-0 transition-opacity duration-300 lg:hidden">
-    <!-- Left / Right -->
-    <div class="flex gap-2.5 pointer-events-auto">
-      <button id="btn-left" class="touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-white text-2xl font-bold" aria-label="Lewo">◀</button>
-      <button id="btn-right" class="touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-white text-2xl font-bold" aria-label="Prawo">▶</button>
-    </div>
-    <!-- Drift / Boost / Brake / Gas -->
-    <div class="flex flex-col gap-2 items-end pointer-events-auto">
-      <div class="flex gap-2">
-        <button id="btn-drift" class="touch-btn px-3.5 py-2.5 rounded-xl text-[11px] font-bold tracking-wider text-amber-300">DRIFT</button>
-        <button id="btn-boost" class="touch-btn touch-btn-boost px-3.5 py-2.5 rounded-xl text-[11px] font-bold tracking-wider text-fuchsia-300">NITRO</button>
+  <!-- Sterowanie dotykowe: niezależne przyciski i obsługa wielu palców -->
+  <div id="touch-controls" aria-label="Sterowanie jazdą">
+    <div class="control-group">
+      <div class="control-row">
+        <button type="button" id="btn-auto-gas" class="touch-btn control-mini text-cyan-300" aria-pressed="false" aria-label="Automatyczny gaz">AUTO</button>
+        <button type="button" id="btn-pause-touch" class="touch-btn control-mini text-white" aria-label="Pauza">Ⅱ</button>
       </div>
-      <div class="flex gap-2.5">
-        <button id="btn-brake" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-rose-300 text-xs font-bold">STOP</button>
-        <button id="btn-gas" class="touch-btn w-16 h-16 rounded-2xl flex items-center justify-center text-cyan-300 text-xs font-bold border-cyan-400/50">GAZ</button>
+      <div class="control-row">
+        <button type="button" id="btn-left" class="touch-btn text-white text-2xl" aria-label="Skręć w lewo">◀</button>
+        <button type="button" id="btn-right" class="touch-btn text-white text-2xl" aria-label="Skręć w prawo">▶</button>
       </div>
     </div>
-  </div>
-
-  <!-- Quick Top-Right Action Icons (Audio / Pause / Restart) -->
-  <div id="quick-actions" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-40 hidden">
+    <div class="control-group">
+      <div class="control-row">
+        <button type="button" id="btn-drift" class="touch-btn control-mini text-amber-300" aria-label="Drift">DRIFT</button>
+        <button type="button" id="btn-boost" class="touch-btn touch-btn-boost control-mini text-fuchsia-300" aria-label="Nitro">NITRO</button>
+      </div>
+      <div class="control-row">
+        <button type="button" id="btn-brake" class="touch-btn text-rose-300 text-xs" aria-label="Hamulec">STOP</button>
+        <button type="button" id="btn-gas" class="touch-btn text-cyan-300 text-xs border-cyan-400/50" aria-label="Gaz">GAZ</button>
+      </div>
+    </div>
   </div>
 
   <!-- TITLE OVERLAY -->
@@ -275,7 +339,8 @@
         </div>
       </div>
 
-      <div class="mt-7 text-[11px] text-gray-400 flex flex-wrap justify-center gap-x-4 gap-y-1">
+      <p id="title-touch-hint" class="mt-5 text-xs text-gray-300">Przytrzymaj GAZ i skręcaj strzałkami. AUTO włącza automatyczny gaz; STOP hamuje również w trybie AUTO.</p>
+      <div id="title-keyboard-hint" class="mt-7 text-[11px] text-gray-400 flex flex-wrap justify-center gap-x-4 gap-y-1">
         <span>WASD / Strzałki — Jazda</span>
         <span>Shift — Nitro</span>
         <span>Spacja — Drift</span>
@@ -682,6 +747,8 @@
       missionsModal.classList.add('flex');
       if (gameState === 'playing') {
         previousStateBeforeMissions = 'playing';
+        clearDrivingInputs();
+        setDrivingControlsVisible(false);
         gameState = 'paused';
       } else {
         previousStateBeforeMissions = null;
@@ -693,6 +760,7 @@
       missionsModal.classList.remove('flex');
       if (previousStateBeforeMissions === 'playing') {
         gameState = 'playing';
+        setDrivingControlsVisible(true);
         previousStateBeforeMissions = null;
       }
     }
@@ -824,7 +892,7 @@
         this.initialized = true;
       }
       resume() {
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       }
       update(speedRatio, isDrifting, isBoosting, active) {
         if (!this.initialized || !this.ctx) return;
@@ -1235,6 +1303,7 @@
     // ZARZĄDZANIE STANAMI GRY
     // =========================================================
     function resetRun() {
+      clearDrivingInputs();
       player.x = 2.5;
       player.z = 0;
       player.speed = 0;
@@ -1270,17 +1339,21 @@
     }
 
     function startGame() {
-      sound.init();
-      sound.resume();
+      resumeDrivingAudio();
       resetRun();
       resetMissionRuntime();
       gameState = 'playing';
       titleScreen.classList.add('hidden');
       pauseScreen.classList.add('hidden');
+      pauseScreen.classList.remove('flex');
       finishScreen.classList.add('hidden');
+      finishScreen.classList.remove('flex');
       missionsModal.classList.add('hidden');
+      missionsModal.classList.remove('flex');
+      previousStateBeforeMissions = null;
       hud.classList.remove('opacity-0');
-      touchControls.classList.remove('opacity-0');
+      hud.style.opacity = hudVisible ? '1' : '0';
+      setDrivingControlsVisible(true);
       hudModeLabel.textContent = gameMode === 'race' ? 'WYŚCIG (6 DZIELNIC)' : 'JAZDA SWOBODNA';
       updateMissionHUD();
       showPopup(`1/6 • ${DISTRICTS[0].name}`, 'text-cyan-300', true);
@@ -1289,17 +1362,23 @@
 
     function togglePause() {
       if (gameState === 'playing') {
+        clearDrivingInputs();
+        setDrivingControlsVisible(false);
         gameState = 'paused';
         pauseScreen.classList.remove('hidden');
         pauseScreen.classList.add('flex');
       } else if (gameState === 'paused') {
         gameState = 'playing';
+        setDrivingControlsVisible(true);
+        resumeDrivingAudio();
         pauseScreen.classList.add('hidden');
         pauseScreen.classList.remove('flex');
       }
     }
 
     function finishRace() {
+      clearDrivingInputs();
+      setDrivingControlsVisible(false);
       gameState = 'finished';
       document.getElementById('fin-time').textContent = formatTime(player.elapsedTime);
       document.getElementById('fin-speed').textContent = `${Math.round(player.maxSpeedKmh)} KM/H`;
@@ -1340,23 +1419,96 @@
       renderMissionsModal();
     });
     document.getElementById('btn-menu-pause').addEventListener('click', () => {
+      clearDrivingInputs();
       gameState = 'title';
       pauseScreen.classList.add('hidden');
       pauseScreen.classList.remove('flex');
       titleScreen.classList.remove('hidden');
       hud.classList.add('opacity-0');
-      touchControls.classList.add('opacity-0');
+      hud.style.opacity = '0';
+      setDrivingControlsVisible(false);
     });
 
+    // Każdy fizyczny klawisz i palec ma oddzielny stan.
+    // Zwolnienie jednego źródła nie przerywa działania drugiego.
+    const actionSources = Object.fromEntries(Object.keys(keys).map(action => [action, new Set()]));
+    const pointerBindings = new Map();
+    const actionButtons = new Map();
+    const keyboardActions = {
+      KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
+      KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
+      ShiftLeft: 'shift', ShiftRight: 'shift', Shift: 'shift', Space: 'space'
+    };
+    let autoGas = false;
+    const autoGasButton = document.getElementById('btn-auto-gas');
+
+    function syncDrivingAction(action) {
+      keys[action] = actionSources[action].size > 0 || (action === 'up' && autoGas);
+      const button = actionButtons.get(action);
+      if (button) button.classList.toggle('active', keys[action]);
+    }
+
+    function setDrivingSource(action, source, pressed) {
+      if (pressed) actionSources[action].add(source);
+      else actionSources[action].delete(source);
+      syncDrivingAction(action);
+    }
+
+    function setAutoGas(enabled) {
+      autoGas = enabled;
+      autoGasButton.setAttribute('aria-pressed', String(enabled));
+      autoGasButton.textContent = enabled ? 'AUTO ✓' : 'AUTO';
+      syncDrivingAction('up');
+    }
+
+    function releaseDrivingPointer(pointerId) {
+      const binding = pointerBindings.get(pointerId);
+      if (!binding) return;
+      pointerBindings.delete(pointerId);
+      setDrivingSource(binding.action, 'pointer:' + pointerId, false);
+      try {
+        if (binding.button.hasPointerCapture(pointerId)) binding.button.releasePointerCapture(pointerId);
+      } catch (_) {}
+    }
+
+    function clearDrivingInputs() {
+      for (const id of [...pointerBindings.keys()]) releaseDrivingPointer(id);
+      Object.values(actionSources).forEach(sources => sources.clear());
+      setAutoGas(false);
+      Object.keys(keys).forEach(syncDrivingAction);
+    }
+
+    function setDrivingControlsVisible(visible) {
+      touchControls.classList.toggle('is-playing', visible);
+      document.body.classList.toggle('is-driving', visible);
+    }
+
+    function resumeDrivingAudio() {
+      // Awaria lub blokada Web Audio nie może zatrzymać sterowania.
+      try {
+        sound.init();
+        sound.resume();
+      } catch (_) {}
+    }
+
+    function getControlCode(event) {
+      if (event.code && event.code !== 'Unidentified') return event.code;
+      if (event.key === ' ' || event.key === 'Spacebar') return 'Space';
+      if (/^[a-z]$/i.test(event.key || '')) return 'Key' + event.key.toUpperCase();
+      return event.key;
+    }
+
     window.addEventListener('keydown', (e) => {
-      const code = e.code;
-      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code)) e.preventDefault();
-      if (code === 'KeyW' || code === 'ArrowUp') keys.up = true;
-      if (code === 'KeyS' || code === 'ArrowDown') keys.down = true;
-      if (code === 'KeyA' || code === 'ArrowLeft') keys.left = true;
-      if (code === 'KeyD' || code === 'ArrowRight') keys.right = true;
-      if (code === 'ShiftLeft' || code === 'ShiftRight') keys.shift = true;
-      if (code === 'Space') keys.space = true;
+      const code = getControlCode(e);
+      const action = keyboardActions[code];
+      if (action) {
+        if (gameState === 'playing') {
+          e.preventDefault();
+          setDrivingSource(action, 'key:' + code, true);
+        }
+        return;
+      }
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (code === 'KeyC' && gameState === 'playing') cameraMode = (cameraMode + 1) % 3;
       if (code === 'KeyH') {
@@ -1374,32 +1526,53 @@
     });
 
     window.addEventListener('keyup', (e) => {
-      const code = e.code;
-      if (code === 'KeyW' || code === 'ArrowUp') keys.up = false;
-      if (code === 'KeyS' || code === 'ArrowDown') keys.down = false;
-      if (code === 'KeyA' || code === 'ArrowLeft') keys.left = false;
-      if (code === 'KeyD' || code === 'ArrowRight') keys.right = false;
-      if (code === 'ShiftLeft' || code === 'ShiftRight') keys.shift = false;
-      if (code === 'Space') keys.space = false;
+      const code = getControlCode(e);
+      const action = keyboardActions[code];
+      if (!action) return;
+      if (gameState === 'playing') e.preventDefault();
+      setDrivingSource(action, 'key:' + code, false);
     });
 
-    // Touch controls binding
-    function bindTouchBtn(id, keyName) {
-      const btn = document.getElementById(id);
-      if (!btn) return;
-      const on = (e) => { e.preventDefault(); keys[keyName] = true; btn.classList.add('active'); sound.init(); sound.resume(); };
-      const off = (e) => { e.preventDefault(); keys[keyName] = false; btn.classList.remove('active'); };
-      btn.addEventListener('pointerdown', on);
-      btn.addEventListener('pointerup', off);
-      btn.addEventListener('pointerleave', off);
-      btn.addEventListener('pointercancel', off);
+    function bindTouchBtn(id, action) {
+      const button = document.getElementById(id);
+      actionButtons.set(action, button);
+      button.addEventListener('pointerdown', (e) => {
+        if (gameState !== 'playing' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        e.preventDefault();
+        releaseDrivingPointer(e.pointerId);
+        pointerBindings.set(e.pointerId, { action, button });
+        setDrivingSource(action, 'pointer:' + e.pointerId, true);
+        try { button.setPointerCapture(e.pointerId); } catch (_) {}
+        resumeDrivingAudio();
+      });
+      // Capture trzyma przycisk także po ześlizgnięciu palca poza jego obszar.
+      button.addEventListener('lostpointercapture', (e) => releaseDrivingPointer(e.pointerId));
+      button.addEventListener('contextmenu', (e) => e.preventDefault());
     }
+
     bindTouchBtn('btn-left', 'left');
     bindTouchBtn('btn-right', 'right');
     bindTouchBtn('btn-gas', 'up');
     bindTouchBtn('btn-brake', 'down');
     bindTouchBtn('btn-drift', 'space');
     bindTouchBtn('btn-boost', 'shift');
+    window.addEventListener('pointerup', (e) => releaseDrivingPointer(e.pointerId), true);
+    window.addEventListener('pointercancel', (e) => releaseDrivingPointer(e.pointerId), true);
+
+    autoGasButton.addEventListener('click', () => {
+      if (gameState === 'playing') setAutoGas(!autoGas);
+    });
+    document.getElementById('btn-pause-touch').addEventListener('click', togglePause);
+
+    function suspendDriving() {
+      clearDrivingInputs();
+      if (gameState === 'playing') togglePause();
+    }
+    window.addEventListener('blur', suspendDriving);
+    window.addEventListener('pagehide', suspendDriving);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) suspendDriving();
+    });
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -1440,7 +1613,7 @@
       player.elapsedTime += dt;
 
       // Boost
-      player.isBoosting = keys.shift && player.boost > 2 && keys.up;
+      player.isBoosting = keys.shift && player.boost > 2 && keys.up && !keys.down;
       if (player.isBoosting) {
         player.boost = Math.max(0, player.boost - 34 * dt);
       } else {
@@ -1449,11 +1622,12 @@
 
       // Przyspieszanie i hamowanie
       const targetMax = player.isBoosting ? player.maxBoostSpeed : player.maxBaseSpeed;
-      if (keys.up) {
+      if (keys.down) {
+        // Hamulec ma pierwszeństwo, także przy włączonym AUTO.
+        player.speed = Math.max(0, player.speed - 56 * dt);
+      } else if (keys.up) {
         const accel = player.isBoosting ? 64 : 38;
         player.speed = Math.min(targetMax, player.speed + accel * dt);
-      } else if (keys.down) {
-        player.speed = Math.max(-18, player.speed - 56 * dt);
       } else {
         player.speed *= Math.pow(0.45, dt);
         if (Math.abs(player.speed) < 0.5) player.speed = 0;
@@ -1479,7 +1653,7 @@
       }
 
       const steerRate = player.isDrifting ? 19.5 : 13.5;
-      const speedFactor = Math.min(Math.abs(player.speed) / 30, 1);
+      const speedFactor = Math.min(Math.abs(player.speed) / 18, 1);
       player.x += steerInput * steerRate * speedFactor * dt;
       player.x = THREE.MathUtils.clamp(player.x, -ROAD_WIDTH / 2 + 1.4, ROAD_WIDTH / 2 - 1.4);
 
@@ -1668,4 +1842,3 @@
   </script>
 </body>
 </html>
-```
