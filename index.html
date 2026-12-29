@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gry Na Kibelek 🎄 – Christmas Edition | Darmowe gry w przeglądarce</title>
-    <meta name="description" content="Darmowe gry przeglądarkowe 2D i 3D na telefon Android, iOS oraz komputer bez instalowania i bez reklam. Świąteczna Edycja Gry Na Kibelek!">
-    <meta name="theme-color" content="#0b1814">
+    <title>Gry Na Kibelek 🎆 – Sylwester 2026/2027 | Darmowe gry w przeglądarce</title>
+    <meta name="description" content="Darmowe gry przeglądarkowe 2D i 3D na telefon Android, iOS oraz komputer bez instalowania i bez reklam. Sylwestrowa edycja Gry Na Kibelek 2026/2027!">
+    <meta name="theme-color" content="#11142c">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Gry Na Kibelek">
     <link rel="manifest" href="manifest.json">
-    <meta property="og:title" content="Gry Na Kibelek 🎄 – Christmas Edition">
+    <meta property="og:title" content="Gry Na Kibelek 🎆 – Sylwester 2026/2027">
     <meta property="og:description" content="18 darmowych gier 2D i 3D gotowych do odpalenia w przeglądarce w 2 sekundy. Zero reklam, zero instalacji!">
     <meta property="og:type" content="website">
     <style>
@@ -2203,6 +2203,52 @@
                 display: none !important;
             }
         }
+
+        /* Sylwester 2026/2027 — istniejący przełącznik sezonowy */
+        body.xmas-mode:not(.light-theme) {
+            --bg-app: #0d1023; --bg-sidebar: #11152d; --bg-surface: #1a1e39;
+            --bg-surface-hover: #252847; --bg-input: #13172f;
+            --border-subtle: #353b60; --border-strong: #d6aa59;
+            --accent-primary: #7550d6; --accent-primary-hover: #6340bd;
+            --accent-soft: rgba(139,92,246,.20); --accent-text: #f9d783;
+            --neon-cyan: #e0b7ff;
+        }
+        body.xmas-mode.light-theme {
+            --bg-app: #f6f4fb; --bg-sidebar: #fff; --bg-surface: #fff;
+            --bg-surface-hover: #f2edfc; --border-subtle: #d7cdef;
+            --border-strong: #8b5a28; --accent-primary: #6841c6;
+            --accent-primary-hover: #5731b0; --accent-soft: #ede5fc;
+            --accent-text: #6841c6; --neon-cyan: #6d28d9;
+        }
+        body.xmas-mode .daily-card { background: linear-gradient(135deg,#171d3d,#30204c); }
+        body.xmas-mode.light-theme .daily-card { background:linear-gradient(135deg,#fff,#f2edfc);border-color:#8b5a28; }
+        body.xmas-mode .daily-progress-fill:not(.is-done) { background:linear-gradient(90deg,#a78bfa,#fbbf24); }
+        body.xmas-mode .brand-logo-icon { background: linear-gradient(135deg,#6841c6,#a855f7); }
+        body.xmas-mode.light-theme .brand-logo-text span { color:#6841c6; }
+        .xmas-toggle-side-btn { background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(251,191,36,.16)); }
+        .xmas-bulb { width:8px;height:8px;border-radius:50%;animation-duration:4s; }
+        .xmas-bulb::before,.xmas-lights-wire::before { content:none; }
+        .xmas-bulb:nth-child(4n+1) { background:#a78bfa;box-shadow:0 2px 8px #a78bfa; }
+        .xmas-bulb:nth-child(4n+3) { background:#f472b6;box-shadow:0 2px 8px #f472b6; }
+        .xmas-corner-tree { filter:drop-shadow(0 6px 12px rgba(251,191,36,.35)); }
+        body.xmas-mode .card-cover::before { content:"✦";color:#f9d783; }
+        .xmas-event-banner {
+            background:radial-gradient(ellipse at 87% 0%,rgba(251,191,36,.17),transparent 50%),linear-gradient(135deg,#151d42,#33205b 62%,#252044);
+            box-shadow:0 8px 24px rgba(92,62,170,.24);
+        }
+        .xmas-countdown-timer { font-variant-numeric:tabular-nums; }
+        .xmas-game-of-day-box { background:rgba(10,13,35,.48); }
+        .xmas-gotd-play { background:#6841c6;border-color:#a78bfa; }
+        .xmas-welcome-backdrop { background:rgba(9,10,26,.84); }
+        .xmas-welcome-card { background:radial-gradient(ellipse at top,#382663,#151a38 54%,#101127); }
+        .xmas-stage-scene { background:rgba(9,12,37,.48);padding:16px 10px; }
+        .newyear-stage { display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center; }
+        .newyear-stage-year { font-size:clamp(2.8rem,12vw,4.6rem);font-weight:950;line-height:1;letter-spacing:-.06em;color:#f9d783;text-shadow:0 0 24px rgba(251,191,36,.28); }
+        .newyear-stage-confetti { font-size:1.55rem;letter-spacing:.28em;color:#e0b7ff; }
+        .xmas-popup-top-controls { justify-content:flex-end; }
+        .xmas-start-play-btn {background:linear-gradient(135deg,#8055db,#5731b0);box-shadow:0 8px 24px rgba(104,65,198,.42);}
+        @media (prefers-reduced-motion: reduce) { body.xmas-mode .xmas-sleigh-runner.fly { display:none; } }
+
     </style>
 </head>
 <body class="xmas-mode">
@@ -2219,11 +2265,11 @@
     </div>
 
     <div id="xmasSleighRunner" class="xmas-sleigh-runner" aria-hidden="true">
-        <span>🦌🦌🛷🎅</span>
-        <span class="xmas-sleigh-trail">HO HO HO!</span>
+        <span>🎆 ✨ 🎇</span>
+        <span class="xmas-sleigh-trail">Szczęśliwego 2027!</span>
     </div>
 
-    <div class="xmas-corner-tree" aria-hidden="true" title="Wesołych Świąt!">🎄</div>
+    <div class="xmas-corner-tree" aria-hidden="true" title="Szczęśliwego Nowego Roku!">🎆</div>
 
     <div id="xpFloatToast" class="xp-float-toast" role="status" aria-live="polite"></div>
 
@@ -2233,42 +2279,19 @@
             <div class="xmas-popup-snow-layer"></div>
 
             <div class="xmas-popup-top-controls">
-                <button type="button" id="xmasSoundToggleBtn" class="xmas-sound-btn" onclick="toggleXmasMusic()">🔊 Włącz kolędę</button>
                 <button type="button" class="xmas-popup-close-x" aria-label="Zamknij" onclick="closeXmasWelcome()">✕</button>
             </div>
 
-            <div class="xmas-stage-scene">
-                <!-- Animowana choinka SVG -->
-                <svg class="xmas-tree-svg" viewBox="0 0 120 135" aria-hidden="true">
-                    <rect x="52" y="108" width="16" height="20" rx="3" fill="#78350f"/>
-                    <polygon points="60,22 22,64 98,64" fill="#15803d"/>
-                    <polygon points="60,42 16,88 104,88" fill="#166534"/>
-                    <polygon points="60,64 10,112 110,112" fill="#14532d"/>
-                    <polygon class="tree-star-spin" points="60,4 64,13 74,14 66,20 69,30 60,24 51,30 54,20 46,14 56,13" fill="#fbbf24"/>
-                    <circle class="tree-light-dot" cx="48" cy="52" r="4" fill="#ef4444"/>
-                    <circle class="tree-light-dot" cx="72" cy="54" r="4" fill="#fbbf24"/>
-                    <circle class="tree-light-dot" cx="38" cy="76" r="4.5" fill="#38bdf8"/>
-                    <circle class="tree-light-dot" cx="62" cy="74" r="4.5" fill="#ef4444"/>
-                    <circle class="tree-light-dot" cx="84" cy="78" r="4.5" fill="#fbbf24"/>
-                    <circle class="tree-light-dot" cx="30" cy="100" r="5" fill="#fbbf24"/>
-                    <circle class="tree-light-dot" cx="54" cy="98" r="5" fill="#38bdf8"/>
-                    <circle class="tree-light-dot" cx="78" cy="101" r="5" fill="#ef4444"/>
-                    <circle class="tree-light-dot" cx="94" cy="102" r="4" fill="#4ade80"/>
-                </svg>
-
-                <!-- Machający Święty Mikołaj + Prezenty -->
-                <div class="santa-character-box">
-                    <div class="santa-figure">
-                        🎅<span class="santa-waving-hand">👋</span>
-                    </div>
-                    <div class="xmas-gifts-row">
-                        <span>🎁</span><span>🎀</span><span>🎁</span>
-                    </div>
+            <div class="xmas-stage-scene" aria-hidden="true">
+                <div class="newyear-stage">
+                    <div class="newyear-stage-confetti">✦ 🎆 ✧ 🎇 ✦</div>
+                    <div class="newyear-stage-year">2027</div>
+                    <div class="newyear-stage-confetti">✧ ✦ ✧</div>
                 </div>
             </div>
 
-            <h2 id="xmasWelcomeTitle" class="xmas-welcome-title">HO HO HO! Witaj w Gry Na Kibelek – Świąteczna Edycja!</h2>
-            <p class="xmas-welcome-sub">Mikołaj przyniósł Ci trochę rozrywki!</p>
+            <h2 id="xmasWelcomeTitle" class="xmas-welcome-title">Witaj w Gry Na Kibelek – Sylwester 2026/2027!</h2>
+            <p class="xmas-welcome-sub">Nowy rok, nowe rekordy! Zagraj w ulubioną grę i odbierz dzisiejszy bonus.</p>
 
             <button type="button" class="xmas-start-play-btn" onclick="startXmasFun()">🎮 ZACZYNAMY ZABAWĘ!</button>
         </div>
@@ -2278,14 +2301,14 @@
     <div id="xmasSurpriseModal" class="gnk-modal-backdrop" onclick="if(event.target === this) closeXmasSurpriseModal()">
         <div class="gnk-modal-card" style="border: 2px solid #fbbf24;">
             <div class="gnk-modal-header">
-                <h3 id="xmasSurpriseTitle">🎁 Świąteczny Prezent!</h3>
+                <h3 id="xmasSurpriseTitle">🎁 Sylwestrowy bonus!</h3>
                 <button type="button" class="gnk-close-btn" onclick="closeXmasSurpriseModal()">✕</button>
             </div>
             <div class="gnk-modal-body" style="text-align:center; padding: 18px 16px;">
                 <div id="xmasSurpriseEmoji" style="font-size:3.4rem; margin-bottom:6px;">🎁</div>
-                <h4 id="xmasSurpriseHeading" style="font-size:1.05rem; font-weight:900; color:#fbbf24; margin-bottom:6px;">Niespodzianka od Mikołaja!</h4>
+                <h4 id="xmasSurpriseHeading" style="font-size:1.05rem; font-weight:900; color:#fbbf24; margin-bottom:6px;">Sylwestrowa niespodzianka!</h4>
                 <p id="xmasSurpriseDesc" style="font-size:0.86rem; color:var(--text-desc); line-height:1.45; margin-bottom:14px;"></p>
-                <button type="button" class="comment-submit-btn" style="width:100%; padding:11px;" onclick="closeXmasSurpriseModal()">🎄 Super, wracam do gry!</button>
+                <button type="button" class="comment-submit-btn" style="width:100%; padding:11px;" onclick="closeXmasSurpriseModal()">🎆 Super, wracam do gry!</button>
             </div>
         </div>
     </div>
@@ -2332,11 +2355,11 @@
                 </div>
                 <div class="gnk-news-item">
                     <div class="gnk-news-meta">
-                        <span class="gnk-tag gnk-tag-new">CHRISTMAS EDITION</span>
+                        <span class="gnk-tag gnk-tag-new">SYLWESTER 2026/2027</span>
                         <span class="gnk-date">Grudzień 2026</span>
                     </div>
-                    <h4>🎄 Świąteczny Event na Gry Na Kibelek!</h4>
-                    <p>Odbieraj codzienne prezenty, odliczaj dni do Wigilii, szukaj ukrytego bałwanka i zdobywaj świąteczną odznakę!</p>
+                    <h4>🎆 Sylwester na Gry Na Kibelek!</h4>
+                    <p>Odliczaj czas do 2027 roku, odbieraj codzienne bonusy i szukaj ukrytej gwiazdki!</p>
                 </div>
                 <div class="gnk-news-item">
                     <div class="gnk-news-meta">
@@ -2359,11 +2382,11 @@
                 <a href="index.html" class="brand-logo">
                     <div class="brand-logo-icon">
                         🚽
-                        <span class="logo-santa-hat">🎅</span>
+                        <span class="logo-santa-hat">✨</span>
                     </div>
                     <div class="brand-logo-text">
                         <strong>GryNaKibelek</strong>
-                        <span id="brandSubLabel">🎄 Christmas Edition</span>
+                        <span id="brandSubLabel">🎆 Sylwester 2026/2027</span>
                     </div>
                 </a>
 
@@ -2404,7 +2427,7 @@
             <div>
                 <div class="nav-group-label">Klimat i Wygląd</div>
                 <button type="button" class="xmas-toggle-side-btn" id="xmasToggleSideBtn" onclick="toggleXmasMode()">
-                    🎄 Wyłącz świąteczny klimat
+                    🎆 Wyłącz sylwestrowy klimat
                 </button>
                 <div class="theme-segmented">
                     <button type="button" class="theme-seg-btn" id="btnLightSeg" onclick="setThemeMode('light')">☀️ Jasny</button>
@@ -2418,9 +2441,9 @@
              ========================================================= -->
         <div class="main-workspace">
             <div class="mobile-brand-row">
-                <div class="mobile-brand-title"><span id="mobileLogoIcon">🎄</span><span>Gry Na Kibelek</span></div>
+                <div class="mobile-brand-title"><span id="mobileLogoIcon">🎆</span><span>Gry Na Kibelek</span></div>
                 <div style="display:flex; gap:5px;">
-                    <button type="button" class="top-icon-btn" id="xmasToggleMobileBtn" onclick="toggleXmasMode()">🎄 Wyłącz święta</button>
+                    <button type="button" class="top-icon-btn" id="xmasToggleMobileBtn" onclick="toggleXmasMode()">🎆 Wyłącz Sylwestra</button>
                     <button type="button" class="top-icon-btn" id="mobileThemeBtn" onclick="toggleTheme()">☀️</button>
                 </div>
             </div>
@@ -2444,19 +2467,19 @@
             </div>
 
             <!-- ŚWIĄTECZNY BANER EVENTOWY -->
-            <section class="xmas-event-banner" aria-label="Wydarzenie świąteczne">
+            <section class="xmas-event-banner" aria-label="Wydarzenie sylwestrowe">
                 <div class="xmas-banner-grid">
                     <div class="xmas-countdown-box">
-                        <span class="xmas-event-tag">🎄 CHRISTMAS EDITION 2026</span>
-                        <div class="xmas-countdown-title" id="xmasCountdownHeading">🎅 Do Wigilii pozostało: ...</div>
-                        <div class="xmas-countdown-timer" id="xmasCountdownSub">Odbierz codzienny prezent od Mikołaja i zagraj w Świąteczną Grę Dnia!</div>
+                        <span class="xmas-event-tag">🎆 SYLWESTER 2026/2027</span>
+                        <div class="xmas-countdown-title" id="xmasCountdownHeading">🎆 Do 2027 pozostało: …</div>
+                        <div class="xmas-countdown-timer" id="xmasCountdownSub">Odbierz dzisiejszy bonus i zagraj w Grę Dnia!</div>
                     </div>
 
                     <div class="xmas-game-of-day-box">
                         <div class="xmas-gotd-info">
                             <span style="font-size:1.7rem;" id="xmasGotdIcon">🎈</span>
                             <div style="min-width:0;">
-                                <div class="xmas-gotd-lbl">⭐ Świąteczna Gra Dnia</div>
+                                <div class="xmas-gotd-lbl">⭐ Sylwestrowa Gra Dnia</div>
                                 <div class="xmas-gotd-name" id="xmasGotdTitle">Balloon Shooter</div>
                             </div>
                         </div>
@@ -3105,7 +3128,7 @@
                 </p>
                 <p>
                     Stworzone z myślą o relaksie
-                    <button type="button" class="hidden-snowman-btn" title="Znalazłeś ukrytego bałwanka! Kliknij!" onclick="triggerHiddenSnowman()">⛄</button>
+                    <button type="button" class="hidden-snowman-btn" title="Znalazłeś ukrytą gwiazdkę! Kliknij!" onclick="triggerHiddenSnowman()">🌟</button>
                 </p>
             </footer>
         </div>
@@ -3684,7 +3707,7 @@
             { id: 'challenge_master', icon: '🥇', name: 'Mistrz wyzwań', reqText: 'Ukończ 7 wyzwań', check: (st) => st.completedCount >= 7 },
             { id: 'win_streak_3', icon: '🔥', name: 'Seria zwycięstw', reqText: '3 kolejne dni z rzędu', check: (st) => st.bestStreak >= 3 },
             { id: 'portal_legend', icon: '👑', name: 'Legenda portalu', reqText: 'Ukończ 30 wyzwań', check: (st) => st.completedCount >= 30 },
-            { id: 'xmas_santa_helper', icon: '🎅', name: 'Pomocnik Mikołaja', reqText: 'Odbierz prezent lub bałwanka', check: (st) => Boolean(st.xmasBadgeUnlocked) }
+            { id: 'xmas_santa_helper', icon: '🌟', name: 'Gwiazda sezonu', reqText: 'Odbierz prezent lub gwiazdkę', check: (st) => Boolean(st.xmasBadgeUnlocked) }
         ];
 
         const DAILY_CHALLENGE_POOL = [
@@ -3909,7 +3932,7 @@
             const dateInfo = getWarsawDateInfo();
             const challenge = getTodaysChallenge(dateInfo);
             const meta = getGameMeta(challenge.gameId);
-            const text = `🎯 Ukończyłem Wyzwanie Dnia na GryNaKibelek.pl!\nGra: ${meta ? meta.title : ''}\nNagroda: +${challenge.xp} XP 🎄🔥\nSprawdź: https://grynakibelek.pl/`;
+            const text = `🎯 Ukończyłem Wyzwanie Dnia na GryNaKibelek.pl!\nGra: ${meta ? meta.title : ''}\nNagroda: +${challenge.xp} XP 🎆🔥\nSprawdź: https://grynakibelek.pl/`;
             try {
                 await navigator.clipboard.writeText(text);
                 showXpToast('📋 Skopiowano wynik wyzwania do schowka!');
@@ -4225,7 +4248,7 @@
         // 8. CHRISTMAS EDITION (POPUP, ŚNIEG CANVAS, AUDIO, PREZENT, BAŁWAN)
         // =========================================================
         const XMAS_MODE_KEY = 'gnk_xmas_mode_enabled_v1';
-        const XMAS_POPUP_SEEN_DATE_KEY = 'gnk_xmas_popup_seen_date_v1';
+        const XMAS_POPUP_SEEN_DATE_KEY = 'gnk_newyear_popup_seen_date_v1';
         const XMAS_GIFT_DATE_KEY = 'gnk_xmas_gift_date_v1';
         const XMAS_SNOWMAN_FOUND_KEY = 'gnk_xmas_snowman_found_v1';
 
@@ -4243,100 +4266,88 @@
             const mobIcon = document.getElementById('mobileLogoIcon');
 
             if (sideBtn) {
-                sideBtn.textContent = xmasEnabled ? '🎄 Wyłącz świąteczny klimat' : '🎄 Włącz świąteczny klimat';
+                sideBtn.textContent = xmasEnabled ? '🎆 Wyłącz sylwestrowy klimat' : '🎆 Włącz sylwestrowy klimat';
             }
             if (mobBtn) {
-                mobBtn.textContent = xmasEnabled ? '🎄 Wyłącz święta' : '🎄 Włącz święta';
+                mobBtn.textContent = xmasEnabled ? '🎆 Wyłącz Sylwestra' : '🎆 Włącz Sylwestra';
             }
             if (brandSub) {
-                brandSub.textContent = xmasEnabled ? '🎄 Christmas Edition' : 'Launcher 2D & 3D';
+                brandSub.textContent = xmasEnabled ? '🎆 Sylwester 2026/2027' : 'Launcher 2D & 3D';
             }
             if (mobIcon) {
-                mobIcon.textContent = xmasEnabled ? '🎄' : '🚽';
+                mobIcon.textContent = xmasEnabled ? '🎆' : '🚽';
             }
 
             if (xmasEnabled) {
                 startSnowCanvas();
             } else {
                 stopSnowCanvas();
-                stopXmasMusic();
-            }
+                }
         }
 
         function toggleXmasMode() {
             xmasEnabled = !xmasEnabled;
             try { localStorage.setItem(XMAS_MODE_KEY, xmasEnabled ? '1' : '0'); } catch (e) {}
             applyXmasModeUI();
-            showXpToast(xmasEnabled ? '🎄 Włączono świąteczny klimat!' : '✨ Przywrócono standardowy wygląd.');
+            showXpToast(xmasEnabled ? '🎆 Włączono sylwestrowy klimat!' : '✨ Przywrócono standardowy wygląd.');
         }
 
-        // --- ŚNIEG NA CANVAS ---
+        // --- DELIKATNE FAJERWERKI NA CANVAS ---
         let snowAnimFrame = null;
-        let snowflakes = [];
-
+        let fireworks = [];
+        let fireworksCanvas = null;
+        function resizeFireworks() {
+            if (!fireworksCanvas) return;
+            fireworksCanvas.width = window.innerWidth;
+            fireworksCanvas.height = window.innerHeight;
+        }
         function startSnowCanvas() {
-            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (prefersReduced) return;
-
+            stopSnowCanvas();
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const canvas = document.getElementById('xmasSnowCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-
-            function resizeSnow() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            }
-            resizeSnow();
-            window.removeEventListener('resize', resizeSnow);
-            window.addEventListener('resize', resizeSnow);
-
-            const count = window.innerWidth < 768 ? 38 : 65;
-            snowflakes = Array.from({ length: count }, () => ({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                r: Math.random() * 2.4 + 1.1,
-                speedY: Math.random() * 0.85 + 0.45,
-                driftX: (Math.random() - 0.5) * 0.45,
-                alpha: Math.random() * 0.55 + 0.35
-            }));
-
-            if (snowAnimFrame) cancelAnimationFrame(snowAnimFrame);
-
-            function drawSnow() {
+            if (!ctx) return;
+            fireworksCanvas = canvas;
+            resizeFireworks();
+            window.addEventListener('resize', resizeFireworks);
+            let lastBurst = 0;
+            const colors = ['#f9d783', '#a78bfa', '#f472b6', '#93c5fd'];
+            function draw(now) {
                 if (!xmasEnabled) return;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                for (let i = 0; i < snowflakes.length; i++) {
-                    const f = snowflakes[i];
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-                    ctx.fill();
-
-                    f.y += f.speedY;
-                    f.x += f.driftX;
-
-                    if (f.y > canvas.height + 5) {
-                        f.y = -5;
-                        f.x = Math.random() * canvas.width;
+                if (!document.hidden && now - lastBurst > 2400) {
+                    const x = canvas.width * (.12 + Math.random() * .76);
+                    const y = Math.max(50, canvas.height * (.10 + Math.random() * .34));
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const count = canvas.width < 768 ? 12 : 20;
+                    for (let i = 0; i < count; i++) {
+                        const angle = 2 * Math.PI * i / count;
+                        const speed = 0.6 + Math.random() * 1.7;
+                        fireworks.push({ x, y, vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed, color, life:1 });
                     }
-                    if (f.x > canvas.width + 5) f.x = -5;
-                    if (f.x < -5) f.x = canvas.width + 5;
+                    lastBurst = now;
                 }
-                snowAnimFrame = requestAnimationFrame(drawSnow);
+                fireworks = fireworks.filter(p => p.life > 0);
+                for (const p of fireworks) {
+                    p.x += p.vx; p.y += p.vy; p.vy += .012; p.life -= .012;
+                    ctx.globalAlpha = Math.max(0, p.life) * .66;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 1.7, 0, Math.PI*2); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                snowAnimFrame = requestAnimationFrame(draw);
             }
-            drawSnow();
+            snowAnimFrame = requestAnimationFrame(draw);
         }
-
         function stopSnowCanvas() {
-            if (snowAnimFrame) {
-                cancelAnimationFrame(snowAnimFrame);
-                snowAnimFrame = null;
-            }
+            if (snowAnimFrame !== null) cancelAnimationFrame(snowAnimFrame);
+            snowAnimFrame = null;
+            window.removeEventListener('resize', resizeFireworks);
+            fireworks = [];
             const canvas = document.getElementById('xmasSnowCanvas');
-            if (canvas) {
-                const ctx = canvas.getContext('2d');
-                if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-            }
+            if (canvas) { const ctx = canvas.getContext('2d'); if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); }
+            fireworksCanvas = null;
         }
 
         // --- PRZELOT SAŃ MIKOŁAJA CO ~38 SEKUND ---
@@ -4352,65 +4363,6 @@
             runner.classList.add('fly');
         }
         setInterval(triggerSleighPass, 38000);
-
-        // --- WEB AUDIO API: SUBTELNA MELODIA ŚWIĄTECZNA PO KLIKNIĘCIU ---
-        let xmasAudioCtx = null;
-        let xmasMusicTimer = null;
-        let xmasMusicPlaying = false;
-
-        function playJingleNote(freq, duration) {
-            if (!xmasAudioCtx) return;
-            const osc = xmasAudioCtx.createOscillator();
-            const gain = xmasAudioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, xmasAudioCtx.currentTime);
-            gain.gain.setValueAtTime(0.035, xmasAudioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, xmasAudioCtx.currentTime + duration);
-            osc.connect(gain);
-            gain.connect(xmasAudioCtx.destination);
-            osc.start();
-            osc.stop(xmasAudioCtx.currentTime + duration);
-        }
-
-        function toggleXmasMusic() {
-            const btn = document.getElementById('xmasSoundToggleBtn');
-            if (xmasMusicPlaying) {
-                stopXmasMusic();
-                if (btn) btn.textContent = '🔇 Dźwięk wyciszony';
-                return;
-            }
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!xmasAudioCtx) xmasAudioCtx = new AudioCtx();
-                if (xmasAudioCtx.state === 'suspended') xmasAudioCtx.resume();
-
-                const melody = [
-                    [659.25, 0.28], [659.25, 0.28], [659.25, 0.55],
-                    [659.25, 0.28], [659.25, 0.28], [659.25, 0.55],
-                    [659.25, 0.28], [783.99, 0.28], [523.25, 0.35], [587.33, 0.25], [659.25, 0.75]
-                ];
-                let step = 0;
-                xmasMusicPlaying = true;
-                if (btn) btn.textContent = '🔊 Kolęda gra (wycisz)';
-
-                function nextTone() {
-                    if (!xmasMusicPlaying) return;
-                    const [freq, dur] = melody[step % melody.length];
-                    playJingleNote(freq, dur);
-                    step++;
-                    xmasMusicTimer = setTimeout(nextTone, dur * 1050);
-                }
-                nextTone();
-            } catch (e) {}
-        }
-
-        function stopXmasMusic() {
-            xmasMusicPlaying = false;
-            if (xmasMusicTimer) {
-                clearTimeout(xmasMusicTimer);
-                xmasMusicTimer = null;
-            }
-        }
 
         // --- POPUP POWITALNY RAZ DZIENNIE ---
         function checkAndOpenXmasWelcome() {
@@ -4428,7 +4380,6 @@
         function closeXmasWelcome() {
             const modal = document.getElementById('xmasWelcomeModal');
             if (modal) modal.classList.remove('open');
-            stopXmasMusic();
             const dateInfo = getWarsawDateInfo();
             try { localStorage.setItem(XMAS_POPUP_SEEN_DATE_KEY, dateInfo.dateKey); } catch (e) {}
             setTimeout(triggerSleighPass, 1400);
@@ -4436,33 +4387,33 @@
 
         function startXmasFun() {
             closeXmasWelcome();
-            showXpToast('🎅 Wesołych Świąt! Wybierz grę lub odbierz prezent!');
+            showXpToast('🎆 Szczęśliwego Nowego Roku! Wybierz grę lub odbierz bonus!');
         }
 
         // --- LICZNIK DNI DO WIGILII + ŚWIĄTECZNA GRA DNIA ---
         const XMAS_GOTD_IDS = ['gra18', 'gra13', 'gra17', 'gra11', 'gra15', 'gra12', 'gra16', 'gra6', 'gra14'];
 
-        function updateXmasEventBanner() {
-            const dateInfo = getWarsawDateInfo();
-            let targetYear = dateInfo.year;
-            if (dateInfo.month === 12 && dateInfo.day > 24) {
-                targetYear += 1;
-            }
-            const wigiliaEpoch = Math.floor(Date.UTC(targetYear, 11, 24) / 86400000);
-            const daysLeft = wigiliaEpoch - dateInfo.epochDay;
-
+        // Jednoznaczna północ w Polsce (CET, UTC+01:00).
+        const NEW_YEAR_TARGET = Date.parse('2027-01-01T00:00:00+01:00');
+        function updateNewYearCountdown() {
             const heading = document.getElementById('xmasCountdownHeading');
             const sub = document.getElementById('xmasCountdownSub');
-
-            if (heading) {
-                if (daysLeft === 0) {
-                    heading.textContent = '🎄 DZIŚ JEST WIGILIA! Wesołych Świąt!';
-                } else if (daysLeft === 1) {
-                    heading.textContent = '🎅 Do Wigilii pozostał tylko 1 dzień!';
-                } else {
-                    heading.textContent = `🎅 Do Wigilii pozostało: ${daysLeft} dni!`;
-                }
+            if (!heading) return;
+            const seconds = Math.max(0, Math.ceil((NEW_YEAR_TARGET - Date.now()) / 1000));
+            if (seconds === 0) {
+                heading.textContent = '🎆 Szczęśliwego 2027 roku!';
+                if (sub) sub.textContent = 'Nowy rok, nowe rekordy. Udanej zabawy!';
+                return;
             }
+            const days = Math.floor(seconds / 86400);
+            const hh = String(Math.floor(seconds / 3600) % 24).padStart(2, '0');
+            const mm = String(Math.floor(seconds / 60) % 60).padStart(2, '0');
+            const ss = String(seconds % 60).padStart(2, '0');
+            heading.textContent = `🎆 Do 2027: ${days > 0 ? days + ' d ' : ''}${hh}:${mm}:${ss}`;
+        }
+        function updateXmasEventBanner() {
+            const dateInfo = getWarsawDateInfo();
+            updateNewYearCountdown();
 
             const gotdId = XMAS_GOTD_IDS[dateInfo.epochDay % XMAS_GOTD_IDS.length];
             const meta = getGameMeta(gotdId);
@@ -4487,9 +4438,6 @@
                 }
             } catch (e) {}
 
-            if (sub && daysLeft === 0) {
-                sub.textContent = 'Mikołaj życzy samych rekordów i zero lagów!';
-            }
         }
 
         function launchXmasGotd() {
@@ -4501,30 +4449,30 @@
         // --- PRZYCISK „🎁 ODBIERZ PREZENT” + UKRYTY BAŁWAN ---
         const XMAS_GIFTS_POOL = [
             {
-                emoji: '🎅',
-                title: 'Odznaka „Pomocnik Mikołaja” + 15 XP!',
-                desc: 'Mikołaj docenił Twój świąteczny nastrój! Odblokowałeś unikalną świąteczną odznakę w Centrum Gracza oraz bonusowe +15 XP!',
+                emoji: '🌟',
+                title: 'Odznaka „Gwiazda sezonu” + 15 XP!',
+                desc: 'Odblokowałeś sezonową odznakę w Centrum Gracza oraz bonusowe +15 XP!',
                 xp: 15,
                 unlockBadge: true
             },
             {
-                emoji: '🦌',
-                title: 'Złoty Rogacz Renifera (+20 XP)!',
-                desc: 'Rudolf podrzuca Ci +20 XP do konta gracza i życzy refleksu szybszego niż sanie nad Gdańskiem!',
+                emoji: '🎇',
+                title: 'Złota rakieta (+20 XP)!',
+                desc: 'Startujemy z +20 XP! Niech Twój refleks wystrzeli jak fajerwerk.',
                 xp: 20,
                 unlockBadge: true
             },
             {
-                emoji: '🎄',
-                title: 'Świąteczny Bonus Kibelkowy (+15 XP)!',
-                desc: '„Niech Ci nigdy nie zabraknie papieru ani dobrego Wi-Fi!” – Święty Mikołaj. Zgarniasz +15 XP!',
+                emoji: '🎆',
+                title: 'Sylwestrowy Bonus Kibelkowy (+15 XP)!',
+                desc: 'Niech Ci w 2027 nigdy nie zabraknie papieru ani dobrego Wi-Fi! Zgarniasz +15 XP!',
                 xp: 15,
                 unlockBadge: true
             },
             {
-                emoji: '🍪',
-                title: 'Piernikowe Wyzwanie Mikołaja (+15 XP)!',
-                desc: 'Zanim zjesz kolejnego piernika, spróbuj pobić swój rekord w Świątecznej Grze Dnia! Bonus +15 XP już na Twoim koncie.',
+                emoji: '✨',
+                title: 'Noworoczne wyzwanie (+15 XP)!',
+                desc: 'Spróbuj pobić swój rekord w Sylwestrowej Grze Dnia! Bonus +15 XP już na Twoim koncie.',
                 xp: 15,
                 unlockBadge: true
             }
@@ -4552,7 +4500,7 @@
                 openXmasSurpriseModal(
                     '🎁',
                     'Dzisiejszy prezent już otwarty!',
-                    'Wróć jutro po kolejną paczkę od Mikołaja — albo poszukaj ukrytego bałwanka ⛄ na stronie!'
+                    'Wróć jutro po kolejny bonus — albo poszukaj ukrytej gwiazdki 🌟 na stronie!'
                 );
                 return;
             }
@@ -4587,15 +4535,15 @@
                 saveChallengeState();
                 renderPlayerHub();
                 openXmasSurpriseModal(
-                    '⛄',
-                    'Znalazłeś ukrytego Bałwanka! (+25 XP)',
-                    'Sokole oko! Za odkrycie sekretnego bałwanka w stopce strony zgarniasz +25 XP oraz odznakę Pomocnika Mikołaja!'
+                    '🌟',
+                    'Znalazłeś ukrytą gwiazdkę! (+25 XP)',
+                    'Sokole oko! Za odkrycie sekretnej gwiazdki w stopce strony zgarniasz +25 XP oraz sezonową odznakę!'
                 );
             } else {
                 openXmasSurpriseModal(
-                    '⛄',
-                    'Bałwanek pozdrawia!',
-                    'Już wcześniej odkryłeś tę świąteczną kryjówkę i odebrałeś nagrodę (+25 XP). Wesołych Świąt!'
+                    '🌟',
+                    'Gwiazdka pozdrawia!',
+                    'Już wcześniej odkryłeś sezonową kryjówkę i odebrałeś nagrodę (+25 XP). Szczęśliwego Nowego Roku!'
                 );
             }
         }
@@ -4614,6 +4562,7 @@
         applyAllFilters();
         applyXmasModeUI();
         updateXmasEventBanner();
+        setInterval(updateNewYearCountdown, 1000);
         setTimeout(checkAndOpenXmasWelcome, 450);
     </script>
 </body>
